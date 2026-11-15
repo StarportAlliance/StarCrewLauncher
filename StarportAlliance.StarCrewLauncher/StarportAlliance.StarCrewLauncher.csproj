@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
-        <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
         <RootNamespace>StarportAlliance.StarCrewLauncher</RootNamespace>
         <AssemblyName>StarCrewLauncher</AssemblyName>
         <ApplicationManifest>app.manifest</ApplicationManifest>
