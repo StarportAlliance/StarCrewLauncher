@@ -111,8 +111,6 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
     public bool CanStartInstall =>
         !NeedsLogin && !string.IsNullOrWhiteSpace(InstanceName) && !HasInstanceNameError;
 
-    /// <summary>选中版本并准备安装参数。</summary>
-    /// <returns>未登录时不准备参数并返回 false，调用方应引导登录。</returns>
     public bool SelectVersion(VersionItemViewModel item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -223,8 +221,6 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         }
     }
 
-    /// <summary>进入「原版游戏」时发起的账号校验；返回 true 表示应提示用户登录。</summary>
-    /// <remarks>已有校验在飞时复用其结果，不并发发起；完成后清空缓存，下次进入重新校验。</remarks>
     public Task<bool> ValidateSessionAsync()
     {
         if (_sessionCheck is { } inFlight)
@@ -254,7 +250,6 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         return task;
     }
 
-    /// <summary>取消进行中的账号校验，避免结果在提示弹出后回写账号。</summary>
     public void CancelSessionCheck()
     {
         _sessionCheckCts?.Cancel();
@@ -262,8 +257,6 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         _sessionCheck = null;
     }
 
-    /// <summary>取走“登录已过期”标记，使过期文案只用于过期后的首次提示。</summary>
-    /// <returns>本次提示是否因登录过期而触发。</returns>
     public bool ConsumeLoginExpiredPrompt()
     {
         bool expired = _loginExpired;
@@ -366,7 +359,6 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         _store.Save(_store.Load() with { SteamAccountName = null });
     }
 
-    /// <summary>安装前确认登录态；返回 true 表示可以继续下载。</summary>
     public async Task<bool> HasValidSessionAsync() => !await ValidateSessionAsync();
 
     public async Task LogoutAsync()

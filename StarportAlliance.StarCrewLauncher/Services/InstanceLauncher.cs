@@ -72,7 +72,6 @@ internal sealed class InstanceLauncher : IInstanceLauncher
         }
     }
 
-    /// <summary>静默拉起 Steam 客户端。</summary>
     private async Task EnsureSteamOnlineAsync(CancellationToken cancellationToken)
     {
         if (_steam.IsSteamRunning())

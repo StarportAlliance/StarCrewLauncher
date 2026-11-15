@@ -1,0 +1,158 @@
+# 已知坑与契约
+
+改代码前读本文件。这里只收两类东西：签名与命名看不出来、写错会静默坏掉的行为，
+以及契约里的 null / 失败 / 范围语义。代码里禁止写注释，门禁会拒绝。
+
+## 构建与门禁
+
+- MSIX 不支持 `zh-Hans-CN`：`DefaultLanguage` 必须留 `zh-Hans`，真实默认语言由 `RealDefaultLanguage`
+  和 `ForceDefaultResourceLanguage` target 转写；`VerifyDefaultResourceLanguage` 会校验，改坏直接构建失败。
+- `CA1812` 全局关闭是因为服务由 DI 容器实例化，静态分析看不到调用点；`CA2007`/`CA1848`/`CA1873` 同理。
+- `check.bat` 顺序固定：先 `dotnet restore` 再 `dotnet format`。没还原时 `Frame.Navigated += ...`
+  绑不出委托，IDE0060 会把事件处理器的 `sender` 误报成未用参数。
+
+## WinUI / XAML 平台行为
+
+### 资源与主题（MainWindow、App.xaml）
+
+- `ThemeResource` 不会刷新已创建的元素：改字体、改强调色都要自己遍历视觉树改本地值，
+  或强制切一次 `RequestedTheme` 让子树重新解析。同一轮内切回不产生中间渲染，按帧合并，
+  否则拖拽取色会反复全树重解析。
+- 强调色写在 `Application.Resources` 顶层键覆盖主题字典，且只对当前生效主题写，切换主题时要重算。
+- 默认强调色 `#1A83CB` 必须与 `App.xaml` 里 Light/Dark 主题字典的 `SystemAccentColor` 一致。
+- 图标控件模板内部有 `TextBlock`，覆盖字体会让图标变成文字；`InfoBar` 等模板用符号字体画图标，
+  只能对符号字体跳过。字体已卸载时要回退默认并清记录。
+- 字号整体 +1：150% 缩放下字形常落在半像素、灰边明显。字重样式是复刻 WinUI 排版后改的，
+  WindowsAppSDK 升级时要复核。
+- 深色下 `InfoBar` 默认背景接近透明，浮在背景图上会糊，要换成实色表面色。
+- 关闭状态的 `InfoBar` 仍占外边距，收起时要连 `Visibility` 一起改。
+- `Gallery` 的 Title–Subtitle 间距是 8，`LeftHeader` 到 `Subtitle` 之间默认多出 14 的内边距。
+- `InfoBadge.Value` 只接受 `Int32`；文本标签走 `FrameworkElement.Tag`，默认模板只渲染 Value，
+  因此要换成 `ContentPresenter`。
+- Mica 需要 Win11，不支持时回退图片；自定义背景图片文件失联时回退 Mica；解码失败统一按约定回退。
+- 背景遮罩只为图片背景压住内容页，Mica 与纯色直接显示背景；背景设置变化时跳过淡入，否则会露出原图。
+
+### 窗口与输入（MainWindow）
+
+- 最小窗口尺寸是物理像素，不随 DPI 缩放。
+- 首屏要等 `Frame` 进视觉树再 `Navigate`，构造器里导航会被静默丢弃。
+- 桌面端没有 `CoreWindow`，`FocusManager.GetFocusedElement()` 不带 `XamlRoot` 恒为 `null`。
+- `FocusState.Programmatic` 会在键盘输入后被强制改写成 `Keyboard`，所以用 `Pointer`。
+- 输入框失焦只在窗口根节点统一处理（逐页挂 KeyDown 已多次回归），并要 `handledEventsToo`；
+  鼠标松开时 `TextBox` 会经 TSF/RichEdit 把焦点抢回去，需要再兜一次；点击位置仍属于该控件自身时不抢焦点。
+- 最小化时 `Activate` 不会还原，要先还原；`Activate` 只做 ShowWindow/SetActiveWindow 不置前，
+  需要显式 `SetForegroundWindow`。
+- 高对比度：`AccessibilitySettings.HighContrastChanged` 在 Win32 下不触发，改由窗口的 `WM_THEMECHANGED` 驱动。
+- 安装详情（`NavigationTarget.Install`）是下载页的二级页面，侧栏本来就停在上面，再导航反而回到上级页面，要忽略。
+- `x:Bind` 默认 OneTime，切换语言需重启应用。
+
+### 对话框与控件
+
+- 代码创建的 `ContentDialog` 必须显式指定默认样式，否则模板不展开、入场动画丢失
+  （microsoft-ui-xaml#8476）。
+- `NumberBox` 清空时给 `NaN`：视图模型里对应属性保持 `double` 同型，`NaN` 视为未提交，
+  落库前取整并夹取；失焦时才把空输入判为 `NaN` 并把显示值拉回已保存值。
+- `TASKDIALOGCONFIG` 等 Win32 结构体在 SDK 里由 `pshpack1.h` 包裹，x64 下是 160 字节；
+  `StructLayout` 必须 `Pack = 1`，否则 `E_INVALIDARG`。
+- 切换动画未结束就弹对话框，观感会和转场重叠，要等动画结束。
+
+## 契约语义
+
+### IThemeSettings / ThemeSettings
+
+- `DisplayFont == null` 跟随系统默认字体；`LightAccentColor`/`DarkAccentColor == null` 用内置默认色；
+  `SolidBackgroundColor == null` 表示尚未自定义过；`SolidBackgroundFollowsTheme == false` 时才用
+  `SolidBackgroundColor`；`BackgroundImagePath == null` 表示未导入过自定义图片；
+  `BuiltInBackgroundId == null` 用默认内置背景图；`UseCustomBackgroundImage == false` 时用内置背景图。
+- `ScrimOpacity` 是图片背景在非主页的遮罩不透明度，0（不显示）到 1（完全不透明）。
+- 四个 `*Changed` 事件只在真的发生变更时触发。
+- 选回默认色等同于未自定义（存 `null`），否则会出现“颜色没变但重置按钮亮着”。
+- 旧数据迁移：只有图片路径时，有路径即视为正在使用自定义图片；只有自定义色时，有自定义色即视为不再跟随主题。
+- 重置纯色时保留取色器当前颜色，避免把透明色反写回设置。
+
+### IGameVersionCatalog / GameVersionCatalog
+
+- 缓存未过期不发网络请求；`forceRefresh` 下远端失败仍回退到过期缓存；`MaxAgeHours == 0` 时禁用缓存，
+  始终请求远端且不读不写缓存文件；既无缓存又无远端数据时抛 `InvalidOperationException`。
+- 远端返回空列表不覆盖本地可用缓存。
+- 删除、写入缓存失败都静默忽略，不影响正常拉取。
+- `WrittenAt` 是数据对应的缓存时间（UTC），远端成功时为写入时刻。
+
+### IInstanceStore / InstancesViewModel
+
+- `Save` 失败返回 `false` 并保留原文件；删除实例目录前必须先落盘，否则记录会指向已删目录。
+- `instances.json` 根是 `LauncherState`，`Version` 是持久化结构版本号。
+
+### AppPaths 目录布局
+
+`DataDirectory` 下：`Instances/`（实例安装根）、`instances.json`、`cache/`、`Background/`、
+`Logs/`、`Sdd/account.config`（SDD 凭证，由启动器统一管理）。
+
+### IBackgroundImageStore
+
+- `ImportAsync` 只接受 PNG、JPG/JPEG、BMP，读写失败抛 IO 异常；`Delete` 删除失败忽略。
+- 删不掉的副本只会成为孤儿文件，下次导入时整体清理。
+
+### ISddClient / SddClient
+
+- 走 `--json` NDJSON 协议；非 JSON 行（trace 等）直接忽略。
+- `GetAuthStatusAsync` 的 `online` 为 true 时通过 Steam 在线校验，结论按设置缓存。超时、连接失败等
+  无结论情况返回 `Checked == false`；明确鉴权失败返回 `Checked == true`、`HasCredentials == false`。
+- `LoginWithQrAsync` 只在拿到凭据后返回，但二维码要在登录进程运行期间逐行上报，不能等进程结束；
+  登录进程要等用户扫码才退出。
+- `DownloadAsync` 的 start 事件先报告一次 0% 与总大小；`Percent` 是 0-100。
+- `SddQrCode.Rows` 每行由 `'0'/'1'` 组成，且已含 4 模块静区，渲染时要裁掉，否则二维码被白边压缩。
+- 登出时凭证文件删不掉不影响内存中的登出状态。
+- 输出含账号名与二维码，落盘前必须过 `LogRedaction`。
+
+### 下载收尾（DownloadCoordinator）
+
+- 安装失败或取消后删除工作目录失败静默忽略：残留的只是临时工作目录，不影响已落盘的实例记录。
+
+### ProcessRunner
+
+- 进程退出后读取任务会读到 EOF，必须 `await` 两个 pump 才不丢行；宽限期结束仍未退出才强杀。
+- 取消时读取随之中断；进程已退出并释放流时抛的异常要吞掉。
+
+### IUpdateClient / VelopackUpdateClient
+
+- 未安装（开发直跑）时 `CurrentVersion == null`、`IsInstalled == false`、`UpdateState` 为 `NotInstalled`；
+  此时标题栏与关于页显示 Alpha。
+- `CheckForUpdatesAsync` 无新版本返回 `null`。
+- Velopack 不支持取消，超时只能放弃等待。
+- `PrepareUpdateForRestart` 只是安排退出后应用，重启才生效。
+
+### 导航（FrameNavigationService）
+
+- 重复导航到当前目标按帧去重。
+- 目标在设置分区内但人还在设置页外时，记住目标分区并先落到设置主页，由设置页加载后补导航；
+  `TakePendingSection` 取走后清空，没有目标返回 `null`；待进入分区只在离开设置时作废。
+
+### 下载页（DownloadPageViewModel）
+
+- `SelectVersion` 未登录时不准备参数并返回 `false`，调用方引导登录。
+- `ValidateSessionAsync` 已有校验在飞时复用其结果，不并发发起；完成后清缓存，下次进入重新校验。
+- `CancelSessionCheck` 避免结果在提示弹出后回写账号。
+- `ConsumeLoginExpiredPrompt` 一次性取走“登录已过期”标记，过期文案只用于过期后的首次提示。
+
+### 设置项范围
+
+- `ILoggingSettings.RetentionDays` 最小 1；`Enabled == false` 时不产生任何日志文件。
+- `IVersionCacheSettings.MaxAgeHours` 0-720；`INetworkSettings.AuthCacheSeconds` 0-86400，
+  两者为 0 都表示禁用缓存。
+- `INetworkSettings.TimeoutSeconds` 1-30，只作用于短请求，下载与扫码登录不受影响。
+
+### 其他接口
+
+- `INotificationService.Notify` 的 `message` 可为 `null`，`action` 为 `null` 不显示按钮；
+  界面层订阅 `Requested` 弹 Toast。
+- `IFilePickerService.AttachHostWindow` 必须先挂宿主窗口句柄，否则选择框不弹在当前窗口前；
+  `PickBackgroundImageAsync` 取消返回 `null`。
+- `ISteamEnvironment.GetRegistrySteamPaths` 返回候选路径，可能为 `null` 或空字符串。
+- `IProcessStarter.TryStart` 用 `out error` 返回失败原因，不抛异常。
+- `FontOption.FamilyName == null` 表示跟随系统默认字体。
+- `ISystemFontCatalog.GetFonts` 只枚举含中文字形的字体族（默认界面语言是简体中文），按显示名排序；
+  单个字体族读取失败跳过，整体枚举失败等同没有可选字体。
+- `LogRedaction.MaskAccountName`：长度 ≥6 保留前 3 后 2，1~5 保留首尾各 1，其余星号。
+- `StarDepotDownloaderLocator.Find` 在文件缺失（安装不完整、被杀软隔离）时抛 `FileNotFoundException`。
+- `HexColorConverter` 无法解析的颜色按透明处理。

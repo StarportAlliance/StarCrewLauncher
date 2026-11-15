@@ -9,7 +9,6 @@
         <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
         <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
         <UseWinUI>true</UseWinUI>
-        <!-- MSIX 不支持 zh-Hans-CN，实际默认语言由下面的 target 指定 -->
         <DefaultLanguage>zh-Hans</DefaultLanguage>
         <RealDefaultLanguage>zh-Hans-CN</RealDefaultLanguage>
         <EnableMsixTooling>true</EnableMsixTooling>

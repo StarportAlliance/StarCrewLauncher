@@ -76,10 +76,7 @@ internal sealed class GameVersionCatalog : IGameVersionCatalog
             File.Delete(cacheFile);
             File.Delete(cacheFile + ".tmp");
         }
-        catch (Exception)
-        {
-            // 删除失败时静默忽略，禁用缓存后同样不会再读取
-        }
+        catch (Exception) { }
     }
 
     private bool IsFresh(DateTimeOffset writtenAt) =>
@@ -95,7 +92,6 @@ internal sealed class GameVersionCatalog : IGameVersionCatalog
         {
             string json = await _http.GetStringAsync(CatalogUri, timeout.Token);
             VersionCatalog? parsed = Parse(json);
-            // 服务端返回空列表时不覆盖本地可用缓存；禁用缓存时也不落盘
             if (parsed is not null && parsed.Versions.Count > 0 && _settings.MaxAgeHours > 0)
             {
                 await TryWriteCacheAsync(json, cancellationToken);
@@ -166,10 +162,7 @@ internal sealed class GameVersionCatalog : IGameVersionCatalog
         {
             throw;
         }
-        catch (Exception)
-        {
-            // 缓存写入失败时静默忽略，下次上网照常拉取
-        }
+        catch (Exception) { }
     }
 
     private static VersionCatalog? Parse(string? json)

@@ -18,7 +18,6 @@ namespace StarportAlliance.StarCrewLauncher;
 
 public sealed partial class MainWindow : Window
 {
-    // 最小窗口尺寸为物理像素，不随 DPI 缩放
     private const int MinWidthPx = 1280;
     private const int MinHeightPx = 720;
 
@@ -96,7 +95,6 @@ public sealed partial class MainWindow : Window
         _themeSettings = themeSettings;
         _backdropSupport = backdropSupport;
 
-        // Mica 需要 Win11；不支持时回退图片。自定义图片文件失联时按约定回退 Mica
         if (_themeSettings.Background == BackgroundKind.Mica && !_backdropSupport.IsMicaSupported)
         {
             _themeSettings.Background = BackgroundKind.Image;
@@ -135,7 +133,6 @@ public sealed partial class MainWindow : Window
                 )
         )
         {
-            // 字体已卸载：回到默认并清除记录
             _themeSettings.DisplayFont = null;
         }
 
@@ -175,7 +172,6 @@ public sealed partial class MainWindow : Window
         AttachInputUnfocus();
     }
 
-    // 输入框失焦统一在窗口根节点处理（逐页挂 KeyDown 的方案已多次回归）；handledEventsToo 兜住控件内部已标记处理的情况
     private void AttachInputUnfocus()
     {
         if (Content is UIElement root)
@@ -185,7 +181,6 @@ public sealed partial class MainWindow : Window
                 new PointerEventHandler(Root_PointerPressed),
                 true
             );
-            // 松开时 TextBox 会经 TSF/RichEdit 把焦点抢回去，需再兜一次
             root.AddHandler(
                 UIElement.PointerReleasedEvent,
                 new PointerEventHandler(Root_PointerReleased),
@@ -215,7 +210,6 @@ public sealed partial class MainWindow : Window
 
     private void TryDefocusFromPointer(object sender, object? source)
     {
-        // 桌面端没有 CoreWindow，参数less 的 GetFocusedElement 恒为 null，必须带 XamlRoot
         if (
             (sender as UIElement)?.XamlRoot is not { } xamlRoot
             || FocusManager.GetFocusedElement(xamlRoot) is not Control focused
@@ -225,7 +219,6 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        // 点击位置仍属于该输入控件自身时不抢焦点
         for (
             DependencyObject? node = source as DependencyObject;
             node is not null;
@@ -243,7 +236,6 @@ public sealed partial class MainWindow : Window
 
     private void Defocus()
     {
-        // Programmatic 在键盘输入后会被强制改写成 Keyboard，故使用 Pointer
         Content?.Focus(FocusState.Pointer);
     }
 
@@ -335,7 +327,6 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            // 外部图片可能损坏或权限变化，解码失败统一按约定回退
             Serilog.Log.Warning(ex, "背景图片加载失败：{Path}", customPath);
             if (version != _backgroundApplyVersion)
             {
@@ -364,7 +355,6 @@ public sealed partial class MainWindow : Window
 
     private void UpdateScrimLayer(bool animate = true)
     {
-        // 遮罩只为图片背景压住内容页；Mica 与纯色直接显示背景
         double opacity =
             _appliedBackground == BackgroundKind.Image && _currentTarget != NavigationTarget.Home
                 ? _themeSettings.ScrimOpacity
@@ -376,7 +366,6 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        // 背景设置变化时跳过淡入，避免切换瞬间暴露原图
         ScalarTransition? transition = ScrimLayer.OpacityTransition;
         ScrimLayer.OpacityTransition = null;
         ScrimLayer.Opacity = opacity;
@@ -421,7 +410,6 @@ public sealed partial class MainWindow : Window
 
     private void NavView_Loaded(object sender, RoutedEventArgs e)
     {
-        // 首屏等 Frame 进视觉树再导航，在构造器里 Navigate 会被静默丢弃
         _initialNavigated = true;
         _navigation.NavigateTo(NavigationTarget.Home, new SuppressNavigationTransitionInfo());
     }
@@ -462,10 +450,8 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        // 安装详情页是下载页的二级页面，侧栏本来就停在上面，再跳反倒会回到上级页面...
         if (target == NavigationTarget.Install)
         {
-            // ...故忽略处理
             return;
         }
 
@@ -510,7 +496,6 @@ public sealed partial class MainWindow : Window
         RefreshThemeResources();
     }
 
-    // 字体写入应用级资源，并同步覆盖已存在元素的本地字体：ThemeResource 不会刷新已创建的文字
     private void ApplyDisplayFont()
     {
         string? name = _themeSettings.DisplayFont;
@@ -531,7 +516,6 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    // 图标控件的模板内部也有 TextBlock，覆盖字体会让图标变成文字
     private static void ApplyFontToTree(DependencyObject node, FontFamily family)
     {
         if (node is IconElement)
@@ -578,7 +562,6 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    // InfoBar 等模板用 TextBlock 画图标，字形只存在于符号字体
     private static bool IsIconFont(FontFamily? fontFamily) =>
         fontFamily?.Source is { } source
         && (
@@ -597,7 +580,6 @@ public sealed partial class MainWindow : Window
     {
         _ = sender;
         _ = args;
-        // 强制刷新期间的主题抖动不应再写资源
         if (_refreshingAccent)
         {
             return;
@@ -617,7 +599,6 @@ public sealed partial class MainWindow : Window
         ApplyAccentColors(refreshThemeResources: false);
     }
 
-    // 强调色写在 Application.Resources 顶层键，覆盖主题字典；只对当前生效的主题写，切换主题时重算
     private void ApplyAccentColors(bool refreshThemeResources)
     {
         ResourceDictionary resources = Application.Current.Resources;
@@ -655,8 +636,6 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    // 改写资源不会通知已解析的 ThemeResource，只能靠切换一次 RequestedTheme 让子树重新解析；
-    // 同一轮内切回不会产生中间渲染，按帧合并避免拖拽取色时反复全树重解析
     private void QueueAccentRefresh()
     {
         if (_accentRefreshPending)
@@ -732,7 +711,6 @@ public sealed partial class MainWindow : Window
 
     internal void BringToForeground()
     {
-        // 最小化时先还原，Activate 自身不会从最小化状态恢复
         if (
             AppWindow.Presenter is OverlappedPresenter
             {
@@ -744,7 +722,6 @@ public sealed partial class MainWindow : Window
         }
 
         Activate();
-        // Activate 只做 ShowWindow/SetActiveWindow，不置前，需显式申请前台
         SetForegroundWindow(_hwnd);
     }
 

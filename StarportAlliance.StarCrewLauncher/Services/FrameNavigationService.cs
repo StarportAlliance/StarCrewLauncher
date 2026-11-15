@@ -59,8 +59,6 @@ internal sealed class FrameNavigationService : INavigationService
         _sectionTarget = null;
     }
 
-    /// <summary>取出并清除待进入的设置分区。</summary>
-    /// <returns>待进入的设置分区，没有待进入目标时返回 null。</returns>
     public NavigationTarget? TakePendingSection()
     {
         NavigationTarget? pending = _pendingSection;
@@ -70,14 +68,9 @@ internal sealed class FrameNavigationService : INavigationService
 
     public void NavigateTo(NavigationTarget target) => NavigateTo(target, null, null);
 
-    /// <inheritdoc cref="NavigateTo(NavigationTarget, object?, NavigationTransitionInfo?)"/>
     public void NavigateTo(NavigationTarget target, NavigationTransitionInfo? transitionInfo) =>
         NavigateTo(target, null, transitionInfo);
 
-    /// <summary>导航到指定 <paramref name="target"/>。</summary>
-    /// <param name="target">导航目标。</param>
-    /// <param name="parameter">导航参数，只对无自己视图模型的 <paramref name="target"/> 生效。</param>
-    /// <param name="transitionInfo">导航过渡信息。</param>
     public void NavigateTo(
         NavigationTarget target,
         object? parameter,
@@ -93,7 +86,6 @@ internal sealed class FrameNavigationService : INavigationService
         {
             if (_sectionFrame is null)
             {
-                // 此时人还在设置页外，记住目标分区并先落到设置主页，由设置页加载后补导航
                 _pendingSection = target;
                 if (_mainTarget != NavigationTarget.Settings)
                 {
@@ -136,7 +128,6 @@ internal sealed class FrameNavigationService : INavigationService
 
     public bool CanGoBack => _sectionFrame?.CanGoBack == true || _mainFrame?.CanGoBack == true;
 
-    // 返回只需选退哪一帧
     private void OnMainFrameNavigated(object sender, NavigationEventArgs e) =>
         ApplyNavigated(e, ref _mainTarget, MainFrameNavigated);
 
@@ -160,7 +151,6 @@ internal sealed class FrameNavigationService : INavigationService
         NavigationTransitionInfo? transitionInfo
     )
     {
-        // 待进入分区只在离开设置时作废
         if (target != NavigationTarget.Settings)
         {
             _pendingSection = null;

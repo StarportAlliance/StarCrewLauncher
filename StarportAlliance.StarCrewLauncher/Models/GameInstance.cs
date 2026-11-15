@@ -1,6 +1,5 @@
 namespace StarportAlliance.StarCrewLauncher.Models;
 
-/// <summary>游戏实例信息。</summary>
 internal sealed record GameInstance(
     Guid Id,
     string Name,

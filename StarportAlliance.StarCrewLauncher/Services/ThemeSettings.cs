@@ -273,7 +273,6 @@ internal sealed class ThemeSettings : IThemeSettings
             return useCustom;
         }
 
-        // 旧数据只有图片路径；有路径时视为正在使用自定义图片
         return LoadBackgroundImagePath() is not null;
     }
 
@@ -297,7 +296,6 @@ internal sealed class ThemeSettings : IThemeSettings
             return follows;
         }
 
-        // 旧数据只有自定义色；有自定义色时视为不再跟随主题
         return LoadSolidBackgroundColor() is null;
     }
 

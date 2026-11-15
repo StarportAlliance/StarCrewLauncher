@@ -223,13 +223,7 @@ internal sealed class DownloadCoordinator : IDownloadCoordinator
                 Directory.Delete(directory, recursive: true);
             }
         }
-        catch (IOException)
-        {
-            // 删不掉就算了，反正用户看不到。。
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // 同上
-        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 }

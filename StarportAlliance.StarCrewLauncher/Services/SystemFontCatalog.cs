@@ -7,7 +7,6 @@ namespace StarportAlliance.StarCrewLauncher.Services;
 
 internal sealed class SystemFontCatalog : ISystemFontCatalog
 {
-    // 当前默认界面语言为简体中文，按“包含中文字形”过滤即可覆盖
     private const uint ChineseGlyph = 0x4E2D;
 
     private IReadOnlyList<FontOption>? _cache;
@@ -29,7 +28,6 @@ internal sealed class SystemFontCatalog : ISystemFontCatalog
             uint count = collection.GetFontFamilyCount();
             for (uint index = 0; index < count; index++)
             {
-                // 单个字体族读取失败时跳过，不中断整轮枚举
                 try
                 {
                     FontOption? option = ReadFontOption(collection, index);
@@ -38,16 +36,10 @@ internal sealed class SystemFontCatalog : ISystemFontCatalog
                         fonts.Add(option);
                     }
                 }
-                catch (Exception)
-                {
-                    // 该族字体信息异常，继续下一个
-                }
+                catch (Exception) { }
             }
         }
-        catch (Exception)
-        {
-            // 字体枚举失败等同于没有可选的系统字体，界面退回默认字体
-        }
+        catch (Exception) { }
 
         fonts.Sort(
             (left, right) =>

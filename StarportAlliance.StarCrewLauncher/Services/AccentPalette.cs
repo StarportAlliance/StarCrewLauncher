@@ -2,7 +2,6 @@ using System.Globalization;
 
 namespace StarportAlliance.StarCrewLauncher.Services;
 
-/// <summary>强调色基色及其浅/深派生色。</summary>
 internal readonly record struct AccentShades(
     AccentRgb Base,
     AccentRgb Light1,
@@ -13,13 +12,10 @@ internal readonly record struct AccentShades(
     AccentRgb Dark3
 );
 
-/// <summary>sRGB 三通道值。</summary>
 internal readonly record struct AccentRgb(byte R, byte G, byte B);
 
-/// <summary>强调色的十六进制解析与浅/深色派生。</summary>
 internal static class AccentPalette
 {
-    // 与 App.xaml 里 Light/Dark 主题字典的 SystemAccentColor 保持一致
     internal const string DefaultLight = "#1A83CB";
     internal const string DefaultDark = "#8ED1FF";
 
@@ -28,7 +24,6 @@ internal static class AccentPalette
     private static readonly double[] LightSteps = [0.10, 0.20, 0.30];
     private static readonly double[] DarkSteps = [0.10, 0.20, 0.30];
 
-    /// <summary>解析 <c>#RRGGBB</c> 或 <c>RRGGBB</c>；失败返回 <see langword="false"/>。</summary>
     internal static bool TryParse(string? hex, out AccentRgb rgb)
     {
         rgb = default;
@@ -72,15 +67,12 @@ internal static class AccentPalette
         return true;
     }
 
-    /// <summary>格式化为大写的 <c>#RRGGBB</c>。</summary>
     internal static string ToHex(AccentRgb rgb) =>
         FormattableString.Invariant($"#{rgb.R:X2}{rgb.G:X2}{rgb.B:X2}");
 
-    /// <summary>规范化十六进制写法；无法解析时返回 <see langword="null"/>。</summary>
     internal static string? Normalize(string? hex) =>
         TryParse(hex, out AccentRgb rgb) ? ToHex(rgb) : null;
 
-    /// <summary>由基色派生浅 1-3、深 1-3 两档色阶。</summary>
     internal static AccentShades Derive(string baseHex)
     {
         if (!TryParse(baseHex, out AccentRgb rgb))

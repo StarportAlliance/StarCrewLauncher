@@ -224,10 +224,8 @@ public sealed partial class DownloadAccountPage : Page
         return matrix;
     }
 
-    /// <summary>将模块矩阵渲染成位图。</summary>
     private static (WriteableBitmap Bitmap, int PixelSize) RenderMatrix(bool[][] matrix, int scale)
     {
-        // SDD 输出的矩阵已含 4 模块静区，裁掉以免二维码被白边压缩
         const int quietZone = 4;
         int fullSide = matrix.Length;
         int coreSide = Math.Max(1, fullSide - quietZone * 2);

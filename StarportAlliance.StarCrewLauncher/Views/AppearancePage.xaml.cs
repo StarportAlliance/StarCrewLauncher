@@ -63,7 +63,6 @@ public sealed partial class AppearancePage : Page
     {
         bool highContrast = _highContrast?.IsEnabled == true;
         AccentHighContrastBar.IsOpen = highContrast;
-        // 关闭状态的 InfoBar 仍会占用外边距，必须连可见性一起收起
         AccentHighContrastBar.Visibility = highContrast ? Visibility.Visible : Visibility.Collapsed;
         AccentLightCard.IsEnabled = !highContrast;
         AccentDarkCard.IsEnabled = !highContrast;

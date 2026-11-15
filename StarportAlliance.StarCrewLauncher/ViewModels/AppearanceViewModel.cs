@@ -76,7 +76,6 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         UpdateBuiltInBackgroundSelection();
     }
 
-    /// <summary>下拉框下标。</summary>
     public int SelectedThemeIndex
     {
         get =>
@@ -105,7 +104,6 @@ internal sealed partial class AppearanceViewModel : ObservableObject
                 return;
             }
 
-            // 选回默认色等同于未自定义，避免“颜色没变但重置按钮亮着”
             string? stored = normalized == AccentPalette.DefaultLight ? null : normalized;
             if (stored == _themeSettings.LightAccentColor)
             {
@@ -128,7 +126,6 @@ internal sealed partial class AppearanceViewModel : ObservableObject
                 return;
             }
 
-            // 选回默认色等同于未自定义，避免“颜色没变但重置按钮亮着”
             string? stored = normalized == AccentPalette.DefaultDark ? null : normalized;
             if (stored == _themeSettings.DarkAccentColor)
             {
@@ -350,7 +347,6 @@ internal sealed partial class AppearanceViewModel : ObservableObject
             return;
         }
 
-        // 保留取色器当前颜色，避免重置时把透明色反写回设置
         _themeSettings.SolidBackgroundFollowsTheme = true;
         MarkRestartNeeded();
         OnPropertyChanged(nameof(SolidBackgroundColorLabel));

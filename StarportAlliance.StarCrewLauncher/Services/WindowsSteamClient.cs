@@ -2,7 +2,6 @@ using System.Diagnostics;
 
 namespace StarportAlliance.StarCrewLauncher.Services;
 
-/// <summary>基于 Windows 进程枚举与注册表的 Steam 客户端相关服务。</summary>
 internal sealed class WindowsSteamClient : ISteamClient
 {
     private readonly ISteamEnvironment _environment;

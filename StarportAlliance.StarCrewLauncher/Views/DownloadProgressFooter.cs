@@ -5,9 +5,6 @@ using StarportAlliance.StarCrewLauncher.Services;
 
 namespace StarportAlliance.StarCrewLauncher.Views;
 
-/// <summary>
-/// 下载状态跟踪组件。
-/// </summary>
 internal sealed class DownloadProgressFooter
 {
     private readonly IAppStrings _strings;
@@ -33,7 +30,6 @@ internal sealed class DownloadProgressFooter
         Root = grid;
     }
 
-    /// <summary>要放进对话框内容的元素。</summary>
     internal FrameworkElement Root { get; }
 
     internal void Apply(DownloadProgressInfo info)

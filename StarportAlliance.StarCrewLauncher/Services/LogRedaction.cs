@@ -4,7 +4,6 @@ namespace StarportAlliance.StarCrewLauncher.Services;
 
 internal static partial class LogRedaction
 {
-    /// <summary>掩码账号名：长度 ≥6 保留前 3 后 2，1~5 保留首尾各 1，其余字符换成星号。</summary>
     public static string MaskAccountName(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -22,7 +21,6 @@ internal static partial class LogRedaction
         };
     }
 
-    /// <summary>抹掉输出行中 <c>-username</c> 后面的账号名。</summary>
     public static string Scrub(string line)
     {
         ArgumentNullException.ThrowIfNull(line);

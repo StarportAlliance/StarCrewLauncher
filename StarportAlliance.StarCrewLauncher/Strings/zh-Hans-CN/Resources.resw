@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
-  <!-- Common -->
   <data name="Common_Cancel" xml:space="preserve">
     <value>取消</value>
   </data>
@@ -35,12 +34,10 @@
     <value>保存</value>
   </data>
 
-  <!-- Home -->
   <data name="Home_DownloadGame" xml:space="preserve">
     <value>下载游戏</value>
   </data>
 
-  <!-- Settings -->
   <data name="Settings_Advanced" xml:space="preserve">
     <value>高级</value>
   </data>
@@ -51,7 +48,6 @@
     <value>设置</value>
   </data>
 
-  <!-- Appearance -->
   <data name="Appearance_AccentDarkCard" xml:space="preserve">
     <value>深色主题色</value>
   </data>
@@ -191,12 +187,10 @@
     <value>跟随系统</value>
   </data>
 
-  <!-- Advanced -->
   <data name="Advanced_CautionInfoBar" xml:space="preserve">
     <value>通常情况下，这些设置不应被更改。</value>
   </data>
 
-  <!-- Logging -->
   <data name="Logging_EnableToggleOff" xml:space="preserve">
     <value>关</value>
   </data>
@@ -252,7 +246,6 @@
     <value>日志</value>
   </data>
 
-  <!-- Cache -->
   <data name="Cache_SectionTitle" xml:space="preserve">
     <value>缓存</value>
   </data>
@@ -263,7 +256,6 @@
     <value>指示启动器要缓存游戏版本列表的时间，单位为小时。设为 0 时禁用。手动刷新按钮不受该影响。</value>
   </data>
 
-  <!-- Network -->
   <data name="Network_AuthCacheCard" xml:space="preserve">
     <value>登录状态缓存时间</value>
   </data>
@@ -280,7 +272,6 @@
     <value>指示启动器等待短时网络请求的最长时间，单位为秒。下载与扫码登录不受该影响。</value>
   </data>
 
-  <!-- About -->
   <data name="About_CheckUpdateButton" xml:space="preserve">
     <value>检查更新</value>
   </data>
@@ -366,7 +357,6 @@
     <value>查看教学文档、疑难解答，或是下载最新版本的 SCL 安装程序</value>
   </data>
 
-  <!-- Instances -->
   <data name="Instances_CardDetails" xml:space="preserve">
     <value>详情</value>
   </data>
@@ -446,7 +436,6 @@
     <value>实例管理</value>
   </data>
 
-  <!-- Download -->
   <data name="Download_Base" xml:space="preserve">
     <value>原版游戏</value>
   </data>
@@ -484,7 +473,6 @@
     <value>未知错误</value>
   </data>
 
-  <!-- Account -->
   <data name="Account_FetchingQr" xml:space="preserve">
     <value>准备中...</value>
   </data>
@@ -522,7 +510,6 @@
     <value>登出</value>
   </data>
 
-  <!-- Install -->
   <data name="Install_Cancelled" xml:space="preserve">
     <value>下载已取消。</value>
   </data>
@@ -569,7 +556,6 @@
     <value>开始安装</value>
   </data>
 
-  <!-- Launch -->
   <data name="Launch_Failed" xml:space="preserve">
     <value>启动失败。</value>
   </data>
@@ -583,7 +569,6 @@
     <value>已启动。</value>
   </data>
 
-  <!-- Update -->
   <data name="Update_CheckFailedFormat" xml:space="preserve">
     <value>检查更新失败：{0}</value>
   </data>
@@ -600,17 +585,14 @@
     <value>当前已是最新版本。</value>
   </data>
 
-  <!-- Runner -->
   <data name="Runner_StartFailed" xml:space="preserve">
     <value>进程启动失败。</value>
   </data>
 
-  <!-- OpenFolder -->
   <data name="OpenFolder_NotFoundFormat" xml:space="preserve">
     <value>文件夹不存在：{0}</value>
   </data>
 
-  <!-- Progress -->
   <data name="Progress_CheckingSize" xml:space="preserve">
     <value>资源大小核对中...</value>
   </data>
@@ -621,7 +603,6 @@
     <value>{0} / {1}</value>
   </data>
 
-  <!-- DownloadBase -->
   <data name="DownloadBase_GoLogin" xml:space="preserve">
     <value>前往登录</value>
   </data>
@@ -653,7 +634,6 @@
     <value>更新于 {0}</value>
   </data>
 
-  <!-- Login -->
   <data name="Login_AccountNameParseFailed" xml:space="preserve">
     <value>解析账号名失败，请稍后再试，如果问题持续存在，请向我们报告问题。</value>
   </data>

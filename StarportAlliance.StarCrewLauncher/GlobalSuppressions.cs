@@ -1,5 +1,3 @@
-// 分析器压制集中登记处。
-// 新增压制前先确认：是规则不适用还是代码真有问题。
 using System.Diagnostics.CodeAnalysis;
 
 [assembly: SuppressMessage(

@@ -24,12 +24,11 @@ jobs:
       - name: 还原本地工具
         run: dotnet tool restore
 
-      # 注意：dotnet tool restore 只还原工具清单，不还原 NuGet 包。
-      # 全新检出没有 obj/ 产物，后面所有 --no-restore 都依赖这一步先还原。
-      # 必须排在 dotnet format 之前：没有引用时 Frame.Navigated += 处理器 绑不出委托，
-      # IDE0060 会把事件处理器的 sender 误报成未用参数（本地 check.bat 正是先还原再查风格）。
       - name: 还原 NuGet 包
         run: dotnet restore StarportAlliance.StarCrewLauncher.slnx
+
+      - name: 注释检查（禁止）
+        run: pwsh -NoProfile -File check-comments.ps1
 
       - name: 排版检查（CSharpier）
         run: dotnet csharpier check .

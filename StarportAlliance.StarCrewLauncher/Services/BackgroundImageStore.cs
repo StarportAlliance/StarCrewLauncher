@@ -62,10 +62,7 @@ internal sealed class BackgroundImageStore : IBackgroundImageStore
         {
             File.Delete(path);
         }
-        catch (IOException)
-        {
-            // 删不掉只会留下孤儿文件，下次导入会整体清理
-        }
+        catch (IOException) { }
         catch (UnauthorizedAccessException) { }
     }
 }

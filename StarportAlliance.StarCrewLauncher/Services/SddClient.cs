@@ -6,7 +6,6 @@ using StarportAlliance.StarCrewLauncher.Models;
 
 namespace StarportAlliance.StarCrewLauncher.Services;
 
-/// <summary>通过 <c>--json</c> NDJSON 协议调用 StarDepotDownloader。</summary>
 internal sealed class SddClient : ISddClient
 {
     private const int AmongUsAppId = 945360;
@@ -165,7 +164,6 @@ internal sealed class SddClient : ISddClient
             AppPaths.SddAccountFile,
         ];
 
-        // 登录进程要等用户扫码才退出，二维码必须在运行期间逐行上报
         IProgress<string>? lines = qr is null
             ? null
             : new Progress<string>(line =>
@@ -438,7 +436,6 @@ internal sealed class SddClient : ISddClient
         }
         catch (JsonException)
         {
-            // 非 JSON 行（如 trace 输出）直接忽略
             return null;
         }
     }
@@ -476,14 +473,8 @@ internal sealed class SddClient : ISddClient
                 File.Delete(AppPaths.SddAccountFile);
             }
         }
-        catch (IOException)
-        {
-            // 删不掉不影响内存中的登出状态
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // 同上
-        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     private sealed record SddEvent(string Name, JsonElement Payload);

@@ -99,13 +99,11 @@ internal sealed partial class AdvancedViewModel
         }
     }
 
-    // 与 NumberBox.Value 同型（double，清空时为 NaN）；落库前取整，设置本身存 int
     public double RetentionDays
     {
         get => _loggingSettings.RetentionDays;
         set
         {
-            // NumberBox 清空时给 NaN，视为未提交
             if (!double.IsFinite(value))
             {
                 return;
@@ -122,7 +120,6 @@ internal sealed partial class AdvancedViewModel
         }
     }
 
-    // 与 NumberBox.Value 同型（double，清空时为 NaN）；落库前取整并夹取到 0-720，0 表示禁用缓存
     public double VersionCacheHours
     {
         get => _versionCacheSettings.MaxAgeHours;
@@ -151,7 +148,6 @@ internal sealed partial class AdvancedViewModel
         }
     }
 
-    // 与 NumberBox.Value 同型（double，清空时为 NaN）；落库前取整并夹取到 0-86400，0 表示关闭缓存
     public double AuthCacheSeconds
     {
         get => _networkSettings.AuthCacheSeconds;
@@ -180,7 +176,6 @@ internal sealed partial class AdvancedViewModel
         }
     }
 
-    // 与 NumberBox.Value 同型（double，清空时为 NaN）；落库前取整并夹取到 1-30
     public double NetworkTimeoutSeconds
     {
         get => _networkSettings.TimeoutSeconds;

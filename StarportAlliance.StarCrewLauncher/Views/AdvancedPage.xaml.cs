@@ -24,7 +24,6 @@ public sealed partial class AdvancedPage : Page
     private void FolderCard_Click(object sender, RoutedEventArgs e) =>
         ViewModel?.OpenLogFolderCommand.Execute(null);
 
-    // NumberBox 失焦时才把空输入判为 NaN，此时把显示值拉回已保存值
     private void RetentionBox_LostFocus(object sender, RoutedEventArgs e)
     {
         if (sender is NumberBox box && double.IsNaN(box.Value) && ViewModel is not null)

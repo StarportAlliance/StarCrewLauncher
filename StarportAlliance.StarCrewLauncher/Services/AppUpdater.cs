@@ -4,7 +4,6 @@ using Velopack.Exceptions;
 
 namespace StarportAlliance.StarCrewLauncher.Services;
 
-/// <summary>应用更新器。</summary>
 internal sealed class AppUpdater
 {
     private readonly IUpdateClient _client;
@@ -21,7 +20,6 @@ internal sealed class AppUpdater
         _logger = logger;
     }
 
-    /// <summary>当前已安装版本，未经安装时为 null。</summary>
     public string? CurrentVersion => _client.CurrentVersion;
 
     public async Task<UpdateCheckResult> CheckOnlyAsync(

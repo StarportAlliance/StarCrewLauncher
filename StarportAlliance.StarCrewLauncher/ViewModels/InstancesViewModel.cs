@@ -92,7 +92,6 @@ internal sealed partial class InstancesViewModel : ObservableObject
             Instances = state.Instances.Where(i => i.Id != instance.Id).ToList(),
             LastInstanceId = state.LastInstanceId == instance.Id ? null : state.LastInstanceId,
         };
-        // 先落盘再删文件：保存失败时中止，避免记录指向已删目录
         if (!_store.Save(updated))
         {
             _notifications.Notify(

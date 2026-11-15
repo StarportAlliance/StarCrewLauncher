@@ -48,7 +48,6 @@
         >
             <TitleBar.Resources>
                 <SolidColorBrush x:Key="TitleBarBackButtonBackgroundDisabled" Color="Transparent" />
-                <!-- Gallery 的 Title–Subtitle 间距是 8，LeftHeader 与 Subtitle 之间默认多出 14 的内边距 -->
                 <x:Double x:Key="TitleBarLeftHeaderPaddingWidth">8</x:Double>
             </TitleBar.Resources>
             <TitleBar.LeftHeader>
@@ -186,7 +185,6 @@
                     IsClosable="True"
                     IsOpen="False"
                 >
-                    <!-- 默认 Info 背景在深色下接近透明，悬浮在背景图上会糊，这里换成实色表面色 -->
                     <InfoBar.Resources>
                         <ResourceDictionary>
                             <ResourceDictionary.ThemeDictionaries>

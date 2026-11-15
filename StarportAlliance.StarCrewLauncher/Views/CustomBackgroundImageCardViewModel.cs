@@ -88,7 +88,6 @@ internal sealed partial class CustomBackgroundImageCardViewModel : ObservableObj
         }
         catch (Exception)
         {
-            // 缩略图失败时留空，不影响背景本身
             if (version == _thumbnailVersion)
             {
                 Thumbnail = null;

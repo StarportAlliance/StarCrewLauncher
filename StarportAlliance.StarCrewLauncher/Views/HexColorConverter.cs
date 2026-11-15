@@ -4,7 +4,6 @@ using StarportAlliance.StarCrewLauncher.Services;
 
 namespace StarportAlliance.StarCrewLauncher.Views;
 
-/// <summary>十六进制颜色字符串与 <see cref="Windows.UI.Color"/> 的互转；无法解析时视为透明。</summary>
 public sealed class HexColorConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)

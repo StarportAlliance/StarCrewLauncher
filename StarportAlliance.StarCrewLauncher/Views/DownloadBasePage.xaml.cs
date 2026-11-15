@@ -87,7 +87,6 @@ public sealed partial class DownloadBasePage : Page
         TimeSpan remaining = _promptReadyAt - DateTimeOffset.UtcNow;
         if (remaining > TimeSpan.Zero)
         {
-            // 切换动画未结束就弹窗会显得和转场同时发生
             await Task.Delay(remaining);
         }
 

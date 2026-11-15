@@ -5,7 +5,6 @@ using StarportAlliance.StarCrewLauncher.Models;
 
 namespace StarportAlliance.StarCrewLauncher.Services;
 
-/// <summary>基于 <see cref="Process" /> 的外部程序执行器。</summary>
 internal sealed class ProcessRunner : IDepotDownloaderRunner
 {
     private const int FailureTailLines = 100;
@@ -71,25 +70,15 @@ internal sealed class ProcessRunner : IDepotDownloaderRunner
                         output?.Report(line);
                     }
 
-                    // 输出含账号名与二维码，故记录输出时统一过脱敏后再落盘
                     if (command.LogOutput && _logger.IsEnabled(LogLevel.Trace))
                     {
                         _logger.LogTrace("{Output}", LogRedaction.Scrub(line));
                     }
                 }
             }
-            catch (OperationCanceledException)
-            {
-                // 进程被取消，读取随之中断
-            }
-            catch (ObjectDisposedException)
-            {
-                // 进程已退出并释放流
-            }
-            catch (IOException)
-            {
-                // 同上
-            }
+            catch (OperationCanceledException) { }
+            catch (ObjectDisposedException) { }
+            catch (IOException) { }
         }
 
         try
@@ -113,15 +102,11 @@ internal sealed class ProcessRunner : IDepotDownloaderRunner
                     );
                     process.StandardInput.Close();
                 }
-                catch (ObjectDisposedException)
-                {
-                    // 进程较快退出
-                }
+                catch (ObjectDisposedException) { }
             }
 
             await process.WaitForExitAsync(cancellationToken);
 
-            // 进程退出后读取任务会读到 EOF，等它读完才能保证输出不丢行
             await Task.WhenAll(outputPump, errorPump);
         }
         catch (OperationCanceledException)
@@ -133,10 +118,7 @@ internal sealed class ProcessRunner : IDepotDownloaderRunner
                     process.Kill(entireProcessTree: true);
                 }
             }
-            catch (InvalidOperationException)
-            {
-                // 进程已退出
-            }
+            catch (InvalidOperationException) { }
 
             await WaitForExitIgnoringFailureAsync(process);
 
@@ -184,13 +166,7 @@ internal sealed class ProcessRunner : IDepotDownloaderRunner
             using CancellationTokenSource grace = new(TimeSpan.FromSeconds(5));
             await process.WaitForExitAsync(grace.Token);
         }
-        catch (OperationCanceledException)
-        {
-            // 宽限期结束仍未退出
-        }
-        catch (InvalidOperationException)
-        {
-            // 进程没有启动或已释放
-        }
+        catch (OperationCanceledException) { }
+        catch (InvalidOperationException) { }
     }
 }

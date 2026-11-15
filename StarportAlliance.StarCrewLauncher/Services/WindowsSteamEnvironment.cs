@@ -2,7 +2,6 @@ using Microsoft.Win32;
 
 namespace StarportAlliance.StarCrewLauncher.Services;
 
-/// <summary>适用于 Windows 的 Steam 定位所需的注册表与文件系统环境接口。</summary>
 internal sealed class WindowsSteamEnvironment : ISteamEnvironment
 {
     public IEnumerable<string?> GetRegistrySteamPaths()

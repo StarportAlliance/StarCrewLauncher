@@ -3,7 +3,6 @@ using Windows.ApplicationModel.DataTransfer;
 
 namespace StarportAlliance.StarCrewLauncher.Services;
 
-/// <summary>日志与 XAML 就绪前的启动失败提示，详情可一键复制。</summary>
 internal static class StartupFailureDialog
 {
     private const int CopyButtonId = 1001;
@@ -100,7 +99,6 @@ internal static class StartupFailureDialog
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern int MessageBox(nint window, string text, string caption, uint type);
 
-    // SDK 用 pshpack1.h 包裹这两个结构体，x64 下 TASKDIALOGCONFIG 是 160 字节；不打包会被判 E_INVALIDARG。
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
     private struct TaskDialogConfig
     {

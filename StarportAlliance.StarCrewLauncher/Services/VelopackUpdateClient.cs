@@ -2,10 +2,8 @@ using Velopack;
 
 namespace StarportAlliance.StarCrewLauncher.Services;
 
-/// <summary>基于 Velopack 的客户端更新检查相关接口。</summary>
 internal sealed class VelopackUpdateClient : IUpdateClient
 {
-    /// <summary>默认更新源 URL。</summary>
     public const string DefaultFeedUrl = "https://asset.starbridge.ink/launcher/updates";
 
     private readonly UpdateManager _manager;
@@ -30,7 +28,6 @@ internal sealed class VelopackUpdateClient : IUpdateClient
     public async Task<string?> CheckForUpdatesAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        // Velopack 不支持取消，超时只能放弃等待
         Task<UpdateInfo?> check = _manager.CheckForUpdatesAsync();
         Task timeout = Task.Delay(TimeSpan.FromSeconds(_network.TimeoutSeconds), cancellationToken);
         if (await Task.WhenAny(check, timeout).ConfigureAwait(false) != check)
@@ -69,7 +66,6 @@ internal sealed class VelopackUpdateClient : IUpdateClient
         _manager.WaitExitThenApplyUpdates(pending.TargetFullRelease, restart: true);
     }
 
-    /// <summary>取出与指定版本匹配的待应用更新。</summary>
     private UpdateInfo RequirePending(string version)
     {
         if (
