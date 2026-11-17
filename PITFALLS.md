@@ -97,9 +97,9 @@
 
 ### AppPaths 目录布局
 
-- 实例根：`DataDirectory` 下的 `Instances/`。
-- `SettingsFile`、`Sdd/account.config`、`Background/`、`cache/` 目前仍在 `DataDirectory`。
-- `LogDirectory` 固定在 `ApplicationData.GetDefault().LocalPath` 下的 `Logs/`。
+- 实例根：`%LOCALAPPDATA%\StarportAlliance\StarCrewLauncher\Instances`，卸载不会删除。
+- LocalState：`settings.json`、`Sdd/account.config`、`Background/`、`Logs/`，MSIX 卸载会清空。
+- LocalCache：`Catalog/` 版本目录缓存。
 - 实例内部只有 `SCL/` 是启动器写入点，元数据之外的文件都属于游戏本身。
 
 ### IBackgroundImageStore
