@@ -78,17 +78,29 @@
 - 删除、写入缓存失败都静默忽略，不影响正常拉取。
 - `WrittenAt` 是数据对应的缓存时间（UTC），远端成功时为写入时刻。
 
-### IInstanceStore / InstancesViewModel
+### IInstanceCatalog / InstanceCatalog
 
-- `Save` 失败返回 `false` 并保留原文件；删除实例目录前必须先落盘，否则记录会指向已删目录。
-- `instances.json` 根是 `LauncherState`，`Version` 是持久化结构版本号。
+- 实例根下的直接子目录只有在存在 `SCL/instance.json` 时才算实例；缺少元数据的目录直接忽略，
+  元数据解析失败或字段非法列为 `InvalidMetadata`，缺 `Among Us.exe` 列为 `MissingExecutable`，后两者都不可启动。
+- `Name` 永远由目录名重建，不持久化；重命名等于 `Directory.Move`，目录被游戏占用时会抛 IO 异常，
+  调用方提示失败并保持原状。
+- 安装先写到 `<根>/.staging/<名>`，写完元数据后同盘 `Directory.Move` 到 `<根>/<名>`；
+  `.staging` 在启动时整体清理，因此不能把 staging 移到实例根以外，跨卷 Move 会失败。
+- `UpdateLastLaunched` 写实例内 `SCL/instance.json`，是尽力语义：失败不影响启动结果。
+- `Delete` 递归删除实例目录，没有“仅从列表移除”的状态。
+
+### ILauncherSettingsStore / LauncherSettingsStore
+
+- `settings.json` 位于 LocalState，只存 `SteamAccountName` 与 `LastInstanceName`；
+  后者按目录名匹配，失效时首页回退到第一个实例。
+- 文件损坏时备份为 `.bak` 并回退空设置；`Save` 失败返回 `false` 并保留原文件。
 
 ### AppPaths 目录布局
 
-`DataDirectory` 下：`Instances/`（实例安装根）、`instances.json`、`cache/`、`Background/`、
-`Logs/`、`Sdd/account.config`（SDD 凭证，由启动器统一管理）。
-
-- 全部路径都按进程已有包标识来取，`LocalStateDirectory` 固定为 `ApplicationData.GetDefault().LocalPath`。
+- 实例根：`DataDirectory` 下的 `Instances/`。
+- `SettingsFile`、`Sdd/account.config`、`Background/`、`cache/` 目前仍在 `DataDirectory`。
+- `LogDirectory` 固定在 `ApplicationData.GetDefault().LocalPath` 下的 `Logs/`。
+- 实例内部只有 `SCL/` 是启动器写入点，元数据之外的文件都属于游戏本身。
 
 ### IBackgroundImageStore
 

@@ -5,42 +5,38 @@ namespace StarportAlliance.StarCrewLauncher.Services;
 
 internal sealed class DownloadCoordinator : IDownloadCoordinator
 {
-    private const int AmongUsAppId = 945360;
-    private const int AmongUsDepotId = 945361;
-    private const string SddWorkDirectoryName = ".StarDepotDownloader";
-
-    private readonly IInstanceStore _store;
+    private readonly ILauncherSettingsStore _settings;
     private readonly ISddClient _sdd;
     private readonly string _instancesRoot;
     private readonly IAppStrings _strings;
     private readonly ILogger<DownloadCoordinator> _logger;
 
     public DownloadCoordinator(
-        IInstanceStore store,
+        ILauncherSettingsStore settings,
         ISddClient sdd,
         IAppStrings strings,
         ILogger<DownloadCoordinator> logger
     )
-        : this(store, sdd, AppPaths.InstancesDirectory, strings, logger) { }
+        : this(settings, sdd, AppPaths.InstancesDirectory, strings, logger) { }
 
     internal DownloadCoordinator(
-        IInstanceStore store,
+        ILauncherSettingsStore settings,
         ISddClient sdd,
         string instancesRoot,
         IAppStrings strings,
         ILogger<DownloadCoordinator> logger
     )
     {
-        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(sdd);
         ArgumentNullException.ThrowIfNull(strings);
         ArgumentNullException.ThrowIfNull(logger);
         ArgumentException.ThrowIfNullOrWhiteSpace(instancesRoot);
-        _store = store;
+        _settings = settings;
         _sdd = sdd;
+        _instancesRoot = instancesRoot;
         _strings = strings;
         _logger = logger;
-        _instancesRoot = instancesRoot;
     }
 
     public async Task<GameInstallResult> InstallAsync(
@@ -50,21 +46,36 @@ internal sealed class DownloadCoordinator : IDownloadCoordinator
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(instanceName);
         ArgumentNullException.ThrowIfNull(version);
 
-        LauncherState state = _store.Load();
-        string? accountName = state.SteamAccountName;
+        string name = InstanceNaming.Normalize(instanceName);
+        InstanceNameIssue nameIssue = InstanceNaming.Validate(name);
+        if (nameIssue != InstanceNameIssue.None)
+        {
+            string? message = InstanceNameText.Describe(_strings, nameIssue);
+            return new GameInstallResult(false, message ?? _strings.GetString("Launch_Failed"));
+        }
+
+        string? accountName = _settings.Load().SteamAccountName;
         if (string.IsNullOrWhiteSpace(accountName))
         {
             _logger.LogWarning("下载 {Version} 失败：未登录 Steam", version.VersionLabel);
             return new GameInstallResult(false, _strings.GetString("Download_LoginRequired"));
         }
 
+        string instanceDirectory = Path.Combine(_instancesRoot, name);
+        if (Directory.Exists(instanceDirectory))
+        {
+            return new GameInstallResult(
+                false,
+                _strings.GetString("Install_InstanceNameDuplicate")
+            );
+        }
+
         _logger.LogInformation(
             "开始下载 {Version} 到实例 {Instance}（账号 {Account}）",
             version.VersionLabel,
-            instanceName,
+            name,
             LogRedaction.MaskAccountName(accountName)
         );
 
@@ -76,10 +87,12 @@ internal sealed class DownloadCoordinator : IDownloadCoordinator
             )
         );
 
-        Guid instanceGuid = Guid.NewGuid();
-        string instanceId = instanceGuid.ToString("N");
-        string instanceDirectory = Path.Combine(_instancesRoot, instanceId);
-        string metadataDirectory = Path.Combine(AppPaths.SddDirectory, instanceId);
+        string stagingDirectory = Path.Combine(
+            _instancesRoot,
+            InstanceLayout.StagingDirectoryName,
+            name
+        );
+        string metadataDirectory = Path.Combine(AppPaths.SddDirectory, name);
 
         IProgress<SddProgress> lineProgress = new Progress<SddProgress>(value =>
             progress?.Report(
@@ -98,13 +111,14 @@ internal sealed class DownloadCoordinator : IDownloadCoordinator
 
         try
         {
-            Directory.CreateDirectory(instanceDirectory);
+            TryDeleteDirectory(stagingDirectory);
+            Directory.CreateDirectory(stagingDirectory);
 
             SddDownloadResult result = await _sdd.DownloadAsync(
                 new SddDownloadRequest(
                     accountName,
                     version.ManifestId,
-                    instanceDirectory,
+                    stagingDirectory,
                     metadataDirectory
                 ),
                 lineProgress,
@@ -116,27 +130,35 @@ internal sealed class DownloadCoordinator : IDownloadCoordinator
                 return await FailAsync(ComposeFailureText(result));
             }
 
-            string exePath = Path.Combine(instanceDirectory, "Among Us.exe");
+            string exePath = Path.Combine(stagingDirectory, InstanceLayout.ExecutableName);
             if (!File.Exists(exePath))
             {
                 return await FailAsync(_strings.GetString("Install_ExeMissing"));
             }
 
-            GameInstance ready = new(
-                instanceGuid,
-                instanceName,
-                instanceDirectory,
-                AmongUsAppId,
-                AmongUsDepotId,
+            InstanceMetadata metadata = new(
+                InstanceMetadata.CurrentVersion,
                 version.ManifestId,
                 version.VersionLabel,
-                InstanceState.Ready,
                 DateTimeOffset.UtcNow,
                 null
             );
+            if (!InstanceMetadataFile.Write(stagingDirectory, metadata))
+            {
+                return await FailAsync(_strings.GetString("Install_MetadataWriteFailed"));
+            }
 
-            LauncherState stateAfterDone = _store.Load();
-            _store.Save(stateAfterDone with { Instances = [.. stateAfterDone.Instances, ready] });
+            Directory.Move(stagingDirectory, instanceDirectory);
+
+            GameInstance ready = new(
+                name,
+                instanceDirectory,
+                InstanceState.Ready,
+                metadata.ManifestId,
+                metadata.GameVersionLabel,
+                metadata.CreatedAt,
+                null
+            );
 
             progress?.Report(
                 new DownloadProgressInfo(
@@ -181,7 +203,7 @@ internal sealed class DownloadCoordinator : IDownloadCoordinator
             await Task.Run(
                 () =>
                 {
-                    TryDeleteDirectory(instanceDirectory);
+                    TryDeleteDirectory(stagingDirectory);
                     TryDeleteDirectory(metadataDirectory);
                 },
                 CancellationToken.None
@@ -210,7 +232,7 @@ internal sealed class DownloadCoordinator : IDownloadCoordinator
 
     private static void CleanupWorkDirectories(string instanceDirectory, string metadataDirectory)
     {
-        TryDeleteDirectory(Path.Combine(instanceDirectory, SddWorkDirectoryName));
+        TryDeleteDirectory(Path.Combine(instanceDirectory, ".StarDepotDownloader"));
         TryDeleteDirectory(metadataDirectory);
     }
 

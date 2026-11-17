@@ -57,6 +57,8 @@ public sealed partial class App : Application
         mainInstance.Activated += (_, _) =>
             dispatcher.TryEnqueue(() => _window?.BringToForeground());
 
+        Services.GetRequiredService<IInstanceCatalog>().CleanStaging();
+
         _window = Services.GetRequiredService<MainWindow>();
         _window.Activate();
     }
@@ -132,9 +134,13 @@ public sealed partial class App : Application
         services.AddSingleton<ISteamEnvironment, WindowsSteamEnvironment>();
         services.AddSingleton<ISteamClient, WindowsSteamClient>();
         services.AddSingleton<IInstanceLauncher, InstanceLauncher>();
-        services.AddSingleton<IInstanceStore>(sp => new InstanceStore(
-            AppPaths.StateFile,
-            sp.GetRequiredService<ILogger<InstanceStore>>()
+        services.AddSingleton<IInstanceCatalog>(sp => new InstanceCatalog(
+            AppPaths.InstancesDirectory,
+            sp.GetRequiredService<ILogger<InstanceCatalog>>()
+        ));
+        services.AddSingleton<ILauncherSettingsStore>(sp => new LauncherSettingsStore(
+            AppPaths.SettingsFile,
+            sp.GetRequiredService<ILogger<LauncherSettingsStore>>()
         ));
         services.AddSingleton<IGameVersionCatalog, GameVersionCatalog>();
         services.AddSingleton<IDepotDownloaderRunner, ProcessRunner>();

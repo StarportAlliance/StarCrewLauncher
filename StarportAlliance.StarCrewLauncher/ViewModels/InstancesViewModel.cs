@@ -7,7 +7,8 @@ namespace StarportAlliance.StarCrewLauncher.ViewModels;
 
 internal sealed partial class InstancesViewModel : ObservableObject
 {
-    private readonly IInstanceStore _store;
+    private readonly IInstanceCatalog _instances;
+    private readonly ILauncherSettingsStore _settings;
     private readonly IInstanceLauncher _launcher;
     private readonly IExternalLauncher _externalLauncher;
     private readonly INotificationService _notifications;
@@ -15,7 +16,8 @@ internal sealed partial class InstancesViewModel : ObservableObject
     private readonly IAppStrings _strings;
 
     public InstancesViewModel(
-        IInstanceStore store,
+        IInstanceCatalog instances,
+        ILauncherSettingsStore settings,
         IInstanceLauncher launcher,
         IExternalLauncher externalLauncher,
         INotificationService notifications,
@@ -23,13 +25,15 @@ internal sealed partial class InstancesViewModel : ObservableObject
         IAppStrings strings
     )
     {
-        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(instances);
+        ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(launcher);
         ArgumentNullException.ThrowIfNull(externalLauncher);
         ArgumentNullException.ThrowIfNull(notifications);
         ArgumentNullException.ThrowIfNull(navigation);
         ArgumentNullException.ThrowIfNull(strings);
-        _store = store;
+        _instances = instances;
+        _settings = settings;
         _launcher = launcher;
         _externalLauncher = externalLauncher;
         _notifications = notifications;
@@ -58,9 +62,8 @@ internal sealed partial class InstancesViewModel : ObservableObject
 
     public void Reload()
     {
-        LauncherState state = _store.Load();
         List<InstanceItemViewModel> list = [];
-        foreach (GameInstance instance in state.Instances)
+        foreach (GameInstance instance in _instances.Load())
         {
             InstanceItemViewModel item = new(
                 instance,
@@ -82,45 +85,37 @@ internal sealed partial class InstancesViewModel : ObservableObject
     [RelayCommand]
     private void GoDownload() => _navigation.NavigateTo(NavigationTarget.Download);
 
-    public async Task ConfirmDeleteAsync(GameInstance instance, bool deleteFiles)
+    public async Task ConfirmDeleteAsync(GameInstance instance)
     {
         ArgumentNullException.ThrowIfNull(instance);
 
-        LauncherState state = _store.Load();
-        LauncherState updated = state with
+        try
         {
-            Instances = state.Instances.Where(i => i.Id != instance.Id).ToList(),
-            LastInstanceId = state.LastInstanceId == instance.Id ? null : state.LastInstanceId,
-        };
-        if (!_store.Save(updated))
+            await Task.Run(() => _instances.Delete(instance));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _notifications.Notify(
-                _strings.GetString("Instances_StateSaveFailed"),
+                _strings.Format("Instances_DeleteFailedFormat", ex.Message),
                 null,
                 NotificationSeverity.Error
             );
             return;
         }
 
-        Reload();
-
-        if (deleteFiles && Directory.Exists(instance.InstallDirectory))
+        LauncherSettings settings = _settings.Load();
+        if (
+            string.Equals(
+                settings.LastInstanceName,
+                instance.Name,
+                StringComparison.OrdinalIgnoreCase
+            )
+        )
         {
-            try
-            {
-                await Task.Run(() => Directory.Delete(instance.InstallDirectory, recursive: true));
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                _notifications.Notify(
-                    _strings.Format("Instances_DeleteFailedFormat", ex.Message),
-                    null,
-                    NotificationSeverity.Error
-                );
-                return;
-            }
+            _settings.Save(settings with { LastInstanceName = null });
         }
 
+        Reload();
         _notifications.Notify(
             _strings.Format("Instances_RemovedFormat", instance.Name),
             null,
@@ -131,22 +126,21 @@ internal sealed partial class InstancesViewModel : ObservableObject
     public void ConfirmRename(GameInstance instance, string newName)
     {
         ArgumentNullException.ThrowIfNull(instance);
-        string? candidate = newName?.Trim();
-        if (string.IsNullOrWhiteSpace(candidate))
+
+        string candidate = InstanceNaming.Normalize(newName);
+        InstanceNameIssue issue = InstanceNaming.Validate(candidate);
+        if (issue != InstanceNameIssue.None)
         {
-            _notifications.Notify(
-                _strings.GetString("Instances_RenameEmpty"),
-                null,
-                NotificationSeverity.Error
-            );
+            _notifications.Notify(DescribeRenameIssue(issue), null, NotificationSeverity.Error);
             return;
         }
 
-        LauncherState state = _store.Load();
-        bool duplicate = state.Instances.Any(i =>
-            i.Id != instance.Id && i.Name.Equals(candidate, StringComparison.OrdinalIgnoreCase)
-        );
-        if (duplicate)
+        if (string.Equals(instance.Name, candidate, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        if (_instances.IsNameTaken(candidate))
         {
             _notifications.Notify(
                 _strings.GetString("Instances_RenameDuplicate"),
@@ -156,17 +150,32 @@ internal sealed partial class InstancesViewModel : ObservableObject
             return;
         }
 
-        _store.Save(
-            state with
-            {
-                Instances =
-                [
-                    .. state.Instances.Select(i =>
-                        i.Id == instance.Id ? i with { Name = candidate } : i
-                    ),
-                ],
-            }
-        );
+        try
+        {
+            _instances.Rename(instance, candidate);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _notifications.Notify(
+                _strings.Format("Instances_RenameFailedFormat", ex.Message),
+                null,
+                NotificationSeverity.Error
+            );
+            return;
+        }
+
+        LauncherSettings settings = _settings.Load();
+        if (
+            string.Equals(
+                settings.LastInstanceName,
+                instance.Name,
+                StringComparison.OrdinalIgnoreCase
+            )
+        )
+        {
+            _settings.Save(settings with { LastInstanceName = candidate });
+        }
+
         Reload();
         _notifications.Notify(
             _strings.Format("Instances_RenamedFormat", candidate),
@@ -174,4 +183,14 @@ internal sealed partial class InstancesViewModel : ObservableObject
             NotificationSeverity.Success
         );
     }
+
+    private string DescribeRenameIssue(InstanceNameIssue issue) =>
+        issue switch
+        {
+            InstanceNameIssue.Empty => _strings.GetString("Instances_RenameEmpty"),
+            InstanceNameIssue.InvalidCharacters => _strings.GetString("Instances_RenameInvalid"),
+            InstanceNameIssue.ReservedName => _strings.GetString("Instances_RenameReserved"),
+            InstanceNameIssue.TooLong => _strings.GetString("Instances_RenameTooLong"),
+            _ => _strings.GetString("Launch_Failed"),
+        };
 }

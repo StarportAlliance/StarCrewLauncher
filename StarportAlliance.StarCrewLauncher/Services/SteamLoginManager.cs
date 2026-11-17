@@ -6,23 +6,23 @@ namespace StarportAlliance.StarCrewLauncher.Services;
 internal sealed class SteamLoginManager : ISteamLoginManager
 {
     private readonly ISddClient _sdd;
-    private readonly IInstanceStore _store;
+    private readonly ILauncherSettingsStore _settings;
     private readonly IAppStrings _strings;
     private readonly ILogger<SteamLoginManager> _logger;
 
     public SteamLoginManager(
         ISddClient sdd,
-        IInstanceStore store,
+        ILauncherSettingsStore settings,
         IAppStrings strings,
         ILogger<SteamLoginManager> logger
     )
     {
         ArgumentNullException.ThrowIfNull(sdd);
-        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(strings);
         ArgumentNullException.ThrowIfNull(logger);
         _sdd = sdd;
-        _store = store;
+        _settings = settings;
         _strings = strings;
         _logger = logger;
     }
@@ -44,8 +44,8 @@ internal sealed class SteamLoginManager : ISteamLoginManager
                 return new SteamLoginOutcome(false, null, message);
             }
 
-            LauncherState state = _store.Load();
-            _store.Save(state with { SteamAccountName = result.AccountName });
+            LauncherSettings settings = _settings.Load();
+            _settings.Save(settings with { SteamAccountName = result.AccountName });
             _logger.LogInformation(
                 "二维码登录成功 {Account}",
                 LogRedaction.MaskAccountName(result.AccountName!)

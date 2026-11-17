@@ -4,5 +4,7 @@ internal enum InstanceState
 {
     Ready,
 
-    Incomplete,
+    MissingExecutable,
+
+    InvalidMetadata,
 }

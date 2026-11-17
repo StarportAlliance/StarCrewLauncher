@@ -1,22 +1,20 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using StarportAlliance.StarCrewLauncher.Models;
 
 namespace StarportAlliance.StarCrewLauncher.Services;
 
-internal sealed class InstanceStore : IInstanceStore
+internal sealed class LauncherSettingsStore : ILauncherSettingsStore
 {
     private readonly string _filePath;
-    private readonly ILogger<InstanceStore> _logger;
+    private readonly ILogger<LauncherSettingsStore> _logger;
     private static readonly JsonSerializerOptions Options = new()
     {
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
 
-    public InstanceStore(string filePath, ILogger<InstanceStore> logger)
+    public LauncherSettingsStore(string filePath, ILogger<LauncherSettingsStore> logger)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
         ArgumentNullException.ThrowIfNull(logger);
@@ -24,29 +22,31 @@ internal sealed class InstanceStore : IInstanceStore
         _logger = logger;
     }
 
-    public LauncherState Load()
+    public LauncherSettings Load()
     {
         try
         {
             if (!File.Exists(_filePath))
             {
-                return LauncherState.Empty;
+                return LauncherSettings.Empty;
             }
 
             string json = File.ReadAllText(_filePath);
-            return JsonSerializer.Deserialize<LauncherState>(json, Options) ?? LauncherState.Empty;
+            return JsonSerializer.Deserialize<LauncherSettings>(json, Options)
+                ?? LauncherSettings.Empty;
         }
         catch (Exception ex)
+            when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            _logger.LogWarning(ex, "实例状态文件 {Path} 解析失败，已备份并回退为空状态", _filePath);
+            _logger.LogWarning(ex, "设置文件 {Path} 解析失败，已备份并回退为空设置", _filePath);
             TryBackupCorruptFile();
-            return LauncherState.Empty;
+            return LauncherSettings.Empty;
         }
     }
 
-    public bool Save(LauncherState state)
+    public bool Save(LauncherSettings settings)
     {
-        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(settings);
 
         try
         {
@@ -57,14 +57,14 @@ internal sealed class InstanceStore : IInstanceStore
             }
 
             string tempPath = _filePath + ".tmp";
-            File.WriteAllText(tempPath, JsonSerializer.Serialize(state, Options));
+            File.WriteAllText(tempPath, JsonSerializer.Serialize(settings, Options));
             File.Move(tempPath, _filePath, overwrite: true);
-            _logger.LogDebug("实例状态已保存：{Count} 个实例", state.Instances.Count);
+            _logger.LogDebug("启动器设置已保存");
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _logger.LogWarning(ex, "写入实例状态文件 {Path} 失败", _filePath);
+            _logger.LogWarning(ex, "写入设置文件 {Path} 失败", _filePath);
             return false;
         }
     }
@@ -75,9 +75,9 @@ internal sealed class InstanceStore : IInstanceStore
         {
             File.Move(_filePath, _filePath + ".bak", overwrite: true);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _logger.LogDebug(ex, "备份损坏的实例状态文件失败");
+            _logger.LogDebug(ex, "备份损坏的设置文件失败");
         }
     }
 }

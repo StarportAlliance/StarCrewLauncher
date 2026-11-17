@@ -5,28 +5,31 @@ namespace StarportAlliance.StarCrewLauncher.Services;
 
 internal sealed class InstanceLauncher : IInstanceLauncher
 {
-    private const string GameExecutableName = "Among Us.exe";
     private const int SteamWaitAttempts = 20;
     private static readonly TimeSpan SteamWaitInterval = TimeSpan.FromMilliseconds(500);
 
     private readonly IProcessStarter _starter;
     private readonly ISteamClient _steam;
+    private readonly IInstanceCatalog _instances;
     private readonly IAppStrings _strings;
     private readonly ILogger<InstanceLauncher> _logger;
 
     public InstanceLauncher(
         IProcessStarter starter,
         ISteamClient steam,
+        IInstanceCatalog instances,
         IAppStrings strings,
         ILogger<InstanceLauncher> logger
     )
     {
         ArgumentNullException.ThrowIfNull(starter);
         ArgumentNullException.ThrowIfNull(steam);
+        ArgumentNullException.ThrowIfNull(instances);
         ArgumentNullException.ThrowIfNull(strings);
         ArgumentNullException.ThrowIfNull(logger);
         _starter = starter;
         _steam = steam;
+        _instances = instances;
         _strings = strings;
         _logger = logger;
     }
@@ -45,7 +48,7 @@ internal sealed class InstanceLauncher : IInstanceLauncher
             return new LaunchOutcome(false, _strings.GetString("Launch_NotReady"));
         }
 
-        string exePath = Path.Combine(instance.InstallDirectory, GameExecutableName);
+        string exePath = Path.Combine(instance.InstallDirectory, InstanceLayout.ExecutableName);
         if (!File.Exists(exePath))
         {
             _logger.LogWarning("实例 {Instance} 缺少游戏可执行文件 {Path}", instance.Name, exePath);
@@ -58,6 +61,7 @@ internal sealed class InstanceLauncher : IInstanceLauncher
         {
             if (_starter.TryStart(exePath, instance.InstallDirectory, out string? error))
             {
+                _instances.UpdateLastLaunched(instance, DateTimeOffset.UtcNow);
                 _logger.LogInformation("实例 {Instance} 启动成功", instance.Name);
                 return new LaunchOutcome(true, _strings.GetString("Launch_Started"));
             }

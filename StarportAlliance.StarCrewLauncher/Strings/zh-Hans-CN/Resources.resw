@@ -355,19 +355,16 @@
     <value>重命名</value>
   </data>
   <data name="Instances_DeleteConfirmFormat" xml:space="preserve">
-    <value>确定要删除实例「{0}」吗？选中下方选项会同时删除该实例的游戏文件。</value>
+    <value>确定要删除实例「{0}」及其全部游戏文件吗？此操作不可恢复。</value>
   </data>
   <data name="Instances_DeleteFailedFormat" xml:space="preserve">
     <value>删除失败：{0}</value>
-  </data>
-  <data name="Instances_DeleteFilesAlso" xml:space="preserve">
-    <value>同时删除游戏文件</value>
   </data>
   <data name="Instances_DeleteTitle" xml:space="preserve">
     <value>删除实例</value>
   </data>
   <data name="Instances_DetailsFormat" xml:space="preserve">
-    <value>版本：v{0}&#10;状态：{1}&#10;安装目录：{2}&#10;创建时间：{3}&#10;上次启动：{4}</value>
+    <value>版本：{0}&#10;状态：{1}&#10;安装目录：{2}&#10;创建时间：{3}&#10;上次启动：{4}</value>
   </data>
   <data name="Instances_DetailsTitleFormat" xml:space="preserve">
     <value>实例详情：{0}</value>
@@ -399,23 +396,41 @@
   <data name="Instances_RenameEmpty" xml:space="preserve">
     <value>重命名失败：实例名不能为空。</value>
   </data>
+  <data name="Instances_RenameFailedFormat" xml:space="preserve">
+    <value>重命名失败：{0}</value>
+  </data>
+  <data name="Instances_RenameInvalid" xml:space="preserve">
+    <value>重命名失败：实例名包含非法字符或以点结尾。</value>
+  </data>
+  <data name="Instances_RenameReserved" xml:space="preserve">
+    <value>重命名失败：该名称为系统保留名称。</value>
+  </data>
   <data name="Instances_RenameTitle" xml:space="preserve">
     <value>重命名实例</value>
   </data>
-  <data name="Instances_StateNotReady" xml:space="preserve">
-    <value>未完成</value>
+  <data name="Instances_RenameTooLong" xml:space="preserve">
+    <value>重命名失败：实例名不能超过 64 个字符。</value>
+  </data>
+  <data name="Instances_StateInvalidMetadata" xml:space="preserve">
+    <value>元数据损坏</value>
+  </data>
+  <data name="Instances_StateMissingExecutable" xml:space="preserve">
+    <value>缺少游戏文件</value>
   </data>
   <data name="Instances_StateReady" xml:space="preserve">
     <value>就绪</value>
   </data>
-  <data name="Instances_StateSaveFailed" xml:space="preserve">
-    <value>保存实例状态失败，实例未删除。</value>
-  </data>
   <data name="Instances_SummaryFormat" xml:space="preserve">
-    <value>v{0} · {1} · {2}</value>
+    <value>{0} · {1} · {2}</value>
   </data>
   <data name="Instances_Title" xml:space="preserve">
     <value>实例管理</value>
+  </data>
+  <data name="Instances_Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="Instances_UnknownVersion" xml:space="preserve">
+    <value>未知版本</value>
   </data>
 
   <data name="Download_Base" xml:space="preserve">
@@ -531,6 +546,18 @@
   <data name="Install_InstanceNameDuplicate" xml:space="preserve">
     <value>该实例名称已存在，请换一个名称。</value>
   </data>
+  <data name="Install_InstanceNameInvalid" xml:space="preserve">
+    <value>实例名包含非法字符或以点结尾，请换一个名称。</value>
+  </data>
+  <data name="Install_InstanceNameReserved" xml:space="preserve">
+    <value>该名称为系统保留名称，请换一个名称。</value>
+  </data>
+  <data name="Install_InstanceNameTooLong" xml:space="preserve">
+    <value>实例名不能超过 64 个字符。</value>
+  </data>
+  <data name="Install_MetadataWriteFailed" xml:space="preserve">
+    <value>写入实例元数据失败，安装已取消。</value>
+  </data>
   <data name="Install_NotLoggedInBar" xml:space="preserve">
     <value>尚未登录 Steam</value>
   </data>
@@ -545,7 +572,7 @@
     <value>未找到游戏文件，请重新下载或修复该实例。</value>
   </data>
   <data name="Launch_NotReady" xml:space="preserve">
-    <value>该实例尚未就绪，请先完成安装。</value>
+    <value>该实例不完整，无法启动。</value>
   </data>
   <data name="Launch_Started" xml:space="preserve">
     <value>已启动。</value>

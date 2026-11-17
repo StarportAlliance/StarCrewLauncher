@@ -192,23 +192,9 @@ using System.Diagnostics.CodeAnalysis;
 [assembly: SuppressMessage(
     "Design",
     "CA1031:DoNotCatchGeneralExceptionTypes",
-    Justification = "状态文件损坏时按空态处理，不让启动器崩。",
+    Justification = "启动 exe 出错时转为失败结果，不崩。",
     Scope = "member",
-    Target = "~M:StarportAlliance.StarCrewLauncher.Services.InstanceStore.Load"
-)]
-[assembly: SuppressMessage(
-    "Design",
-    "CA1031:DoNotCatchGeneralExceptionTypes",
-    Justification = "副本备份失败也无所谓。",
-    Scope = "member",
-    Target = "~M:StarportAlliance.StarCrewLauncher.Services.InstanceStore.TryBackupCorruptFile"
-)]
-[assembly: SuppressMessage(
-    "Design",
-    "CA1031:DoNotCatchGeneralExceptionTypes",
-    Justification = "删除实例目录失败时转通知，不崩。",
-    Scope = "member",
-    Target = "~M:StarportAlliance.StarCrewLauncher.ViewModels.InstancesViewModel.ConfirmDelete(StarportAlliance.StarCrewLauncher.Models.GameInstance,System.Boolean)"
+    Target = "~M:StarportAlliance.StarCrewLauncher.Services.InstanceLauncher.LaunchAsync(StarportAlliance.StarCrewLauncher.Models.GameInstance,System.Threading.CancellationToken)"
 )]
 [assembly: SuppressMessage(
     "Design",
@@ -216,13 +202,6 @@ using System.Diagnostics.CodeAnalysis;
     Justification = "打开文件夹失败时转通知，不崩。",
     Scope = "member",
     Target = "~M:StarportAlliance.StarCrewLauncher.ViewModels.InstanceItemViewModel.OpenFolderAsync"
-)]
-[assembly: SuppressMessage(
-    "Design",
-    "CA1031:DoNotCatchGeneralExceptionTypes",
-    Justification = "启动 exe 出错时转为失败结果，不崩。",
-    Scope = "member",
-    Target = "~M:StarportAlliance.StarCrewLauncher.Services.InstanceLauncher.LaunchAsync(StarportAlliance.StarCrewLauncher.Models.GameInstance,System.Threading.CancellationToken)"
 )]
 [assembly: SuppressMessage(
     "Design",

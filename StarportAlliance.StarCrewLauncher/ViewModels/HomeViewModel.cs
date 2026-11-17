@@ -7,42 +7,45 @@ namespace StarportAlliance.StarCrewLauncher.ViewModels;
 
 internal sealed partial class HomeViewModel : ObservableObject
 {
-    private readonly IInstanceStore _store;
+    private readonly IInstanceCatalog _instances;
+    private readonly ILauncherSettingsStore _settings;
     private readonly IInstanceLauncher _launcher;
     private readonly INavigationService _navigation;
     private readonly INotificationService _notifications;
     private readonly IAppStrings _strings;
 
     public HomeViewModel(
-        IInstanceStore store,
+        IInstanceCatalog instances,
+        ILauncherSettingsStore settings,
         IInstanceLauncher launcher,
         INavigationService navigation,
         INotificationService notifications,
         IAppStrings strings
     )
     {
-        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(instances);
+        ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(launcher);
         ArgumentNullException.ThrowIfNull(navigation);
         ArgumentNullException.ThrowIfNull(notifications);
         ArgumentNullException.ThrowIfNull(strings);
-        _store = store;
+        _instances = instances;
+        _settings = settings;
         _launcher = launcher;
         _navigation = navigation;
         _notifications = notifications;
         _strings = strings;
 
-        LauncherState state = _store.Load();
-        Instances = state.Instances;
-        GameInstance? lastUsed = null;
-        if (state.Instances.Count > 0)
-        {
-            lastUsed =
-                state.Instances.FirstOrDefault(i => i.Id == state.LastInstanceId)
-                ?? state.Instances[0];
-        }
-
-        SelectedInstance = lastUsed;
+        LauncherSettings launcherSettings = _settings.Load();
+        Instances = _instances.Load();
+        SelectedInstance =
+            Instances.FirstOrDefault(i =>
+                string.Equals(
+                    i.Name,
+                    launcherSettings.LastInstanceName,
+                    StringComparison.OrdinalIgnoreCase
+                )
+            ) ?? (Instances.Count > 0 ? Instances[0] : null);
     }
 
     [ObservableProperty]
@@ -82,7 +85,7 @@ internal sealed partial class HomeViewModel : ObservableObject
         if (outcome.IsSuccess)
         {
             _notifications.Notify(outcome.Message, null, NotificationSeverity.Success);
-            PersistLaunch(target.Id);
+            PersistLaunch(target);
         }
         else
         {
@@ -92,28 +95,41 @@ internal sealed partial class HomeViewModel : ObservableObject
 
     partial void OnSelectedInstanceChanged(GameInstance? value)
     {
-        if (value is not null)
+        if (value is null)
         {
-            LauncherState state = _store.Load();
-            if (state.LastInstanceId != value.Id)
-            {
-                _store.Save(state with { LastInstanceId = value.Id });
-            }
+            return;
+        }
+
+        LauncherSettings launcherSettings = _settings.Load();
+        if (!string.Equals(launcherSettings.LastInstanceName, value.Name, StringComparison.Ordinal))
+        {
+            _settings.Save(launcherSettings with { LastInstanceName = value.Name });
         }
     }
 
-    private void PersistLaunch(Guid instanceId)
+    private void PersistLaunch(GameInstance instance)
     {
-        LauncherState state = _store.Load();
-        List<GameInstance> updated =
+        LauncherSettings launcherSettings = _settings.Load();
+        if (
+            !string.Equals(
+                launcherSettings.LastInstanceName,
+                instance.Name,
+                StringComparison.Ordinal
+            )
+        )
+        {
+            _settings.Save(launcherSettings with { LastInstanceName = instance.Name });
+        }
+
+        GameInstance updated = instance with { LastLaunchedAt = DateTimeOffset.UtcNow };
+        Instances =
         [
-            .. state.Instances.Select(i =>
-                i.Id == instanceId ? i with { LastLaunchedAt = DateTimeOffset.UtcNow } : i
+            .. Instances.Select(i =>
+                string.Equals(i.Name, instance.Name, StringComparison.OrdinalIgnoreCase)
+                    ? updated
+                    : i
             ),
         ];
-        _store.Save(state with { LastInstanceId = instanceId, Instances = updated });
-
-        Instances = updated;
-        SelectedInstance = updated.FirstOrDefault(i => i.Id == instanceId);
+        SelectedInstance = updated;
     }
 }

@@ -8,7 +8,8 @@ namespace StarportAlliance.StarCrewLauncher.ViewModels;
 
 internal sealed partial class DownloadPageViewModel : ObservableObject
 {
-    private readonly IInstanceStore _store;
+    private readonly ILauncherSettingsStore _settings;
+    private readonly IInstanceCatalog _instances;
     private readonly IGameVersionCatalog _catalog;
     private readonly ISteamLoginManager _loginManager;
     private readonly IDownloadCoordinator _coordinator;
@@ -20,7 +21,8 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
     private bool _loginExpired;
 
     public DownloadPageViewModel(
-        IInstanceStore store,
+        ILauncherSettingsStore settings,
+        IInstanceCatalog instances,
         IGameVersionCatalog catalog,
         ISteamLoginManager loginManager,
         IDownloadCoordinator coordinator,
@@ -29,14 +31,16 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         IAppStrings strings
     )
     {
-        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(instances);
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(loginManager);
         ArgumentNullException.ThrowIfNull(coordinator);
         ArgumentNullException.ThrowIfNull(sdd);
         ArgumentNullException.ThrowIfNull(notifications);
         ArgumentNullException.ThrowIfNull(strings);
-        _store = store;
+        _settings = settings;
+        _instances = instances;
         _catalog = catalog;
         _loginManager = loginManager;
         _coordinator = coordinator;
@@ -44,7 +48,7 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         _notifications = notifications;
         _strings = strings;
 
-        AccountName = _store.Load().SteamAccountName;
+        AccountName = _settings.Load().SteamAccountName;
         Items = [];
         _ = LoadVersionsAsync(forceRefresh: false);
     }
@@ -130,18 +134,16 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
 
     private string? ValidateInstanceName(string value)
     {
-        string candidate = value.Trim();
-        if (candidate.Length == 0)
+        string candidate = InstanceNaming.Normalize(value);
+        InstanceNameIssue issue = InstanceNaming.Validate(candidate);
+        if (issue != InstanceNameIssue.None)
         {
-            return _strings.GetString("Download_InstanceNameEmpty");
+            return InstanceNameText.Describe(_strings, issue);
         }
 
-        bool duplicate = _store
-            .Load()
-            .Instances.Any(i =>
-                string.Equals(i.Name, candidate, StringComparison.OrdinalIgnoreCase)
-            );
-        return duplicate ? _strings.GetString("Install_InstanceNameDuplicate") : null;
+        return _instances.IsNameTaken(candidate)
+            ? _strings.GetString("Install_InstanceNameDuplicate")
+            : null;
     }
 
     [ObservableProperty]
@@ -349,14 +351,14 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         AccountName = accountName;
         if (changed)
         {
-            _store.Save(_store.Load() with { SteamAccountName = accountName });
+            _settings.Save(_settings.Load() with { SteamAccountName = accountName });
         }
     }
 
     private void ClearAccount()
     {
         AccountName = null;
-        _store.Save(_store.Load() with { SteamAccountName = null });
+        _settings.Save(_settings.Load() with { SteamAccountName = null });
     }
 
     public async Task<bool> HasValidSessionAsync() => !await ValidateSessionAsync();
@@ -365,8 +367,8 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
     {
         ResetSessionCheck();
         await _sdd.LogoutAsync();
-        LauncherState state = _store.Load();
-        _store.Save(state with { SteamAccountName = null });
+        LauncherSettings settings = _settings.Load();
+        _settings.Save(settings with { SteamAccountName = null });
         AccountName = null;
         _notifications.Notify(
             _strings.GetString("Download_LoggedOutToast"),

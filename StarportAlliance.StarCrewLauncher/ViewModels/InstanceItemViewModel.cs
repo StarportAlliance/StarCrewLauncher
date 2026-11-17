@@ -35,13 +35,13 @@ internal sealed partial class InstanceItemViewModel
 
     public string Name => Instance.Name;
 
+    public string StateText => InstanceStateText.Get(_strings, Instance.State);
+
     public string Summary =>
         _strings.Format(
             "Instances_SummaryFormat",
-            Instance.GameVersionLabel,
-            Instance.State == InstanceState.Ready
-                ? _strings.GetString("Instances_StateReady")
-                : _strings.GetString("Instances_StateNotReady"),
+            Instance.GameVersionLabel ?? _strings.GetString("Instances_UnknownVersion"),
+            StateText,
             Instance.InstallDirectory
         );
 

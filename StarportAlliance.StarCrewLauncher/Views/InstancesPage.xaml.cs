@@ -78,28 +78,15 @@ public sealed partial class InstancesPage : Page
             return;
         }
 
-        CheckBox deleteFilesBox = new()
-        {
-            Content = _strings.GetString("Instances_DeleteFilesAlso"),
-            IsChecked = true,
-        };
         ContentDialog dialog = ContentDialogFactory.Create(
             XamlRoot,
             d =>
             {
                 d.Title = _strings.GetString("Instances_DeleteTitle");
-                d.Content = new StackPanel
+                d.Content = new TextBlock
                 {
-                    Spacing = 12,
-                    Children =
-                    {
-                        new TextBlock
-                        {
-                            Text = _strings.Format("Instances_DeleteConfirmFormat", instance.Name),
-                            TextWrapping = TextWrapping.Wrap,
-                        },
-                        deleteFilesBox,
-                    },
+                    Text = _strings.Format("Instances_DeleteConfirmFormat", instance.Name),
+                    TextWrapping = TextWrapping.Wrap,
                 };
                 d.PrimaryButtonText = _strings.GetString("Common_Delete");
                 d.CloseButtonText = _strings.GetString("Common_Cancel");
@@ -111,7 +98,7 @@ public sealed partial class InstancesPage : Page
             return;
         }
 
-        await ViewModel.ConfirmDeleteAsync(instance, deleteFiles: deleteFilesBox.IsChecked == true);
+        await ViewModel.ConfirmDeleteAsync(instance);
     }
 
     private void OnDetailsRequested(object? sender, GameInstance instance)
@@ -121,18 +108,19 @@ public sealed partial class InstancesPage : Page
             return;
         }
 
-        string created = instance
-            .CreatedAt.ToLocalTime()
-            .ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+        string version =
+            instance.GameVersionLabel ?? _strings.GetString("Instances_UnknownVersion");
+        string created =
+            instance
+                .CreatedAt?.ToLocalTime()
+                .ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)
+            ?? _strings.GetString("Instances_Unknown");
         string lastLaunched =
             instance
                 .LastLaunchedAt?.ToLocalTime()
                 .ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)
             ?? _strings.GetString("Instances_NeverLaunched");
-        string stateText =
-            instance.State == InstanceState.Ready
-                ? _strings.GetString("Instances_StateReady")
-                : _strings.GetString("Instances_StateNotReady");
+        string stateText = InstanceStateText.Get(_strings, instance.State);
 
         ContentDialog dialog = ContentDialogFactory.Create(
             XamlRoot,
@@ -143,7 +131,7 @@ public sealed partial class InstancesPage : Page
                 {
                     Text = _strings.Format(
                         "Instances_DetailsFormat",
-                        instance.GameVersionLabel,
+                        version,
                         stateText,
                         instance.InstallDirectory,
                         created,

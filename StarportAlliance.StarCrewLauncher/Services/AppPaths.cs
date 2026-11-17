@@ -4,6 +4,8 @@ namespace StarportAlliance.StarCrewLauncher.Services;
 
 internal static class AppPaths
 {
+    private static readonly ApplicationData Default = ApplicationData.GetDefault();
+
     public static string DataDirectory { get; } =
         Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -11,11 +13,11 @@ internal static class AppPaths
             "StarCrewLauncher"
         );
 
-    public static string LocalStateDirectory { get; } = ApplicationData.GetDefault().LocalPath;
-
     public static string InstancesDirectory { get; } = Path.Combine(DataDirectory, "Instances");
 
-    public static string StateFile { get; } = Path.Combine(DataDirectory, "instances.json");
+    public static string LocalStateDirectory { get; } = Default.LocalPath;
+
+    public static string SettingsFile { get; } = Path.Combine(DataDirectory, "settings.json");
 
     public static string CacheDirectory { get; } = Path.Combine(DataDirectory, "cache");
 
