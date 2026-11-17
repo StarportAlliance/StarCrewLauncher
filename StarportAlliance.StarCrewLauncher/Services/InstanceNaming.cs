@@ -58,6 +58,17 @@ internal static class InstanceNaming
             return InstanceNameIssue.InvalidCharacters;
         }
 
+        if (
+            string.Equals(
+                name,
+                InstanceLayout.StagingDirectoryName,
+                StringComparison.OrdinalIgnoreCase
+            )
+        )
+        {
+            return InstanceNameIssue.InvalidCharacters;
+        }
+
         if (name[^1] == '.')
         {
             return InstanceNameIssue.InvalidCharacters;
