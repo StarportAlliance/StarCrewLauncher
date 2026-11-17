@@ -6,9 +6,6 @@
   <data name="Common_Delete" xml:space="preserve">
     <value>删除</value>
   </data>
-  <data name="Common_Download" xml:space="preserve">
-    <value>下载</value>
-  </data>
   <data name="Common_Install" xml:space="preserve">
     <value>安装</value>
   </data>
@@ -275,9 +272,6 @@
   <data name="About_CheckUpdateButton" xml:space="preserve">
     <value>检查更新</value>
   </data>
-  <data name="About_DownloadingFormat" xml:space="preserve">
-    <value>正在下载新版本 {0}</value>
-  </data>
   <data name="About_FeedbackCard" xml:space="preserve">
     <value>问题反馈</value>
   </data>
@@ -324,19 +318,10 @@
     <value>© .NET Foundation and Contributors, License under MIT.</value>
   </data>
   <data name="About_UpdateAvailableContentFormat" xml:space="preserve">
-    <value>检测到新版本 {0}，是否下载？</value>
+    <value>检测到新版本 {0}，是否打开系统安装程序进行更新？</value>
   </data>
   <data name="About_UpdateAvailableTitle" xml:space="preserve">
     <value>发现新版本</value>
-  </data>
-  <data name="About_UpdateDownloadCancelled" xml:space="preserve">
-    <value>已取消新版本下载。</value>
-  </data>
-  <data name="About_VelopackCard" xml:space="preserve">
-    <value>Velopack</value>
-  </data>
-  <data name="About_VelopackCardDescription" xml:space="preserve">
-    <value>© Velopack Ltd, License under MIT.</value>
   </data>
   <data name="About_VersionFormat" xml:space="preserve">
     <value>版本 {0}</value>
@@ -575,8 +560,8 @@
   <data name="Update_DevRunSkip" xml:space="preserve">
     <value>开发版本不支持更新服务。</value>
   </data>
-  <data name="Update_DownloadFailedFormat" xml:space="preserve">
-    <value>下载更新失败：{0}</value>
+  <data name="Update_OpenInstallerFailedFormat" xml:space="preserve">
+    <value>打开系统安装程序失败：{0}</value>
   </data>
   <data name="Update_UnknownVersion" xml:space="preserve">
     <value>未知</value>

@@ -51,9 +51,6 @@ public sealed partial class AboutPage : Page
     private async void CommunityToolkitLicenseCard_Click(object sender, RoutedEventArgs e) =>
         await OpenUriAsync("https://github.com/CommunityToolkit/Windows/blob/main/License.md");
 
-    private async void VelopackLicenseCard_Click(object sender, RoutedEventArgs e) =>
-        await OpenUriAsync("https://github.com/velopack/velopack/blob/develop/LICENSE");
-
     private async void StarDepotDownloaderLicenseCard_Click(object sender, RoutedEventArgs e) =>
         await OpenUriAsync(
             "https://github.com/StarportAlliance/StarDepotDownloader/blob/master/LICENSE"
@@ -79,7 +76,7 @@ public sealed partial class AboutPage : Page
             {
                 d.Title = _strings.GetString("About_UpdateAvailableTitle");
                 d.Content = _strings.Format("About_UpdateAvailableContentFormat", version);
-                d.PrimaryButtonText = _strings.GetString("Common_Download");
+                d.PrimaryButtonText = _strings.GetString("Common_Install");
                 d.CloseButtonText = _strings.GetString("Common_Later");
                 d.DefaultButton = ContentDialogButton.Primary;
             }
@@ -89,36 +86,6 @@ public sealed partial class AboutPage : Page
             return;
         }
 
-        ProgressBar bar = new()
-        {
-            Minimum = 0,
-            Maximum = 100,
-            Width = 280,
-        };
-        ContentDialog downloading = ContentDialogFactory.Create(
-            XamlRoot,
-            d =>
-            {
-                d.Title = _strings.Format("About_DownloadingFormat", version);
-                d.Content = bar;
-                d.CloseButtonText = _strings.GetString("Common_Cancel");
-            }
-        );
-        using CancellationTokenSource cts = new();
-        downloading.Closing += (_, _) => cts.Cancel();
-        Task<ContentDialogResult> showing = downloading.ShowAsync().AsTask();
-
-        bool readyToRestart = await ViewModel.DownloadUpdateAsync(
-            version,
-            new Progress<int>(percent => bar.Value = percent),
-            cts.Token
-        );
-
-        downloading.Hide();
-        await showing;
-        if (readyToRestart)
-        {
-            Application.Current.Exit();
-        }
+        await ViewModel.OpenInstallerAsync(version);
     }
 }

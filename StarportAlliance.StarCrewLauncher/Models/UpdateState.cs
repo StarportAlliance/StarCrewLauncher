@@ -6,8 +6,6 @@ internal enum UpdateState
 
     Available,
 
-    ReadyToRestart,
-
     NotInstalled,
 
     Failed,

@@ -62,35 +62,12 @@ internal sealed partial class AboutViewModel : ObservableObject
         UpdateAvailable?.Invoke(this, check.AvailableVersion);
     }
 
-    public async Task<bool> DownloadUpdateAsync(
-        string version,
-        IProgress<int>? progress,
-        CancellationToken cancellationToken
-    )
+    public async Task OpenInstallerAsync(string version)
     {
-        try
+        UpdateCheckResult opened = await _updater.OpenInstallerAsync(version);
+        if (opened.State == UpdateState.Failed)
         {
-            UpdateCheckResult downloaded = await _updater.DownloadAndPrepareAsync(
-                version,
-                progress,
-                cancellationToken
-            );
-            if (downloaded.State == UpdateState.ReadyToRestart)
-            {
-                return true;
-            }
-
-            _notifications.Notify(downloaded.Message, null, NotificationSeverity.Error);
-            return false;
-        }
-        catch (OperationCanceledException)
-        {
-            _notifications.Notify(
-                _strings.GetString("About_UpdateDownloadCancelled"),
-                null,
-                NotificationSeverity.Informational
-            );
-            return false;
+            _notifications.Notify(opened.Message, null, NotificationSeverity.Error);
         }
     }
 }

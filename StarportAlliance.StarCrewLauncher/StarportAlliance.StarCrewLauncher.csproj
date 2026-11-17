@@ -33,11 +33,6 @@
         />
     </Target>
 
-    <PropertyGroup Condition="'$(DesignTimeBuild)' == 'true'">
-        <BuildingInsideVisualStudio Condition="'$(BuildingInsideVisualStudio)' == ''"
-            >true</BuildingInsideVisualStudio>
-    </PropertyGroup>
-
     <ItemGroup>
         <PackageReference Include="CommunityToolkit.Mvvm" />
         <PackageReference Include="CommunityToolkit.WinUI.Behaviors" />
@@ -54,7 +49,6 @@
         <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
         <PackageReference Include="Serilog.Extensions.Logging" />
         <PackageReference Include="Serilog.Sinks.File" />
-        <PackageReference Include="Velopack" />
     </ItemGroup>
 
     <ItemGroup>
@@ -74,6 +68,23 @@
             <Link>Assets\AmongUs.png</Link>
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </Content>
+        <Content Include="..\Assets\Square44x44Logo.scale-200.png">
+            <Link>Assets\Square44x44Logo.scale-200.png</Link>
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </Content>
+        <Content Include="..\Assets\Square150x150Logo.scale-200.png">
+            <Link>Assets\Square150x150Logo.scale-200.png</Link>
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </Content>
+        <Content Include="..\Assets\StoreLogo.png">
+            <Link>Assets\StoreLogo.png</Link>
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </Content>
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(WindowsPackageType)' == 'MSIX'">
+        <AppxManifest Include="$(SclAppxManifestPath)" Condition="'$(SclAppxManifestPath)' != ''" />
+        <AppxManifest Include="Package.appxmanifest" Condition="'$(SclAppxManifestPath)' == ''" />
     </ItemGroup>
 
     <PropertyGroup>

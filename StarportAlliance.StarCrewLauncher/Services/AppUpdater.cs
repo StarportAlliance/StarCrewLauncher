@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Logging;
 using StarportAlliance.StarCrewLauncher.Models;
-using Velopack.Exceptions;
 
 namespace StarportAlliance.StarCrewLauncher.Services;
 
@@ -62,15 +61,6 @@ internal sealed class AppUpdater
         {
             throw;
         }
-        catch (NotInstalledException)
-        {
-            _logger.LogInformation("更新检查跳过：当前不是安装版");
-            return new UpdateCheckResult(
-                UpdateState.NotInstalled,
-                null,
-                _strings.GetString("Update_DevRunSkip")
-            );
-        }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "更新检查失败");
@@ -82,9 +72,8 @@ internal sealed class AppUpdater
         }
     }
 
-    public async Task<UpdateCheckResult> DownloadAndPrepareAsync(
+    public async Task<UpdateCheckResult> OpenInstallerAsync(
         string version,
-        IProgress<int>? progress = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -93,7 +82,7 @@ internal sealed class AppUpdater
 
         if (!_client.IsInstalled)
         {
-            _logger.LogInformation("更新下载跳过：当前不是安装版");
+            _logger.LogInformation("更新安装跳过：当前不是安装版");
             return new UpdateCheckResult(
                 UpdateState.NotInstalled,
                 null,
@@ -103,13 +92,9 @@ internal sealed class AppUpdater
 
         try
         {
-            _logger.LogInformation("开始下载更新 {Version}", version);
-            await _client
-                .DownloadUpdatesAsync(version, progress, cancellationToken)
-                .ConfigureAwait(false);
-            _client.PrepareUpdateForRestart(version);
-            _logger.LogInformation("更新 {Version} 已就绪，等待重启安装", version);
-            return new UpdateCheckResult(UpdateState.ReadyToRestart, version, string.Empty);
+            _logger.LogInformation("打开系统安装程序更新到 {Version}", version);
+            await _client.OpenInstallerAsync(cancellationToken).ConfigureAwait(false);
+            return new UpdateCheckResult(UpdateState.Available, version, string.Empty);
         }
         catch (OperationCanceledException)
         {
@@ -117,11 +102,11 @@ internal sealed class AppUpdater
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "下载更新 {Version} 失败", version);
+            _logger.LogError(ex, "打开系统安装程序失败");
             return new UpdateCheckResult(
                 UpdateState.Failed,
                 null,
-                _strings.Format("Update_DownloadFailedFormat", ex.Message)
+                _strings.Format("Update_OpenInstallerFailedFormat", ex.Message)
             );
         }
     }

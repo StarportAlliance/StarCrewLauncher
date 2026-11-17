@@ -185,9 +185,9 @@ using System.Diagnostics.CodeAnalysis;
 [assembly: SuppressMessage(
     "Design",
     "CA1031:DoNotCatchGeneralExceptionTypes",
-    Justification = "同上：下载异常同样转 Failed 回显。",
+    Justification = "同上：拉起系统安装程序异常同样转 Failed 回显。",
     Scope = "member",
-    Target = "~M:StarportAlliance.StarCrewLauncher.Services.AppUpdater.DownloadAndPrepareAsync(System.String,System.IProgress{System.Int32},System.Threading.CancellationToken)"
+    Target = "~M:StarportAlliance.StarCrewLauncher.Services.AppUpdater.OpenInstallerAsync(System.String,System.Threading.CancellationToken)"
 )]
 [assembly: SuppressMessage(
     "Design",

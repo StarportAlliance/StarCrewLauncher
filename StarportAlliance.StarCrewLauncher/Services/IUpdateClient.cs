@@ -8,11 +8,5 @@ internal interface IUpdateClient
 
     Task<string?> CheckForUpdatesAsync(CancellationToken cancellationToken);
 
-    Task DownloadUpdatesAsync(
-        string version,
-        IProgress<int>? progress,
-        CancellationToken cancellationToken
-    );
-
-    void PrepareUpdateForRestart(string version);
+    Task OpenInstallerAsync(CancellationToken cancellationToken);
 }

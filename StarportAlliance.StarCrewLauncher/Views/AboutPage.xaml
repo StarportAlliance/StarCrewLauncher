@@ -112,17 +112,6 @@
                     </controls:SettingsCard.ActionIcon>
                 </controls:SettingsCard>
                 <controls:SettingsCard
-                    Header="{x:Bind i18n:Loc.Get('About_VelopackCard')}"
-                    Description="{x:Bind i18n:Loc.Get('About_VelopackCardDescription')}"
-                    ActionIconToolTip="{x:Bind i18n:Loc.Get('Common_OpenInBrowser')}"
-                    IsClickEnabled="True"
-                    Click="VelopackLicenseCard_Click"
-                >
-                    <controls:SettingsCard.ActionIcon>
-                        <FontIcon Glyph="&#xE8A7;" />
-                    </controls:SettingsCard.ActionIcon>
-                </controls:SettingsCard>
-                <controls:SettingsCard
                     Header="{x:Bind i18n:Loc.Get('About_SddCard')}"
                     Description="{x:Bind i18n:Loc.Get('About_SddCardDescription')}"
                     ActionIconToolTip="{x:Bind i18n:Loc.Get('Common_OpenInBrowser')}"

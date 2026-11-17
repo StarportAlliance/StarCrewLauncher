@@ -114,13 +114,29 @@
 - 进程退出后读取任务会读到 EOF，必须 `await` 两个 pump 才不丢行；宽限期结束仍未退出才强杀。
 - 取消时读取随之中断；进程已退出并释放流时抛的异常要吞掉。
 
-### IUpdateClient / VelopackUpdateClient
+### IUpdateClient / AppInstallerUpdateClient
 
+- 更新源是 `https://asset.stcrew.app/launcher/msix/{x64|arm64}.appinstaller`；应用内只读取清单版本并调起系统 App Installer，不负责下载与安装。
 - 未安装（开发直跑）时 `CurrentVersion == null`、`IsInstalled == false`、`UpdateState` 为 `NotInstalled`；
   此时标题栏与关于页显示 Alpha。
-- `CheckForUpdatesAsync` 无新版本返回 `null`。
-- Velopack 不支持取消，超时只能放弃等待。
-- `PrepareUpdateForRestart` 只是安排退出后应用，重启才生效。
+- `CheckForUpdatesAsync` 无新版本返回 `null`；超时抛 `TimeoutException`，由 `AppUpdater` 转 `Failed`。
+- 只有经 `.appinstaller` 安装的副本才会被 App Installer 自动更新；直接安装 `.msix` 的副本不会自动更新。
+- `ms-appinstaller:` 协议可能被组策略禁用，拉起失败会以通知回显。
+- MSIX 更新是整包替换，没有增量下载。
+
+### MSIX 打包
+
+- 开发构建保持 `WindowsPackageType=None`；项目里一旦存在 `Package.appxmanifest`，SDK 会默认切到 MSIX，
+  因此 csproj 必须显式保持 `None`，只有打包时用 `-p:WindowsPackageType=MSIX` 覆盖。
+- 清单里的 Publisher 必须与签名证书 Subject 完全一致（当前 `CN=Starport Alliance`），改名会让已装副本无法升级。
+- 包内 LocalState 在卸载时被删除：游戏实例、缓存、SDD 账号与背景图必须留在
+  `%LOCALAPPDATA%\StarportAlliance`，只有设置与日志进 LocalState。
+- 设置存储按是否打包分支：包内用 `ApplicationData.GetDefault()`，开发直跑用 `GetForUnpackaged`，两者不互通。
+- 自签名证书未装入受信任根时构建会给 APPX0105/APPX0107 警告，但签名仍会生成；用户首次安装需从
+  MSIX 属性 → 数字签名 → 详细信息 → 查看证书中自行安装证书。
+- `.msix` 约 100 MB，超出 Cloudflare Pages 单文件 25 MiB 限制；安装包放 GitHub Release，
+  `.appinstaller` 留在 `asset.stcrew.app`。
+- ARM64 打包：`pack.bat <版本> win-arm64`，`pack.ps1` 会传 `Platform=ARM64`。
 
 ### 导航（FrameNavigationService）
 

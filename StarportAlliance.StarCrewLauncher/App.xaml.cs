@@ -9,7 +9,6 @@ using Microsoft.Windows.Storage;
 using Serilog;
 using StarportAlliance.StarCrewLauncher.Services;
 using StarportAlliance.StarCrewLauncher.ViewModels;
-using Velopack;
 
 namespace StarportAlliance.StarCrewLauncher;
 
@@ -25,8 +24,6 @@ public sealed partial class App : Application
     {
         try
         {
-            VelopackApp.Build().Run();
-
             IDictionary<string, object> store = CreateSettingsStore();
             ILoggingSettings loggingSettings = new LoggingSettings(store);
             LoggingBootstrap.Configure(loggingSettings);
@@ -124,10 +121,11 @@ public sealed partial class App : Application
         services.AddSingleton<INavigationService>(sp =>
             sp.GetRequiredService<FrameNavigationService>()
         );
-        services.AddSingleton<IUpdateClient>(sp => new VelopackUpdateClient(
-            VelopackUpdateClient.DefaultFeedUrl,
+        services.AddSingleton<IUpdateClient>(sp => new AppInstallerUpdateClient(
+            AppInstallerUpdateClient.DefaultFeedBaseUrl,
             sp.GetRequiredService<INetworkSettings>(),
-            sp.GetRequiredService<IAppStrings>()
+            sp.GetRequiredService<IAppStrings>(),
+            sp.GetRequiredService<ILogger<AppInstallerUpdateClient>>()
         ));
         services.AddSingleton<AppUpdater>();
         services.AddSingleton<IProcessStarter, ProcessStarter>();
@@ -165,7 +163,9 @@ public sealed partial class App : Application
     }
 
     private static IDictionary<string, object> CreateSettingsStore() =>
-        ApplicationData
-            .GetForUnpackaged("StarportAlliance", "StarCrewLauncher")
-            .LocalSettings.Values;
+        AppPaths.IsPackaged
+            ? ApplicationData.GetDefault().LocalSettings.Values
+            : ApplicationData
+                .GetForUnpackaged("StarportAlliance", "StarCrewLauncher")
+                .LocalSettings.Values;
 }

@@ -1,4 +1,5 @@
 DWriteCreateFactory
+GetCurrentPackageFullName
 IDWriteFactory
 IDWriteFontCollection
 IDWriteFontFamily

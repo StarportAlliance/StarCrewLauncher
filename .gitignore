@@ -17,6 +17,7 @@ vs/
 [Bb]uild[Ll]og.*
 Releases/
 publish/
+.certs/
 
 *.nupkg
 **/packages/*

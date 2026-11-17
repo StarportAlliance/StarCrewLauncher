@@ -10,13 +10,23 @@ dotnet tool restore
 dotnet husky install
 ```
 
+发行签名（仅一次）：生成与清单 Publisher 一致的自签名证书，`pack.bat` 会在
+`.certs\StarCrewLauncher.pfx` 读取，密码来自 `SCL_CERT_PASSWORD` 或交互输入。
+
+```powershell
+$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Starport Alliance" -FriendlyName "StarCrewLauncher" -CertStoreLocation Cert:\CurrentUser\My -KeyExportPolicy Exportable -NotAfter (Get-Date).AddYears(10)
+New-Item -ItemType Directory -Force .certs | Out-Null
+Export-PfxCertificate -Cert $cert -FilePath .certs\StarCrewLauncher.pfx -Password (Read-Host -AsSecureString "PFX password")
+Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)"
+```
+
 ## 一键入口
 
 | 入口         | 用途                                                      |
 | ------------ | --------------------------------------------------------- |
 | `check.bat`  | 唯一入口，本地全部门禁：排版 → 风格 → 构建（与 CI 同构）  |
 | `format.bat` | 一键执行格式化：CSharpier 排版 → dotnet format 修风格      |
-| `pack.bat`   | 一键打包：发布 → vpk 打包（用法：`pack.bat <版本> [rid]`） |
+| `pack.bat`   | 一键打包：发布 → MSIX 打包 + 签名 + `.appinstaller`（用法：`pack.bat <版本> [rid] [cert.pfx]`） |
 
 推送前必须 `check.bat` 全绿。husky 的 pre-push 会跑同一套门禁，
 但仅当本批待推送提交涉及代码/构建文件时才触发；
