@@ -12,6 +12,7 @@ x64/
 x86/
 
 vs/
+.vs/
 
 [Tt]est[Rr]esult*/
 [Bb]uild[Ll]og.*
