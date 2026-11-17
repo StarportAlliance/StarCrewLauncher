@@ -88,6 +88,10 @@
 `DataDirectory` 下：`Instances/`（实例安装根）、`instances.json`、`cache/`、`Background/`、
 `Logs/`、`Sdd/account.config`（SDD 凭证，由启动器统一管理）。
 
+- `GetCurrentPackageFullName` 的长度指针不能传 `null`，否则返回 `ERROR_INVALID_PARAMETER`(87)
+  而不是 `APPMODEL_ERROR_NO_PACKAGE`(15700)，导致未打包进程被误判为打包并抛
+  “该进程没有程序包标识符”。必须传一个初值为 0 的 `uint` 地址。
+
 ### IBackgroundImageStore
 
 - `ImportAsync` 只接受 PNG、JPG/JPEG、BMP，读写失败抛 IO 异常；`Delete` 删除失败忽略。

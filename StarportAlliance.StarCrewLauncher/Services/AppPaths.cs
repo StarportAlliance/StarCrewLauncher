@@ -36,7 +36,8 @@ internal static class AppPaths
     {
         unsafe
         {
-            return PInvoke.GetCurrentPackageFullName(null, default)
+            uint length = 0;
+            return PInvoke.GetCurrentPackageFullName(&length, default)
                 != WIN32_ERROR.APPMODEL_ERROR_NO_PACKAGE;
         }
     }
