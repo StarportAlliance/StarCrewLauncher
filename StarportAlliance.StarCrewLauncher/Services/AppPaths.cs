@@ -1,13 +1,9 @@
 using Microsoft.Windows.Storage;
-using Windows.Win32;
-using Windows.Win32.Foundation;
 
 namespace StarportAlliance.StarCrewLauncher.Services;
 
 internal static class AppPaths
 {
-    public static bool IsPackaged { get; } = DetectPackaged();
-
     public static string DataDirectory { get; } =
         Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -15,8 +11,7 @@ internal static class AppPaths
             "StarCrewLauncher"
         );
 
-    public static string LocalStateDirectory { get; } =
-        IsPackaged ? ApplicationData.GetDefault().LocalPath : DataDirectory;
+    public static string LocalStateDirectory { get; } = ApplicationData.GetDefault().LocalPath;
 
     public static string InstancesDirectory { get; } = Path.Combine(DataDirectory, "Instances");
 
@@ -31,14 +26,4 @@ internal static class AppPaths
     public static string SddDirectory { get; } = Path.Combine(DataDirectory, "Sdd");
 
     public static string SddAccountFile { get; } = Path.Combine(SddDirectory, "account.config");
-
-    private static bool DetectPackaged()
-    {
-        unsafe
-        {
-            uint length = 0;
-            return PInvoke.GetCurrentPackageFullName(&length, default)
-                != WIN32_ERROR.APPMODEL_ERROR_NO_PACKAGE;
-        }
-    }
 }

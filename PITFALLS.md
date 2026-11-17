@@ -88,9 +88,7 @@
 `DataDirectory` 下：`Instances/`（实例安装根）、`instances.json`、`cache/`、`Background/`、
 `Logs/`、`Sdd/account.config`（SDD 凭证，由启动器统一管理）。
 
-- `GetCurrentPackageFullName` 的长度指针不能传 `null`，否则返回 `ERROR_INVALID_PARAMETER`(87)
-  而不是 `APPMODEL_ERROR_NO_PACKAGE`(15700)，导致未打包进程被误判为打包并抛
-  “该进程没有程序包标识符”。必须传一个初值为 0 的 `uint` 地址。
+- 全部路径都按进程已有包标识来取，`LocalStateDirectory` 固定为 `ApplicationData.GetDefault().LocalPath`。
 
 ### IBackgroundImageStore
 
@@ -121,8 +119,7 @@
 ### IUpdateClient / AppInstallerUpdateClient
 
 - 更新源是 `https://asset.stcrew.app/launcher/msix/{x64|arm64}.appinstaller`；应用内只读取清单版本并调起系统 App Installer，不负责下载与安装。
-- 未安装（开发直跑）时 `CurrentVersion == null`、`IsInstalled == false`、`UpdateState` 为 `NotInstalled`；
-  此时标题栏与关于页显示 Alpha。
+- `CurrentVersion` 直接来自包清单，始终有值；开发部署的版本号是清单里的 `0.0.0.0`。
 - `CheckForUpdatesAsync` 无新版本返回 `null`；超时抛 `TimeoutException`，由 `AppUpdater` 转 `Failed`。
 - 只有经 `.appinstaller` 安装的副本才会被 App Installer 自动更新；直接安装 `.msix` 的副本不会自动更新。
 - `ms-appinstaller:` 协议可能被组策略禁用，拉起失败会以通知回显。
@@ -130,12 +127,12 @@
 
 ### MSIX 打包
 
-- 开发构建保持 `WindowsPackageType=None`；项目里一旦存在 `Package.appxmanifest`，SDK 会默认切到 MSIX，
-  因此 csproj 必须显式保持 `None`，只有打包时用 `-p:WindowsPackageType=MSIX` 覆盖。
+- 项目固定 `WindowsPackageType=MSIX`；Visual Studio 通过 `Properties/launchSettings.json`
+  的 `MsixPackage` 配置部署并启动，直接运行 `bin` 下的 exe 会因没有包标识而启动失败。
 - 清单里的 Publisher 必须与签名证书 Subject 完全一致（当前 `CN=Starport Alliance`），改名会让已装副本无法升级。
 - 包内 LocalState 在卸载时被删除：游戏实例、缓存、SDD 账号与背景图必须留在
   `%LOCALAPPDATA%\StarportAlliance`，只有设置与日志进 LocalState。
-- 设置存储按是否打包分支：包内用 `ApplicationData.GetDefault()`，开发直跑用 `GetForUnpackaged`，两者不互通。
+- 设置一律存包内 LocalState（`ApplicationData.GetDefault()`），不再有未打包分支。
 - 自签名证书未装入受信任根时构建会给 APPX0105/APPX0107 警告，但签名仍会生成；用户首次安装需从
   MSIX 属性 → 数字签名 → 详细信息 → 查看证书中自行安装证书。
 - `.msix` 约 100 MB，超出 Cloudflare Pages 单文件 25 MiB 限制；安装包放 GitHub Release，

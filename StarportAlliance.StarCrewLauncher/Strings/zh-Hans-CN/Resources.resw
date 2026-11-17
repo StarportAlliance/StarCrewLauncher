@@ -326,9 +326,6 @@
   <data name="About_VersionFormat" xml:space="preserve">
     <value>版本 {0}</value>
   </data>
-  <data name="About_VersionFormatAlpha" xml:space="preserve">
-    <value>版本 {0} (Alpha Version)</value>
-  </data>
   <data name="About_WasdkCard" xml:space="preserve">
     <value>Windows App SDK</value>
   </data>
@@ -557,14 +554,8 @@
   <data name="Update_CheckFailedFormat" xml:space="preserve">
     <value>检查更新失败：{0}</value>
   </data>
-  <data name="Update_DevRunSkip" xml:space="preserve">
-    <value>开发版本不支持更新服务。</value>
-  </data>
   <data name="Update_OpenInstallerFailedFormat" xml:space="preserve">
     <value>打开系统安装程序失败：{0}</value>
-  </data>
-  <data name="Update_UnknownVersion" xml:space="preserve">
-    <value>未知</value>
   </data>
   <data name="Update_UpToDateFormat" xml:space="preserve">
     <value>当前已是最新版本。</value>

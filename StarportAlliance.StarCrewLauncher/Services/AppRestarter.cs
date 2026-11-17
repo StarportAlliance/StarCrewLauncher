@@ -1,6 +1,6 @@
-using System.Diagnostics;
 using Microsoft.Extensions.Logging;
-using Microsoft.UI.Xaml;
+using Microsoft.Windows.AppLifecycle;
+using Windows.ApplicationModel.Core;
 
 namespace StarportAlliance.StarCrewLauncher.Services;
 
@@ -16,11 +16,11 @@ internal sealed class AppRestarter : IAppRestarter
 
     public void Restart()
     {
-        string path =
-            Environment.ProcessPath
-            ?? throw new InvalidOperationException("无法确定当前进程路径。");
         _logger.LogInformation("重启应用以应用设置");
-        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
-        Application.Current.Exit();
+        AppRestartFailureReason reason = AppInstance.Restart(string.Empty);
+        if (reason != AppRestartFailureReason.RestartPending)
+        {
+            _logger.LogWarning("重启应用失败：{Reason}", reason);
+        }
     }
 }

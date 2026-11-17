@@ -1,0 +1,7 @@
+{
+  "profiles": {
+    "StarCrewLauncher (Package)": {
+      "commandName": "MsixPackage"
+    }
+  }
+}

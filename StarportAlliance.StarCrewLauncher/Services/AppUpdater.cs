@@ -19,23 +19,11 @@ internal sealed class AppUpdater
         _logger = logger;
     }
 
-    public string? CurrentVersion => _client.CurrentVersion;
-
     public async Task<UpdateCheckResult> CheckOnlyAsync(
         CancellationToken cancellationToken = default
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
-
-        if (!_client.IsInstalled)
-        {
-            _logger.LogInformation("更新检查跳过：当前不是安装版");
-            return new UpdateCheckResult(
-                UpdateState.NotInstalled,
-                null,
-                _strings.GetString("Update_DevRunSkip")
-            );
-        }
 
         try
         {
@@ -44,8 +32,7 @@ internal sealed class AppUpdater
                 .ConfigureAwait(false);
             if (version is null)
             {
-                string current =
-                    _client.CurrentVersion ?? _strings.GetString("Update_UnknownVersion");
+                string current = _client.CurrentVersion;
                 _logger.LogInformation("更新检查完成：已是最新 {Version}", current);
                 return new UpdateCheckResult(
                     UpdateState.UpToDate,
@@ -79,16 +66,6 @@ internal sealed class AppUpdater
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(version);
         cancellationToken.ThrowIfCancellationRequested();
-
-        if (!_client.IsInstalled)
-        {
-            _logger.LogInformation("更新安装跳过：当前不是安装版");
-            return new UpdateCheckResult(
-                UpdateState.NotInstalled,
-                null,
-                _strings.GetString("Update_DevRunSkip")
-            );
-        }
 
         try
         {

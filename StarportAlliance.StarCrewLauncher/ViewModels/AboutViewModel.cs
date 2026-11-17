@@ -33,11 +33,7 @@ internal sealed partial class AboutViewModel : ObservableObject
         _strings = strings;
     }
 
-    public string VersionDescription =>
-        _strings.Format(
-            _appInfo.IsDevelopment ? "About_VersionFormatAlpha" : "About_VersionFormat",
-            _appInfo.Version
-        );
+    public string VersionDescription => _strings.Format("About_VersionFormat", _appInfo.Version);
 
     public event EventHandler<string>? UpdateAvailable;
 
@@ -52,7 +48,6 @@ internal sealed partial class AboutViewModel : ObservableObject
             NotificationSeverity severity = check.State switch
             {
                 UpdateState.UpToDate => NotificationSeverity.Success,
-                UpdateState.NotInstalled => NotificationSeverity.Informational,
                 _ => NotificationSeverity.Error,
             };
             _notifications.Notify(check.Message, null, severity);

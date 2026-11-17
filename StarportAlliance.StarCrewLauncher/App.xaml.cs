@@ -85,7 +85,7 @@ public sealed partial class App : Application
     private static void WriteStartupSummary() =>
         Log.Information(
             "StarCrew Launcher {Version} 启动：OS {Os}，架构 {Architecture}，语言 {Language}，日志目录 {LogDirectory}",
-            Services.GetRequiredService<IAppInfo>().Version ?? "unknown",
+            Services.GetRequiredService<IAppInfo>().Version,
             Environment.OSVersion.VersionString,
             RuntimeInformation.OSArchitecture,
             CultureInfo.CurrentUICulture.Name,
@@ -155,7 +155,6 @@ public sealed partial class App : Application
             sp.GetRequiredService<INotificationService>(),
             sp.GetRequiredService<FrameNavigationService>(),
             sp.GetRequiredService<IFilePickerService>(),
-            sp.GetRequiredService<IAppInfo>(),
             sp.GetRequiredService<HighContrastWatcher>(),
             sp.GetRequiredService<IBackdropSupport>()
         ));
@@ -163,9 +162,5 @@ public sealed partial class App : Application
     }
 
     private static IDictionary<string, object> CreateSettingsStore() =>
-        AppPaths.IsPackaged
-            ? ApplicationData.GetDefault().LocalSettings.Values
-            : ApplicationData
-                .GetForUnpackaged("StarportAlliance", "StarCrewLauncher")
-                .LocalSettings.Values;
+        ApplicationData.GetDefault().LocalSettings.Values;
 }

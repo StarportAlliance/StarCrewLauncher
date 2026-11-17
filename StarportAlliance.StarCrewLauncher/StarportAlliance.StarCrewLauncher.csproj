@@ -12,7 +12,7 @@
         <DefaultLanguage>zh-Hans</DefaultLanguage>
         <RealDefaultLanguage>zh-Hans-CN</RealDefaultLanguage>
         <EnableMsixTooling>true</EnableMsixTooling>
-        <WindowsPackageType>None</WindowsPackageType>
+        <WindowsPackageType>MSIX</WindowsPackageType>
         <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
@@ -82,7 +82,7 @@
         </Content>
     </ItemGroup>
 
-    <ItemGroup Condition="'$(WindowsPackageType)' == 'MSIX'">
+    <ItemGroup>
         <AppxManifest Include="$(SclAppxManifestPath)" Condition="'$(SclAppxManifestPath)' != ''" />
         <AppxManifest Include="Package.appxmanifest" Condition="'$(SclAppxManifestPath)' == ''" />
     </ItemGroup>

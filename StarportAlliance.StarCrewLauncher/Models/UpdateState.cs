@@ -6,7 +6,5 @@ internal enum UpdateState
 
     Available,
 
-    NotInstalled,
-
     Failed,
 }

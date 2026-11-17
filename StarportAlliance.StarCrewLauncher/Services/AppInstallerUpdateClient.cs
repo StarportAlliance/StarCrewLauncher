@@ -35,17 +35,10 @@ internal sealed class AppInstallerUpdateClient : IUpdateClient, IDisposable
         _logger = logger;
     }
 
-    public bool IsInstalled => AppPaths.IsPackaged;
-
-    public string? CurrentVersion
+    public string CurrentVersion
     {
         get
         {
-            if (!IsInstalled)
-            {
-                return null;
-            }
-
             PackageVersion version = Package.Current.Id.Version;
             return $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
         }

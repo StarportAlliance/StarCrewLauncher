@@ -6,5 +6,7 @@
     <Project Path="StarportAlliance.StarCrewLauncher/StarportAlliance.StarCrewLauncher.csproj">
         <Platform Solution="*|x64" Project="x64" />
         <Platform Solution="*|ARM64" Project="ARM64" />
+        <Deploy Solution="*|x64" />
+        <Deploy Solution="*|ARM64" />
     </Project>
 </Solution>

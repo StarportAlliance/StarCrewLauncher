@@ -1,9 +1,7 @@
 namespace StarportAlliance.StarCrewLauncher.Services;
 
-internal sealed class AppInfo(IUpdateClient updateClient) : IAppInfo
+internal sealed class AppInfo : IAppInfo
 {
-    public bool IsDevelopment => !updateClient.IsInstalled;
-
     public string Version
     {
         get

@@ -53,7 +53,7 @@ $publishDir = Join-Path $PSScriptRoot "publish\$Rid"
 $appPackagesDir = Join-Path $publishDir "AppPackages"
 dotnet publish "StarportAlliance.StarCrewLauncher\StarportAlliance.StarCrewLauncher.csproj" `
     -c Release --nologo -r $Rid --self-contained -p:Platform=$arch -p:Version=$appxVersion `
-    -p:WindowsPackageType=MSIX -p:SclAppxManifestPath="$manifestPath" `
+    -p:SclAppxManifestPath="$manifestPath" `
     -p:PublishAppxPackage=true -p:AppxBundle=Never `
     -p:AppxPackageSigningEnabled=true -p:PackageCertificateKeyFile="$certPath" `
     -p:PackageCertificatePassword="$password" -p:AppxPackageDir="$appPackagesDir"

@@ -63,7 +63,6 @@ public sealed partial class MainWindow : Window
         INotificationService notifications,
         FrameNavigationService navigation,
         IFilePickerService filePicker,
-        IAppInfo appInfo,
         HighContrastWatcher highContrast,
         IBackdropSupport backdropSupport
     )
@@ -73,13 +72,11 @@ public sealed partial class MainWindow : Window
         ArgumentNullException.ThrowIfNull(notifications);
         ArgumentNullException.ThrowIfNull(navigation);
         ArgumentNullException.ThrowIfNull(filePicker);
-        ArgumentNullException.ThrowIfNull(appInfo);
         ArgumentNullException.ThrowIfNull(highContrast);
         ArgumentNullException.ThrowIfNull(backdropSupport);
 
         InitializeComponent();
         Title = "StarCrew Launcher";
-        AppTitleBar.Subtitle = appInfo.IsDevelopment ? "Alpha" : null;
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "icon.ico"));
         if (backdropSupport.IsMicaSupported)
         {
