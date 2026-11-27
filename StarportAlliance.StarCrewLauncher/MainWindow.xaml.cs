@@ -428,19 +428,42 @@ public sealed partial class MainWindow : Window
 
     private void OnRestartBarIsOpenChanged(DependencyObject sender, DependencyProperty dp)
     {
-        if (sender.GetValue(dp) is true)
+        if (sender.GetValue(dp) is true && !_isRestartBarExitAnimating)
         {
+            RestartBarExitStoryboard.Stop();
             RestartBarEnterStoryboard.Begin();
         }
+    }
+
+    private bool _isRestartBarExitAnimating;
+
+    private void RestartBar_Closing(InfoBar sender, InfoBarClosingEventArgs args)
+    {
+        _ = sender;
+        if (_isRestartBarExitAnimating)
+        {
+            _isRestartBarExitAnimating = false;
+            return;
+        }
+
+        args.Cancel = true;
+        _isRestartBarExitAnimating = true;
+        RestartBarEnterStoryboard.Stop();
+        RestartBarExitStoryboard.Begin();
+    }
+
+    private void RestartBarExitStoryboard_Completed(object sender, object e)
+    {
+        _ = sender;
+        _ = e;
+        RestartBar.IsOpen = false;
     }
 
     private void RestartBar_Closed(InfoBar sender, InfoBarClosedEventArgs args)
     {
         _ = sender;
-        if (args.Reason == InfoBarCloseReason.CloseButton)
-        {
-            _restarter.DismissRestartRequired();
-        }
+        _ = args;
+        _restarter.DismissRestartRequired();
     }
 
     private void RestartBar_RestartClick(object sender, RoutedEventArgs e)
