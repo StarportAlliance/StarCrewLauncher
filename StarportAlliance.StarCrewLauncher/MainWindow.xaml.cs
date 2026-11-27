@@ -100,6 +100,7 @@ public sealed partial class MainWindow : Window
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         AppWindow.TitleBar.ButtonBackgroundColor = Colors.Transparent;
         AppWindow.TitleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
+        UpdateTitleBarDragMargin();
 
         _themeSettings = themeSettings;
         _backdropSupport = backdropSupport;
@@ -412,10 +413,18 @@ public sealed partial class MainWindow : Window
         PlaceWindow();
     }
 
-    private void AppTitleBar_PaneToggleRequested(TitleBar sender, object args) =>
-        NavView.IsPaneOpen = !NavView.IsPaneOpen;
+    private void NavView_BackRequested(
+        NavigationView sender,
+        NavigationViewBackRequestedEventArgs args
+    )
+    {
+        _ = sender;
+        _ = args;
+        _navigation.GoBack();
+    }
 
-    private void AppTitleBar_BackRequested(TitleBar sender, object args) => _navigation.GoBack();
+    private void UpdateTitleBarDragMargin() =>
+        AppTitleBar.Margin = new Thickness(NavView.CompactPaneLength, 0, 0, 0);
 
     private void OnMainFrameNavigated(NavigationTarget target)
     {
@@ -424,7 +433,7 @@ public sealed partial class MainWindow : Window
         SyncBackButton();
     }
 
-    private void SyncBackButton() => AppTitleBar.IsBackButtonEnabled = _navigation.CanGoBack;
+    private void SyncBackButton() => NavView.IsBackEnabled = _navigation.CanGoBack;
 
     private bool _initialNavigated;
 

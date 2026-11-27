@@ -34,6 +34,11 @@
 
 ### 窗口与输入（MainWindow）
 
+- 没有独立标题栏：`NavigationView` 横跨整窗，应用标题放 `PaneHeader`（紧凑态由模板自动隐藏），
+  内容区靠 `Margin="0,48,0,0"` 让出顶部；拖动区是根层透明的 `AppTitleBar`，
+  左边界必须等于 `CompactPaneLength`，否则会盖住侧栏的返回/汉堡按钮。
+- `PaneHeader` 靠 `Margin="8,-80,0,0"` 上移到返回键那一行；`VerticalAlignment="Center"` 下负边距
+  只位移一半，且该值依赖返回键行固定存在（`IsBackButtonVisible="Visible"`），隐藏返回键会让标题移出窗口。
 - 最小窗口尺寸是物理像素，不随 DPI 缩放。
 - 首屏要等 `Frame` 进视觉树再 `Navigate`，构造器里导航会被静默丢弃。
 - 桌面端没有 `CoreWindow`，`FocusManager.GetFocusedElement()` 不带 `XamlRoot` 恒为 `null`。

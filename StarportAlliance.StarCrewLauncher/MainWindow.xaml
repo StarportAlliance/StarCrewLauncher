@@ -7,30 +7,18 @@
     xmlns:i18n="using:StarportAlliance.StarCrewLauncher.Markup"
 >
     <Grid IsTabStop="True">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="48" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-
-        <Border
-            x:Name="SolidBackgroundLayer"
-            Grid.RowSpan="2"
-            Background="Transparent"
-            Visibility="Collapsed"
-        />
+        <Border x:Name="SolidBackgroundLayer" Background="Transparent" Visibility="Collapsed" />
         <Border
             x:Name="CustomSolidBackgroundLayer"
-            Grid.RowSpan="2"
             Background="Transparent"
             Visibility="Collapsed"
         />
         <Image
             x:Name="BackgroundImage"
-            Grid.RowSpan="2"
             Source="ms-appx:///Assets/BuiltinBackground/FungleSunset.png"
             Stretch="UniformToFill"
         />
-        <Border x:Name="ScrimLayer" Grid.RowSpan="2" Opacity="0">
+        <Border x:Name="ScrimLayer" Opacity="0">
             <Border.Background>
                 <AcrylicBrush
                     x:Name="ScrimBrush"
@@ -41,53 +29,40 @@
             </Border.Background>
         </Border>
 
-        <TitleBar
-            x:Name="AppTitleBar"
-            Height="48"
-            IsBackButtonVisible="True"
-            IsBackButtonEnabled="False"
+        <NavigationView
+            x:Name="NavView"
+            Background="Transparent"
+            BackRequested="NavView_BackRequested"
+            IsBackButtonVisible="Visible"
+            IsBackEnabled="False"
             IsPaneToggleButtonVisible="True"
-            BackRequested="AppTitleBar_BackRequested"
-            PaneToggleRequested="AppTitleBar_PaneToggleRequested"
+            IsSettingsVisible="True"
+            IsTitleBarAutoPaddingEnabled="False"
+            OpenPaneLength="300"
+            PaneDisplayMode="LeftCompact"
+            Loaded="NavView_Loaded"
+            SelectionChanged="NavView_SelectionChanged"
         >
-            <TitleBar.Resources>
-                <SolidColorBrush x:Key="TitleBarBackButtonBackgroundDisabled" Color="Transparent" />
-                <x:Double x:Key="TitleBarLeftHeaderPaddingWidth">8</x:Double>
-            </TitleBar.Resources>
-            <TitleBar.LeftHeader>
+            <NavigationView.PaneHeader>
                 <StackPanel
-                    Margin="12,0,0,0"
+                    Margin="8,-80,0,0"
+                    VerticalAlignment="Center"
                     Orientation="Horizontal"
                     Spacing="8"
-                    VerticalAlignment="Center"
                 >
-                    <Image x:Name="AppIcon" Width="24" Height="24">
+                    <Image Width="16" Height="16">
                         <Image.Source>
                             <SvgImageSource UriSource="ms-appx:///Assets/icon.svg" />
                         </Image.Source>
                     </Image>
                     <TextBlock
                         VerticalAlignment="Center"
-                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
                         Text="StarCrew Launcher"
                     />
                 </StackPanel>
-            </TitleBar.LeftHeader>
-        </TitleBar>
+            </NavigationView.PaneHeader>
 
-        <NavigationView
-            x:Name="NavView"
-            Grid.Row="1"
-            Background="Transparent"
-            IsBackButtonVisible="Collapsed"
-            IsPaneToggleButtonVisible="False"
-            IsSettingsVisible="True"
-            IsTitleBarAutoPaddingEnabled="False"
-            OpenPaneLength="200"
-            PaneDisplayMode="LeftCompact"
-            Loaded="NavView_Loaded"
-            SelectionChanged="NavView_SelectionChanged"
-        >
             <NavigationView.Resources>
                 <StaticResource
                     x:Key="NavigationViewExpandedPaneBackground"
@@ -120,7 +95,7 @@
                 />
             </NavigationView.MenuItems>
 
-            <Grid>
+            <Grid Margin="0,48,0,0">
                 <Grid.Resources>
                     <Storyboard x:Name="ToastEnterStoryboard">
                         <DoubleAnimation
@@ -224,5 +199,13 @@
                 </InfoBar>
             </Grid>
         </NavigationView>
+
+        <Grid
+            x:Name="AppTitleBar"
+            Height="48"
+            Margin="48,0,0,0"
+            VerticalAlignment="Top"
+            Background="Transparent"
+        />
     </Grid>
 </Window>
