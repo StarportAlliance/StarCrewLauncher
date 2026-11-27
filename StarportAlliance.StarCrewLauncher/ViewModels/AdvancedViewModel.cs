@@ -28,7 +28,6 @@ internal sealed partial class AdvancedViewModel
     private readonly IAppRestarter _restarter;
     private readonly IExternalLauncher _external;
     private readonly ILogger<AdvancedViewModel> _logger;
-    private bool _restartNotified;
 
     public AdvancedViewModel(
         ILoggingSettings loggingSettings,
@@ -219,18 +218,6 @@ internal sealed partial class AdvancedViewModel
             _loggingSettings.Level,
             _loggingSettings.RetentionDays
         );
-
-        if (_restartNotified)
-        {
-            return;
-        }
-
-        _restartNotified = true;
-        _notifications.Notify(
-            _strings.GetString("Logging_RestartTitle"),
-            null,
-            NotificationSeverity.Informational,
-            new NotificationAction(_strings.GetString("Logging_RestartNow"), _restarter.Restart)
-        );
+        _restarter.MarkRestartRequired();
     }
 }

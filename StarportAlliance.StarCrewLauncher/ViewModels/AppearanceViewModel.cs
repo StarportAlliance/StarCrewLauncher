@@ -18,7 +18,6 @@ internal sealed partial class AppearanceViewModel : ObservableObject
     private readonly IAppRestarter _restarter;
     private readonly FontOption _defaultFont;
     private FontOption _selectedFontOption;
-    private bool _restartNotified;
 
     public AppearanceViewModel(
         IThemeSettings themeSettings,
@@ -472,21 +471,7 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         RaiseBackgroundChanged();
     }
 
-    private void MarkRestartNeeded()
-    {
-        if (_restartNotified)
-        {
-            return;
-        }
-
-        _restartNotified = true;
-        _notifications.Notify(
-            _strings.GetString("Logging_RestartTitle"),
-            null,
-            NotificationSeverity.Informational,
-            new NotificationAction(_strings.GetString("Logging_RestartNow"), _restarter.Restart)
-        );
-    }
+    private void MarkRestartNeeded() => _restarter.MarkRestartRequired();
 
     private void RaiseBackgroundChanged()
     {

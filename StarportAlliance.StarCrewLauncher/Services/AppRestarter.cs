@@ -14,6 +14,32 @@ internal sealed class AppRestarter : IAppRestarter
         _logger = logger;
     }
 
+    public event EventHandler? RestartRequiredChanged;
+
+    public bool IsRestartRequired { get; private set; }
+
+    public void MarkRestartRequired()
+    {
+        if (IsRestartRequired)
+        {
+            return;
+        }
+
+        IsRestartRequired = true;
+        RestartRequiredChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void DismissRestartRequired()
+    {
+        if (!IsRestartRequired)
+        {
+            return;
+        }
+
+        IsRestartRequired = false;
+        RestartRequiredChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public void Restart()
     {
         _logger.LogInformation("重启应用以应用设置");

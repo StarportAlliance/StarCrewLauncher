@@ -162,7 +162,8 @@ public sealed partial class App : Application
             sp.GetRequiredService<FrameNavigationService>(),
             sp.GetRequiredService<IFilePickerService>(),
             sp.GetRequiredService<HighContrastWatcher>(),
-            sp.GetRequiredService<IBackdropSupport>()
+            sp.GetRequiredService<IBackdropSupport>(),
+            sp.GetRequiredService<IAppRestarter>()
         ));
         return services.BuildServiceProvider();
     }

@@ -206,6 +206,54 @@
             Margin="48,0,0,0"
             VerticalAlignment="Top"
             Background="Transparent"
-        />
+        >
+            <Grid.Resources>
+                <Storyboard x:Name="RestartBarEnterStoryboard">
+                    <DoubleAnimation
+                        Storyboard.TargetName="RestartBar"
+                        Storyboard.TargetProperty="Opacity"
+                        From="0"
+                        To="1"
+                        Duration="0:0:0.25"
+                    >
+                        <DoubleAnimation.EasingFunction>
+                            <CubicEase EasingMode="EaseOut" />
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation
+                        Storyboard.TargetName="RestartBarTranslate"
+                        Storyboard.TargetProperty="Y"
+                        From="-12"
+                        To="0"
+                        Duration="0:0:0.25"
+                    >
+                        <DoubleAnimation.EasingFunction>
+                            <CubicEase EasingMode="EaseOut" />
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </Grid.Resources>
+            <InfoBar
+                x:Name="RestartBar"
+                Title="{x:Bind i18n:Loc.Get('Logging_RestartTitle')}"
+                MaxWidth="560"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Closed="RestartBar_Closed"
+                IsClosable="True"
+                IsOpen="False"
+                Severity="Informational"
+            >
+                <InfoBar.RenderTransform>
+                    <TranslateTransform x:Name="RestartBarTranslate" />
+                </InfoBar.RenderTransform>
+                <InfoBar.ActionButton>
+                    <Button
+                        Content="{x:Bind i18n:Loc.Get('Logging_RestartNow')}"
+                        Click="RestartBar_RestartClick"
+                    />
+                </InfoBar.ActionButton>
+            </InfoBar>
+        </Grid>
     </Grid>
 </Window>

@@ -59,6 +59,7 @@ public sealed partial class MainWindow : Window
     private readonly IThemeSettings _themeSettings;
     private readonly ISystemFontCatalog _fontCatalog;
     private readonly IBackdropSupport _backdropSupport;
+    private readonly IAppRestarter _restarter;
     private readonly FrameNavigationService _navigation;
     private readonly SubclassProc _subclassProc;
     private readonly nint _hwnd;
@@ -76,7 +77,8 @@ public sealed partial class MainWindow : Window
         FrameNavigationService navigation,
         IFilePickerService filePicker,
         HighContrastWatcher highContrast,
-        IBackdropSupport backdropSupport
+        IBackdropSupport backdropSupport,
+        IAppRestarter restarter
     )
     {
         ArgumentNullException.ThrowIfNull(themeSettings);
@@ -86,6 +88,7 @@ public sealed partial class MainWindow : Window
         ArgumentNullException.ThrowIfNull(filePicker);
         ArgumentNullException.ThrowIfNull(highContrast);
         ArgumentNullException.ThrowIfNull(backdropSupport);
+        ArgumentNullException.ThrowIfNull(restarter);
 
         InitializeComponent();
         Title = "StarCrew Launcher";
@@ -168,6 +171,9 @@ public sealed partial class MainWindow : Window
         _navigation.MainFrameNavigated += OnMainFrameNavigated;
 
         notifications.Requested += OnNotificationRequested;
+        _restarter = restarter;
+        _restarter.RestartRequiredChanged += OnRestartRequiredChanged;
+        UpdateRestartBar();
 
         PlaceWindow();
         _subclassProc = WndSubclassProc;
@@ -180,6 +186,10 @@ public sealed partial class MainWindow : Window
 
         Activated += OnFirstActivated;
         ToastBar.RegisterPropertyChangedCallback(InfoBar.IsOpenProperty, OnToastIsOpenChanged);
+        RestartBar.RegisterPropertyChangedCallback(
+            InfoBar.IsOpenProperty,
+            OnRestartBarIsOpenChanged
+        );
         AttachInputUnfocus();
     }
 
@@ -406,6 +416,39 @@ public sealed partial class MainWindow : Window
             },
             message.Action
         );
+
+    private void OnRestartRequiredChanged(object? sender, EventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        UpdateRestartBar();
+    }
+
+    private void UpdateRestartBar() => RestartBar.IsOpen = _restarter.IsRestartRequired;
+
+    private void OnRestartBarIsOpenChanged(DependencyObject sender, DependencyProperty dp)
+    {
+        if (sender.GetValue(dp) is true)
+        {
+            RestartBarEnterStoryboard.Begin();
+        }
+    }
+
+    private void RestartBar_Closed(InfoBar sender, InfoBarClosedEventArgs args)
+    {
+        _ = sender;
+        if (args.Reason == InfoBarCloseReason.CloseButton)
+        {
+            _restarter.DismissRestartRequired();
+        }
+    }
+
+    private void RestartBar_RestartClick(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        _restarter.Restart();
+    }
 
     private void OnFirstActivated(object sender, WindowActivatedEventArgs args)
     {
