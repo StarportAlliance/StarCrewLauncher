@@ -30,7 +30,7 @@
 - `InfoBadge.Value` 只接受 `Int32`；文本标签走 `FrameworkElement.Tag`，默认模板只渲染 Value，
   因此要换成 `ContentPresenter`。
 - Mica 需要 Win11，不支持时回退图片；自定义背景图片文件失联时回退 Mica；解码失败统一按约定回退。
-- 背景遮罩只为图片背景压住内容页，Mica 与纯色直接显示背景；背景设置变化时跳过淡入，否则会露出原图。
+- 背景亚克力只为图片背景压住内容页，Mica 与纯色直接显示背景；背景设置变化时跳过淡入，否则会露出原图。
 
 ### 窗口与输入（MainWindow）
 
@@ -64,7 +64,7 @@
   `SolidBackgroundColor == null` 表示尚未自定义过；`SolidBackgroundFollowsTheme == false` 时才用
   `SolidBackgroundColor`；`BackgroundImagePath == null` 表示未导入过自定义图片；
   `BuiltInBackgroundId == null` 用默认内置背景图；`UseCustomBackgroundImage == false` 时用内置背景图。
-- `ScrimOpacity` 是图片背景在非主页的遮罩不透明度，0（不显示）到 1（完全不透明）。
+- `ScrimTintOpacity` 是图片背景在非主页的亚克力着色不透明度，0（只保留模糊）到 1（完全不透明）。
 - 四个 `*Changed` 事件只在真的发生变更时触发。
 - 选回默认色等同于未自定义（存 `null`），否则会出现“颜色没变但重置按钮亮着”。
 - 旧数据迁移：只有图片路径时，有路径即视为正在使用自定义图片；只有自定义色时，有自定义色即视为不再跟随主题。

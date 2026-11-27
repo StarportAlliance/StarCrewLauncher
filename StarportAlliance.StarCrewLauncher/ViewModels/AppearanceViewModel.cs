@@ -284,7 +284,7 @@ internal sealed partial class AppearanceViewModel : ObservableObject
 
     public bool IsSolidBackgroundColorLabelDisabled => !IsSolidBackground;
 
-    public bool IsScrimOpacityDisabled => !IsImageBackground;
+    public bool IsScrimTintOpacityDisabled => !IsImageBackground;
 
     public string BackgroundImageDisplayName =>
         _themeSettings.BackgroundImagePath is { } path
@@ -306,9 +306,9 @@ internal sealed partial class AppearanceViewModel : ObservableObject
     public bool IsCustomBackgroundImageHighlighted =>
         IsImageBackground && IsCustomBackgroundImageSelected;
 
-    public double ScrimOpacity
+    public double ScrimTintOpacity
     {
-        get => _themeSettings.ScrimOpacity;
+        get => _themeSettings.ScrimTintOpacity;
         set
         {
             if (!double.IsFinite(value))
@@ -321,22 +321,22 @@ internal sealed partial class AppearanceViewModel : ObservableObject
                 2,
                 MidpointRounding.AwayFromZero
             );
-            if (normalized == _themeSettings.ScrimOpacity)
+            if (normalized == _themeSettings.ScrimTintOpacity)
             {
                 return;
             }
 
-            _themeSettings.ScrimOpacity = normalized;
-            OnPropertyChanged(nameof(ScrimOpacity));
-            OnPropertyChanged(nameof(ScrimOpacityLabel));
+            _themeSettings.ScrimTintOpacity = normalized;
+            OnPropertyChanged(nameof(ScrimTintOpacity));
+            OnPropertyChanged(nameof(ScrimTintOpacityLabel));
         }
     }
 
-    public string ScrimOpacityLabel =>
+    public string ScrimTintOpacityLabel =>
         string.Format(
             System.Globalization.CultureInfo.InvariantCulture,
             "{0}%",
-            Math.Round(ScrimOpacity * 100, MidpointRounding.AwayFromZero)
+            Math.Round(ScrimTintOpacity * 100, MidpointRounding.AwayFromZero)
         );
 
     [RelayCommand]
@@ -494,7 +494,7 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         OnPropertyChanged(nameof(IsImageBackground));
         OnPropertyChanged(nameof(IsSolidBackground));
         OnPropertyChanged(nameof(IsSolidBackgroundColorLabelDisabled));
-        OnPropertyChanged(nameof(IsScrimOpacityDisabled));
+        OnPropertyChanged(nameof(IsScrimTintOpacityDisabled));
         OnPropertyChanged(nameof(IsCustomBackgroundImageHighlighted));
         UpdateBuiltInBackgroundSelection();
     }

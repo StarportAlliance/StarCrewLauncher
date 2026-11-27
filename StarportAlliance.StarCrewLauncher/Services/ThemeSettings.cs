@@ -14,8 +14,8 @@ internal sealed class ThemeSettings : IThemeSettings
     public const string BackgroundImagePathKey = "BackgroundImagePath";
     public const string BuiltInBackgroundIdKey = "BuiltInBackgroundId";
     public const string UseCustomBackgroundImageKey = "UseCustomBackgroundImage";
-    public const string ScrimOpacityKey = "ScrimOpacity";
-    public const double DefaultScrimOpacity = 0.6;
+    public const string ScrimTintOpacityKey = "ScrimTintOpacity";
+    public const double DefaultScrimTintOpacity = 0.6;
 
     private readonly IDictionary<string, object> _store;
 
@@ -31,7 +31,7 @@ internal sealed class ThemeSettings : IThemeSettings
 
     public event EventHandler? DisplayFontChanged;
 
-    public event EventHandler? ScrimOpacityChanged;
+    public event EventHandler? ScrimTintOpacityChanged;
 
     public AppTheme Theme
     {
@@ -102,10 +102,10 @@ internal sealed class ThemeSettings : IThemeSettings
         set => SaveUseCustomBackgroundImage(value);
     }
 
-    public double ScrimOpacity
+    public double ScrimTintOpacity
     {
-        get => LoadScrimOpacity();
-        set => SaveScrimOpacity(value);
+        get => LoadScrimTintOpacity();
+        set => SaveScrimTintOpacity(value);
     }
 
     private AppTheme Load()
@@ -330,10 +330,10 @@ internal sealed class ThemeSettings : IThemeSettings
         return null;
     }
 
-    private double LoadScrimOpacity()
+    private double LoadScrimTintOpacity()
     {
         if (
-            _store.TryGetValue(ScrimOpacityKey, out object? raw)
+            _store.TryGetValue(ScrimTintOpacityKey, out object? raw)
             && raw is double value
             && double.IsFinite(value)
         )
@@ -341,28 +341,28 @@ internal sealed class ThemeSettings : IThemeSettings
             return Math.Clamp(value, 0, 1);
         }
 
-        return DefaultScrimOpacity;
+        return DefaultScrimTintOpacity;
     }
 
-    private void SaveScrimOpacity(double value)
+    private void SaveScrimTintOpacity(double value)
     {
         if (!double.IsFinite(value))
         {
             throw new ArgumentOutOfRangeException(
                 nameof(value),
                 value,
-                "背景遮罩不透明度必须是 0 到 1 之间的数值。"
+                "亚克力着色不透明度必须是 0 到 1 之间的数值。"
             );
         }
 
         double normalized = Math.Round(Math.Clamp(value, 0, 1), 2, MidpointRounding.AwayFromZero);
-        if (normalized == LoadScrimOpacity())
+        if (normalized == LoadScrimTintOpacity())
         {
             return;
         }
 
-        _store[ScrimOpacityKey] = normalized;
-        ScrimOpacityChanged?.Invoke(this, EventArgs.Empty);
+        _store[ScrimTintOpacityKey] = normalized;
+        ScrimTintOpacityChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void SaveBackgroundImagePath(string? value)

@@ -10,7 +10,7 @@ internal interface IThemeSettings
 
     event EventHandler? DisplayFontChanged;
 
-    event EventHandler? ScrimOpacityChanged;
+    event EventHandler? ScrimTintOpacityChanged;
 
     AppTheme Theme { get; set; }
 
@@ -32,5 +32,5 @@ internal interface IThemeSettings
 
     bool UseCustomBackgroundImage { get; set; }
 
-    double ScrimOpacity { get; set; }
+    double ScrimTintOpacity { get; set; }
 }

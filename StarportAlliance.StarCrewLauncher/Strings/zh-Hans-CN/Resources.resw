@@ -173,7 +173,7 @@
     <value>重置为默认字体</value>
   </data>
   <data name="Appearance_ImageOptionDescription" xml:space="preserve">
-    <value>使用图片作为背景时，非主页区域将覆盖遮罩以提高可读性。</value>
+    <value>使用图片作为背景时，非主页区域将覆盖 Arcylic 背景以提高可读性。</value>
   </data>
   <data name="Appearance_ImageOptionTitle" xml:space="preserve">
     <value>图片</value>
@@ -190,14 +190,14 @@
   <data name="Appearance_MicaUnsupportedBar" xml:space="preserve">
     <value>当前系统不支持 Mica 材质。</value>
   </data>
-  <data name="Appearance_ScrimCard" xml:space="preserve">
-    <value>遮罩不透明度</value>
+  <data name="Appearance_AcrylicTintCard" xml:space="preserve">
+    <value>亚克力不透明度</value>
   </data>
-  <data name="Appearance_ScrimCardDescription" xml:space="preserve">
+  <data name="Appearance_AcrylicTintCardDescription" xml:space="preserve">
     <value>更改后立即生效</value>
   </data>
-  <data name="Appearance_ScrimSliderAutomationName" xml:space="preserve">
-    <value>背景遮罩不透明度</value>
+  <data name="Appearance_AcrylicTintSliderAutomationName" xml:space="preserve">
+    <value>亚克力不透明度</value>
   </data>
   <data name="Appearance_SectionTitle" xml:space="preserve">
     <value>主题</value>

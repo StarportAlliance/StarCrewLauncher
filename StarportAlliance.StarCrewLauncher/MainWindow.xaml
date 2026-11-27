@@ -30,12 +30,16 @@
             Source="ms-appx:///Assets/BuiltinBackground/FungleSunset.png"
             Stretch="UniformToFill"
         />
-        <Border
-            x:Name="ScrimLayer"
-            Grid.RowSpan="2"
-            Background="{ThemeResource LauncherScrimBrush}"
-            Opacity="0"
-        />
+        <Border x:Name="ScrimLayer" Grid.RowSpan="2" Opacity="0">
+            <Border.Background>
+                <AcrylicBrush
+                    x:Name="ScrimBrush"
+                    FallbackColor="#202020"
+                    TintColor="#202020"
+                    TintTransitionDuration="0"
+                />
+            </Border.Background>
+        </Border>
 
         <TitleBar
             x:Name="AppTitleBar"

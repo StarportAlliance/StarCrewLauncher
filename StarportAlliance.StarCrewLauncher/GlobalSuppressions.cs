@@ -96,7 +96,7 @@ using System.Diagnostics.CodeAnalysis;
     "CA1515:TypesCanBeMadeInternal",
     Justification = "XAML 资源需要实例化，类型必须 public。",
     Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Views.ScrimOpacityPercentConverter"
+    Target = "~T:StarportAlliance.StarCrewLauncher.Views.TintOpacityPercentConverter"
 )]
 [assembly: SuppressMessage(
     "Design",

@@ -33,6 +33,18 @@ public sealed partial class MainWindow : Window
         32,
         32
     );
+    private static readonly Windows.UI.Color ScrimTintLight = Windows.UI.Color.FromArgb(
+        255,
+        252,
+        252,
+        252
+    );
+    private static readonly Windows.UI.Color ScrimTintDark = Windows.UI.Color.FromArgb(
+        255,
+        32,
+        32,
+        32
+    );
     private static readonly string[] AccentResourceKeys =
     [
         "SystemAccentColor",
@@ -115,8 +127,9 @@ public sealed partial class MainWindow : Window
 
         _themeSettings.ThemeChanged += OnThemeChanged;
         _themeSettings.AccentColorsChanged += OnAccentColorsChanged;
-        _themeSettings.ScrimOpacityChanged += OnScrimOpacityChanged;
+        _themeSettings.ScrimTintOpacityChanged += OnScrimTintOpacityChanged;
         ApplyTheme(_themeSettings.Theme);
+        ApplyScrimTint();
         ApplyBackground();
 
         _fontCatalog = fontCatalog;
@@ -242,11 +255,21 @@ public sealed partial class MainWindow : Window
         ApplyAccentColors(refreshThemeResources: true);
     }
 
-    private void OnScrimOpacityChanged(object? sender, EventArgs e)
+    private void OnScrimTintOpacityChanged(object? sender, EventArgs e)
     {
         _ = sender;
         _ = e;
-        UpdateScrimLayer(animate: false);
+        ApplyScrimTint();
+    }
+
+    private void ApplyScrimTint()
+    {
+        Windows.UI.Color tint = Content is FrameworkElement { ActualTheme: ElementTheme.Light }
+            ? ScrimTintLight
+            : ScrimTintDark;
+        ScrimBrush.TintColor = tint;
+        ScrimBrush.FallbackColor = tint;
+        ScrimBrush.TintOpacity = _themeSettings.ScrimTintOpacity;
     }
 
     private void ApplyBackground()
@@ -354,7 +377,7 @@ public sealed partial class MainWindow : Window
     {
         double opacity =
             _appliedBackground == BackgroundKind.Image && _currentTarget != NavigationTarget.Home
-                ? _themeSettings.ScrimOpacity
+                ? 1
                 : 0;
 
         if (animate)
@@ -577,6 +600,7 @@ public sealed partial class MainWindow : Window
     {
         _ = sender;
         _ = args;
+        ApplyScrimTint();
         if (_refreshingAccent)
         {
             return;
