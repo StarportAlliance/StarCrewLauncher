@@ -232,18 +232,49 @@
                         </DoubleAnimation.EasingFunction>
                     </DoubleAnimation>
                 </Storyboard>
+                <Storyboard
+                    x:Name="RestartBarExitStoryboard"
+                    Completed="RestartBarExitStoryboard_Completed"
+                >
+                    <DoubleAnimation
+                        Storyboard.TargetName="RestartBar"
+                        Storyboard.TargetProperty="Opacity"
+                        To="0"
+                        Duration="0:0:0.18"
+                    >
+                        <DoubleAnimation.EasingFunction>
+                            <CubicEase EasingMode="EaseIn" />
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation
+                        Storyboard.TargetName="RestartBarTranslate"
+                        Storyboard.TargetProperty="Y"
+                        To="-12"
+                        Duration="0:0:0.18"
+                    >
+                        <DoubleAnimation.EasingFunction>
+                            <CubicEase EasingMode="EaseIn" />
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
             </Grid.Resources>
             <InfoBar
                 x:Name="RestartBar"
                 Title="{x:Bind i18n:Loc.Get('Logging_RestartTitle')}"
                 MaxWidth="560"
+                Margin="0,4,0,0"
                 HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                VerticalAlignment="Top"
+                Closing="RestartBar_Closing"
                 Closed="RestartBar_Closed"
                 IsClosable="True"
                 IsOpen="False"
                 Severity="Informational"
             >
+                <InfoBar.Resources>
+                    <x:Double x:Key="InfoBarMinHeight">40</x:Double>
+                    <Thickness x:Key="InfoBarIconMargin">0,12,14,12</Thickness>
+                </InfoBar.Resources>
                 <InfoBar.RenderTransform>
                     <TranslateTransform x:Name="RestartBarTranslate" />
                 </InfoBar.RenderTransform>
