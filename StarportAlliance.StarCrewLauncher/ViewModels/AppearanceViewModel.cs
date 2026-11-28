@@ -338,6 +338,21 @@ internal sealed partial class AppearanceViewModel : ObservableObject
             Math.Round(ScrimTintOpacity * 100, MidpointRounding.AwayFromZero)
         );
 
+    public bool SidebarMask
+    {
+        get => _themeSettings.SidebarMask;
+        set
+        {
+            if (value == _themeSettings.SidebarMask)
+            {
+                return;
+            }
+
+            _themeSettings.SidebarMask = value;
+            OnPropertyChanged(nameof(SidebarMask));
+        }
+    }
+
     [RelayCommand]
     private void ResetSolidBackgroundColor()
     {

@@ -15,6 +15,7 @@ internal sealed class ThemeSettings : IThemeSettings
     public const string BuiltInBackgroundIdKey = "BuiltInBackgroundId";
     public const string UseCustomBackgroundImageKey = "UseCustomBackgroundImage";
     public const string ScrimTintOpacityKey = "ScrimTintOpacity";
+    public const string SidebarMaskKey = "SidebarMask";
     public const double DefaultScrimTintOpacity = 0.6;
 
     private readonly IDictionary<string, object> _store;
@@ -32,6 +33,8 @@ internal sealed class ThemeSettings : IThemeSettings
     public event EventHandler? DisplayFontChanged;
 
     public event EventHandler? ScrimTintOpacityChanged;
+
+    public event EventHandler? SidebarMaskChanged;
 
     public AppTheme Theme
     {
@@ -106,6 +109,12 @@ internal sealed class ThemeSettings : IThemeSettings
     {
         get => LoadScrimTintOpacity();
         set => SaveScrimTintOpacity(value);
+    }
+
+    public bool SidebarMask
+    {
+        get => LoadSidebarMask();
+        set => SaveSidebarMask(value);
     }
 
     private AppTheme Load()
@@ -363,6 +372,20 @@ internal sealed class ThemeSettings : IThemeSettings
 
         _store[ScrimTintOpacityKey] = normalized;
         ScrimTintOpacityChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private bool LoadSidebarMask() =>
+        _store.TryGetValue(SidebarMaskKey, out object? raw) && raw is bool mask && mask;
+
+    private void SaveSidebarMask(bool mask)
+    {
+        if (LoadSidebarMask() == mask)
+        {
+            return;
+        }
+
+        _store[SidebarMaskKey] = mask;
+        SidebarMaskChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void SaveBackgroundImagePath(string? value)

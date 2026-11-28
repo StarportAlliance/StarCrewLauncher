@@ -79,6 +79,22 @@
                 />
             </Border.Background>
         </Border>
+        <Border
+            x:Name="SidebarMaskLayer"
+            Width="{x:Bind NavView.CompactPaneLength}"
+            HorizontalAlignment="Left"
+            Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource ButtonBorderBrushPointerOver}"
+            BorderThickness="1"
+            CornerRadius="0,8,8,0"
+            IsHitTestVisible="False"
+            Translation="0,0,32"
+            Visibility="Collapsed"
+        >
+            <Border.Shadow>
+                <ThemeShadow />
+            </Border.Shadow>
+        </Border>
 
         <NavigationView
             x:Name="NavView"

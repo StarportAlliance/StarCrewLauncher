@@ -132,8 +132,14 @@ public sealed partial class MainWindow : Window
         _themeSettings.ThemeChanged += OnThemeChanged;
         _themeSettings.AccentColorsChanged += OnAccentColorsChanged;
         _themeSettings.ScrimTintOpacityChanged += OnScrimTintOpacityChanged;
+        _themeSettings.SidebarMaskChanged += OnSidebarMaskChanged;
+        NavView.RegisterPropertyChangedCallback(
+            NavigationView.IsPaneOpenProperty,
+            OnSidebarMaskPaneStateChanged
+        );
         ApplyTheme(_themeSettings.Theme);
         ApplyScrimTint();
+        ApplySidebarMask();
         ApplyBackground();
 
         _fontCatalog = fontCatalog;
@@ -272,6 +278,26 @@ public sealed partial class MainWindow : Window
         _ = e;
         ApplyScrimTint();
     }
+
+    private void OnSidebarMaskChanged(object? sender, EventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        ApplySidebarMask();
+    }
+
+    private void OnSidebarMaskPaneStateChanged(DependencyObject sender, DependencyProperty dp)
+    {
+        _ = sender;
+        _ = dp;
+        ApplySidebarMask();
+    }
+
+    private void ApplySidebarMask() =>
+        SidebarMaskLayer.Visibility =
+            _themeSettings.SidebarMask && !NavView.IsPaneOpen
+                ? Visibility.Visible
+                : Visibility.Collapsed;
 
     private void ApplyScrimTint()
     {

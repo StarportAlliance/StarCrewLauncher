@@ -552,6 +552,26 @@
                         </controls:SettingsCard>
                     </controls:SettingsExpander.Items>
                 </controls:SettingsExpander>
+
+                <TextBlock
+                    Text="{x:Bind i18n:Loc.Get('Appearance_MaskSectionTitle')}"
+                    Margin="1,12,0,6"
+                    Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
+                />
+                <controls:SettingsCard
+                    Header="{x:Bind i18n:Loc.Get('Appearance_SidebarMaskCard')}"
+                    Description="{x:Bind i18n:Loc.Get('Appearance_SidebarMaskCardDescription')}"
+                >
+                    <controls:SettingsCard.HeaderIcon>
+                        <SymbolIcon Symbol="Filter" />
+                    </controls:SettingsCard.HeaderIcon>
+                    <ToggleSwitch
+                        AutomationProperties.Name="{x:Bind i18n:Loc.Get('Appearance_SidebarMaskCard')}"
+                        IsOn="{x:Bind ViewModel.SidebarMask, Mode=TwoWay}"
+                        OffContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOff')}"
+                        OnContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOn')}"
+                    />
+                </controls:SettingsCard>
             </StackPanel>
         </Grid>
     </ScrollViewer>

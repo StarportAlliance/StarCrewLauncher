@@ -31,6 +31,10 @@
   因此要换成 `ContentPresenter`。
 - Mica 需要 Win11，不支持时回退图片；自定义背景图片文件失联时回退 Mica；解码失败统一按约定回退。
 - 背景亚克力只为图片背景压住内容页，Mica 与纯色直接显示背景；背景设置变化时跳过淡入，否则会露出原图。
+- 侧栏遮罩用独立的 `Border` 层而不是 `NavigationViewExpandedPaneBackground`：后者在模板里按
+  `ThemeResource` 解析，运行时改值要整树重刷主题；独立层只切 `Visibility`，主题画刷也会自动跟随。
+  展开侧栏时必须隐藏遮罩层，否则与窗格默认亚克力叠加，左侧 48px 会明显更深；`ThemeShadow` 还要
+  配合 `Translation` 的 Z 轴抬升才会投出阴影。
 
 ### 窗口与输入（MainWindow）
 
@@ -70,7 +74,8 @@
   `SolidBackgroundColor`；`BackgroundImagePath == null` 表示未导入过自定义图片；
   `BuiltInBackgroundId == null` 用默认内置背景图；`UseCustomBackgroundImage == false` 时用内置背景图。
 - `ScrimTintOpacity` 是图片背景在非主页的亚克力着色不透明度，0（只保留模糊）到 1（完全不透明）。
-- 四个 `*Changed` 事件只在真的发生变更时触发。
+- `SidebarMask` 为 `true` 时侧栏紧凑条覆盖亚克力遮罩；只是视觉效果，不改变背景类型。
+- 五个 `*Changed` 事件只在真的发生变更时触发。
 - 选回默认色等同于未自定义（存 `null`），否则会出现“颜色没变但重置按钮亮着”。
 - 旧数据迁移：只有图片路径时，有路径即视为正在使用自定义图片；只有自定义色时，有自定义色即视为不再跟随主题。
 - 重置纯色时保留取色器当前颜色，避免把透明色反写回设置。

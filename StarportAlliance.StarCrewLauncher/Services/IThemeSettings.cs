@@ -12,6 +12,8 @@ internal interface IThemeSettings
 
     event EventHandler? ScrimTintOpacityChanged;
 
+    event EventHandler? SidebarMaskChanged;
+
     AppTheme Theme { get; set; }
 
     string? LightAccentColor { get; set; }
@@ -33,4 +35,6 @@ internal interface IThemeSettings
     bool UseCustomBackgroundImage { get; set; }
 
     double ScrimTintOpacity { get; set; }
+
+    bool SidebarMask { get; set; }
 }
