@@ -85,7 +85,7 @@
             HorizontalAlignment="Left"
             Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
             BorderBrush="{ThemeResource ButtonBorderBrushPointerOver}"
-            BorderThickness="1"
+            BorderThickness="0,0,1,0"
             CornerRadius="0,8,8,0"
             IsHitTestVisible="False"
             Translation="0,0,32"

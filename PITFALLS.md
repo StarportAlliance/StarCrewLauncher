@@ -34,7 +34,8 @@
 - 侧栏遮罩用独立的 `Border` 层而不是 `NavigationViewExpandedPaneBackground`：后者在模板里按
   `ThemeResource` 解析，运行时改值要整树重刷主题；独立层只切 `Visibility`，主题画刷也会自动跟随。
   展开侧栏时必须隐藏遮罩层，否则与窗格默认亚克力叠加，左侧 48px 会明显更深；`ThemeShadow` 还要
-  配合 `Translation` 的 Z 轴抬升才会投出阴影。
+  配合 `Translation` 的 Z 轴抬升才会投出阴影。遮罩描边只能用 `0,0,1,0`：`ButtonBorderBrushPointerOver`
+  是半透明渐变，四条边都画时贴窗口的左/上/下边会透出背景，看起来像遮罩与窗口之间有一条缝。
 
 ### 窗口与输入（MainWindow）
 
