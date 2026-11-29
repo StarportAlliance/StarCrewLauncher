@@ -88,7 +88,7 @@
     </ItemGroup>
 
     <PropertyGroup>
-        <StarDepotDownloaderVersion>1.0.0</StarDepotDownloaderVersion>
+        <StarDepotDownloaderVersion>1.1.0</StarDepotDownloaderVersion>
         <StarDepotDownloaderDownloadBaseUrl
             Condition="'$(StarDepotDownloaderDownloadBaseUrl)' == ''"
             >https://github.com/StarportAlliance/StarDepotDownloader/releases/download</StarDepotDownloaderDownloadBaseUrl>
@@ -97,9 +97,9 @@
         <StarDepotDownloaderAssetName Condition="'$(StarDepotDownloaderAssetName)' == ''"
             >StarDepotDownloader_Win_x64.zip</StarDepotDownloaderAssetName>
         <StarDepotDownloaderAssetSha256 Condition="'$(RuntimeIdentifier)' == 'win-arm64'"
-            >B93988EB8FE3E4940BE139FE4B3D889DA29173C4A009B5430032913632EDF1E3</StarDepotDownloaderAssetSha256>
+            >AEE6F138F01D8C837F989884414B19D95B9BAD26D3AF8CB9404C5024C5248F6C</StarDepotDownloaderAssetSha256>
         <StarDepotDownloaderAssetSha256 Condition="'$(StarDepotDownloaderAssetSha256)' == ''"
-            >AD4C317243425831726BE8AB01917414DEFDD1B5B40F633C036321725D2FCA01</StarDepotDownloaderAssetSha256>
+            >B541687F4C5C980303631618D51D5B4854FBC5079C54083C5117F959897353CF</StarDepotDownloaderAssetSha256>
     </PropertyGroup>
 
     <Target
