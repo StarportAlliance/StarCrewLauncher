@@ -16,6 +16,7 @@ internal sealed class ThemeSettings : IThemeSettings
     public const string UseCustomBackgroundImageKey = "UseCustomBackgroundImage";
     public const string ScrimTintOpacityKey = "ScrimTintOpacity";
     public const string SidebarMaskKey = "SidebarMask";
+    public const string SidebarMaskTightToWindowKey = "SidebarMaskTightToWindow";
     public const double DefaultScrimTintOpacity = 0.6;
 
     private readonly IDictionary<string, object> _store;
@@ -35,6 +36,8 @@ internal sealed class ThemeSettings : IThemeSettings
     public event EventHandler? ScrimTintOpacityChanged;
 
     public event EventHandler? SidebarMaskChanged;
+
+    public event EventHandler? SidebarMaskTightToWindowChanged;
 
     public AppTheme Theme
     {
@@ -115,6 +118,12 @@ internal sealed class ThemeSettings : IThemeSettings
     {
         get => LoadSidebarMask();
         set => SaveSidebarMask(value);
+    }
+
+    public bool SidebarMaskTightToWindow
+    {
+        get => LoadSidebarMaskTightToWindow();
+        set => SaveSidebarMaskTightToWindow(value);
     }
 
     private AppTheme Load()
@@ -386,6 +395,27 @@ internal sealed class ThemeSettings : IThemeSettings
 
         _store[SidebarMaskKey] = mask;
         SidebarMaskChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private bool LoadSidebarMaskTightToWindow()
+    {
+        if (_store.TryGetValue(SidebarMaskTightToWindowKey, out object? raw) && raw is bool tight)
+        {
+            return tight;
+        }
+
+        return true;
+    }
+
+    private void SaveSidebarMaskTightToWindow(bool tight)
+    {
+        if (LoadSidebarMaskTightToWindow() == tight)
+        {
+            return;
+        }
+
+        _store[SidebarMaskTightToWindowKey] = tight;
+        SidebarMaskTightToWindowChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void SaveBackgroundImagePath(string? value)

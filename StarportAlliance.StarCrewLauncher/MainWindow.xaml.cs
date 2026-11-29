@@ -133,6 +133,7 @@ public sealed partial class MainWindow : Window
         _themeSettings.AccentColorsChanged += OnAccentColorsChanged;
         _themeSettings.ScrimTintOpacityChanged += OnScrimTintOpacityChanged;
         _themeSettings.SidebarMaskChanged += OnSidebarMaskChanged;
+        _themeSettings.SidebarMaskTightToWindowChanged += OnSidebarMaskChanged;
         NavView.RegisterPropertyChangedCallback(
             NavigationView.IsPaneOpenProperty,
             OnSidebarMaskPaneStateChanged
@@ -293,11 +294,19 @@ public sealed partial class MainWindow : Window
         ApplySidebarMask();
     }
 
-    private void ApplySidebarMask() =>
+    private void ApplySidebarMask()
+    {
         SidebarMaskLayer.Visibility =
             _themeSettings.SidebarMask && !NavView.IsPaneOpen
                 ? Visibility.Visible
                 : Visibility.Collapsed;
+        SidebarMaskLayer.BorderThickness = _themeSettings.SidebarMaskTightToWindow
+            ? new Thickness(0, 0, 2, 0)
+            : new Thickness(2);
+        SidebarMaskLayer.CornerRadius = _themeSettings.SidebarMaskTightToWindow
+            ? new CornerRadius(0, 8, 8, 0)
+            : new CornerRadius(8);
+    }
 
     private void ApplyScrimTint()
     {

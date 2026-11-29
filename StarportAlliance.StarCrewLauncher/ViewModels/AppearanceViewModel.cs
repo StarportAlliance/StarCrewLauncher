@@ -353,6 +353,21 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         }
     }
 
+    public bool SidebarMaskTightToWindow
+    {
+        get => _themeSettings.SidebarMaskTightToWindow;
+        set
+        {
+            if (value == _themeSettings.SidebarMaskTightToWindow)
+            {
+                return;
+            }
+
+            _themeSettings.SidebarMaskTightToWindow = value;
+            OnPropertyChanged(nameof(SidebarMaskTightToWindow));
+        }
+    }
+
     [RelayCommand]
     private void ResetSolidBackgroundColor()
     {
