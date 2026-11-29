@@ -19,7 +19,7 @@ jobs:
       - name: 安装 .NET SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 10.x
 
       - name: 还原本地工具
         run: dotnet tool restore
@@ -27,16 +27,16 @@ jobs:
       - name: 还原 NuGet 包
         run: dotnet restore StarportAlliance.StarCrewLauncher.slnx
 
-      - name: 注释检查（禁止）
+      - name: 注释检查
         run: pwsh -NoProfile -File check-comments.ps1
 
-      - name: 排版检查（CSharpier）
+      - name: 排版检查
         run: dotnet csharpier check .
 
-      - name: 风格检查（dotnet format）
+      - name: 风格检查
         run: dotnet format style StarportAlliance.StarCrewLauncher.slnx --verify-no-changes --no-restore
 
-      - name: 构建（警告即错误）
+      - name: 构建
         run: dotnet build StarportAlliance.StarCrewLauncher.slnx -c Release --nologo --no-restore -p:TreatWarningsAsErrors=true
 
       - name: 依赖漏洞复核
