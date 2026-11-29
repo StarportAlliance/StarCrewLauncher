@@ -218,6 +218,6 @@ internal sealed partial class AdvancedViewModel
             _loggingSettings.Level,
             _loggingSettings.RetentionDays
         );
-        _restarter.MarkRestartRequired();
+        _restarter.RefreshRestartRequired();
     }
 }

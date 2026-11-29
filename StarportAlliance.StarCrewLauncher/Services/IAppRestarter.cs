@@ -6,9 +6,7 @@ internal interface IAppRestarter
 
     bool IsRestartRequired { get; }
 
-    void MarkRestartRequired();
-
-    void DismissRestartRequired();
+    void RefreshRestartRequired();
 
     void Restart();
 }

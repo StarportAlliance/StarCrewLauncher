@@ -501,7 +501,7 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         RaiseBackgroundChanged();
     }
 
-    private void MarkRestartNeeded() => _restarter.MarkRestartRequired();
+    private void MarkRestartNeeded() => _restarter.RefreshRestartRequired();
 
     private void RaiseBackgroundChanged()
     {

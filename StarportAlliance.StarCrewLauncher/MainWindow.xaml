@@ -280,8 +280,7 @@
             HorizontalAlignment="Center"
             VerticalAlignment="Top"
             Closing="RestartBar_Closing"
-            Closed="RestartBar_Closed"
-            IsClosable="True"
+            IsClosable="False"
             IsOpen="False"
             Severity="Informational"
         >

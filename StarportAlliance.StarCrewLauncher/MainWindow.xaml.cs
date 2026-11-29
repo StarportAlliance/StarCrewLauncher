@@ -180,6 +180,7 @@ public sealed partial class MainWindow : Window
         notifications.Requested += OnNotificationRequested;
         _restarter = restarter;
         _restarter.RestartRequiredChanged += OnRestartRequiredChanged;
+        _restarter.RefreshRestartRequired();
         UpdateRestartBar();
 
         PlaceWindow();
@@ -491,14 +492,14 @@ public sealed partial class MainWindow : Window
     {
         _ = sender;
         _ = e;
-        RestartBar.IsOpen = false;
-    }
+        if (_restarter.IsRestartRequired)
+        {
+            _isRestartBarExitAnimating = false;
+            RestartBarEnterStoryboard.Begin();
+            return;
+        }
 
-    private void RestartBar_Closed(InfoBar sender, InfoBarClosedEventArgs args)
-    {
-        _ = sender;
-        _ = args;
-        _restarter.DismissRestartRequired();
+        RestartBar.IsOpen = false;
     }
 
     private void RestartBar_RestartClick(object sender, RoutedEventArgs e)
