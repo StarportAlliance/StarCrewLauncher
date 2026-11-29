@@ -22,36 +22,33 @@ Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)"
 
 ## 一键入口
 
-| 入口         | 用途                                                      |
-| ------------ | --------------------------------------------------------- |
-| `check.bat`  | 唯一入口，本地全部门禁：排版 → 风格 → 构建（与 CI 同构）  |
-| `format.bat` | 一键执行格式化：CSharpier 排版 → dotnet format 修风格      |
-| `pack.bat`   | 一键打包：发布 → MSIX 打包 + 签名 + `.appinstaller`（用法：`pack.bat <版本> [rid] [cert.pfx]`） |
-
-推送前必须 `check.bat` 全绿。husky 的 pre-push 会跑同一套门禁，
-但仅当本批待推送提交涉及代码/构建文件时才触发；
-纯文档、图片等杂项推送直接跳过以保速度，推送后由 CI 兜底。
+| 入口         | 用途                                                 |
+| ------------ | ---------------------------------------------------- |
+| `check.bat`  | 唯一入口，本地全部门禁：注释 → 排版 → 风格 → 构建     |
+| `format.bat` | 一键执行格式化                                       |
+| `pack.bat`   | 一键打包（用法：`pack.bat <版本> [rid] [cert.pfx]`） |
 
 ## 新增代码铁律
 
 - 业务类型默认 `internal`（CA1515）；XAML 代码隐藏类保持 `public`。
 - 压制分析器一律登记到 `GlobalSuppressions.cs` 并写清理由，禁止散落 `#pragma`。
-- `Services`/`ViewModels` 不得依赖 `Microsoft.UI.Xaml`；`Models` 不得依赖 `Services`/`ViewModels`；
-  `Services` 不得依赖 `ViewModels`。
-- `*.xaml.cs` 只留 MVVM 空壳：UI 逻辑不要往里面加。
+- 分层依赖：`Models` 不得依赖 `Services`/`ViewModels`；`ViewModels` 不得依赖 `Microsoft.UI.Xaml`；
+  除 `FrameNavigationService` 这类界面层服务外，`Services` 不得依赖 `Microsoft.UI.Xaml` 与 `ViewModels`。
+- 页面 `*.xaml.cs` 只放控件胶水（导航参数、对话框、卡片构建）；业务决策回视图模型。
 
 ## 架构与实现约定（MVVM + DI）
 
 - 组合根在 `App`（MEDI）：`App.Services` 注册全部服务与视图模型；业务依赖一律构造注入，
   页面代码隐藏只经 `App.Services` 取界面层基础件。
-- 视图模型放 `StarCrew.Launcher/ViewModels`；用 CommunityToolkit.Mvvm：
+- 视图模型放 `StarportAlliance.StarCrewLauncher/ViewModels`；用 CommunityToolkit.Mvvm：
   `[ObservableProperty]` 一律用 partial 属性写法，命令用 `[RelayCommand]`。
 - 页面导航一律走 `INavigationService`（`NavigationTarget` 枚举），页面间不得互相 new；
   重复导航到当前目标由导航服务按帧去重。
 - 用户提示一律经 `INotificationService` 发应用内通知，视图模型不直接接触 UI。
 - XAML 绑定只用 `x:Bind`：页面在 `OnNavigatedTo` 里把导航参数赋给 `ViewModel` 属性，随后调用 `Bindings.Update()`。
 - 对话框等离不开 UI 的交互留在代码隐藏；决策逻辑必须回视图模型（代码隐藏保持空壳）。
-- 除日志外的全部文本文案均放在 resw 文件内；XAML 统一用 `{x:Bind i18n:Loc.Get('Key')}` 引用。
+- 客户可见文案一律放 resw（启动失败兜底弹窗、日志与开发期异常消息除外）；
+  XAML 统一用 `{x:Bind i18n:Loc.Get('Key')}` 引用。
 
 ## 注释与文档
 

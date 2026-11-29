@@ -7,8 +7,9 @@
 
 - MSIX 不支持 `zh-Hans-CN`：`DefaultLanguage` 必须留 `zh-Hans`，真实默认语言由 `RealDefaultLanguage`
   和 `ForceDefaultResourceLanguage` target 转写；`VerifyDefaultResourceLanguage` 会校验，改坏直接构建失败。
-- `CA1812` 全局关闭是因为服务由 DI 容器实例化，静态分析看不到调用点；`CA2007`/`CA1848`/`CA1873` 同理。
-- `check.bat` 顺序固定：先 `dotnet restore` 再 `dotnet format`。没还原时 `Frame.Navigated += ...`
+- `CA1812` 全局关闭是因为服务由 DI 容器实例化，静态分析看不到调用点；`CA2007`/`CA1848`/`CA1873`
+  按项目取舍关闭（见 `.editorconfig`）。
+- `check.bat` 顺序固定：`dotnet restore` 必须排在 `dotnet format` 之前。没还原时 `Frame.Navigated += ...`
   绑不出委托，IDE0060 会把事件处理器的 `sender` 误报成未用参数。
 - VS 资源编辑器每次保存 `.resw` 都会重写 `Microsoft ResX Schema` 头部注释，没有开关能关；
   `check-comments.ps1` 只豁免这段机器生成的固定块，手工注释仍会被拦截。
@@ -21,11 +22,12 @@
   或强制切一次 `RequestedTheme` 让子树重新解析。同一轮内切回不产生中间渲染，按帧合并，
   否则拖拽取色会反复全树重解析。
 - 强调色写在 `Application.Resources` 顶层键覆盖主题字典，且只对当前生效主题写，切换主题时要重算。
-- 默认强调色 `#1A83CB` 必须与 `App.xaml` 里 Light/Dark 主题字典的 `SystemAccentColor` 一致。
+- 默认强调色 `AccentPalette.DefaultLight`/`DefaultDark`（当前 `#1A83CB`/`#8ED1FF`）必须与 `App.xaml`
+  里对应主题字典的 `SystemAccentColor` 一致。
 - 图标控件模板内部有 `TextBlock`，覆盖字体会让图标变成文字；`InfoBar` 等模板用符号字体画图标，
   只能对符号字体跳过。字体已卸载时要回退默认并清记录。
-- 字号整体 +1：150% 缩放下字形常落在半像素、灰边明显。字重样式是复刻 WinUI 排版后改的，
-  WindowsAppSDK 升级时要复核。
+- 字号相对 WinUI 默认多数 +1（Title 到 30，BodyLarge 保持 18）：150% 缩放下字形常落在半像素、
+  灰边明显。字重样式是复刻 WinUI 排版后改的，WindowsAppSDK 升级时要复核。
 - 深色下 `InfoBar` 默认背景接近透明，浮在背景图上会糊，要换成实色表面色。
 - 关闭状态的 `InfoBar` 仍占外边距，收起时要连 `Visibility` 一起改。
 - `Gallery` 的 Title–Subtitle 间距是 8，`LeftHeader` 到 `Subtitle` 之间默认多出 14 的内边距。
@@ -36,9 +38,9 @@
 - 侧栏遮罩用独立的 `Border` 层而不是 `NavigationViewExpandedPaneBackground`：后者在模板里按
   `ThemeResource` 解析，运行时改值要整树重刷主题；独立层只切 `Visibility`，主题画刷也会自动跟随。
   展开侧栏时必须隐藏遮罩层，否则与窗格默认亚克力叠加，左侧 48px 会明显更深；`ThemeShadow` 还要
-  配合 `Translation` 的 Z 轴抬升才会投出阴影。遮罩默认紧贴窗口，描边只能用 `0,0,1,0`：
+  配合 `Translation` 的 Z 轴抬升才会投出阴影。遮罩默认紧贴窗口，描边只能画右侧（`0,0,2,0`）：
   `ButtonBorderBrushPointerOver` 是半透明渐变，四条边都画时贴窗口的左/上/下边会透出背景，看起来像
-  遮罩与窗口之间有一条缝；关闭 `SidebarMaskTightToWindow` 时故意恢复四边 `1` 的留缝观感。
+  遮罩与窗口之间有一条缝；关闭 `SidebarMaskTightToWindow` 时故意恢复四边 `2` 的留缝观感。
 
 ### 窗口与输入（MainWindow）
 
@@ -79,7 +81,7 @@
   `BuiltInBackgroundId == null` 用默认内置背景图；`UseCustomBackgroundImage == false` 时用内置背景图。
 - `ScrimTintOpacity` 是图片背景在非主页的亚克力着色不透明度，0（只保留模糊）到 1（完全不透明）。
 - `SidebarMask` 为 `true` 时侧栏紧凑条覆盖亚克力遮罩；只是视觉效果，不改变背景类型。
-- `SidebarMaskTightToWindow` 默认 `true`，只控制遮罩是否贴齐窗口边缘；`false` 时四边描边留缝。
+- `SidebarMaskTightToWindow` 默认 `true`，只控制遮罩是否贴齐窗口边缘。
 - 六个 `*Changed` 事件只在真的发生变更时触发。
 - 选回默认色等同于未自定义（存 `null`），否则会出现“颜色没变但重置按钮亮着”。
 - 旧数据迁移：只有图片路径时，有路径即视为正在使用自定义图片；只有自定义色时，有自定义色即视为不再跟随主题。
@@ -106,16 +108,17 @@
 
 ### ILauncherSettingsStore / LauncherSettingsStore
 
-- `settings.json` 位于 LocalState，只存 `SteamAccountName` 与 `LastInstanceName`；
+- `settings.json` 位于 LocalState，业务字段只有 `SteamAccountName` 与 `LastInstanceName`（另有格式版本 `Version`）；
   后者按目录名匹配，失效时首页回退到第一个实例。
 - 文件损坏时备份为 `.bak` 并回退空设置；`Save` 失败返回 `false` 并保留原文件。
 
 ### AppPaths 目录布局
 
 - 实例根：`%LOCALAPPDATA%\StarportAlliance\StarCrewLauncher\Instances`，卸载不会删除。
-- LocalState：`settings.json`、`Sdd/account.config`、`Background/`、`Logs/`，MSIX 卸载会清空。
+- LocalState：`settings.json`、`Sdd/`（`account.config` 与下载期按实例分的元数据）、`Background/`、`Logs/`，
+  MSIX 卸载会清空。
 - LocalCache：`Catalog/` 版本目录缓存。
-- 实例内部只有 `SCL/` 是启动器写入点，元数据之外的文件都属于游戏本身。
+- 实例内部常驻写入点只有 `SCL/`；下载期还会在实例内临时创建 `.StarDepotDownloader`。
 
 ### IBackgroundImageStore
 
@@ -132,15 +135,16 @@
 - `DownloadAsync` 的 start 事件先报告一次 0% 与总大小；`Percent` 是 0-100。
 - `SddQrCode.Rows` 每行由 `'0'/'1'` 组成，且已含 4 模块静区，渲染时要裁掉，否则二维码被白边压缩。
 - 登出时凭证文件删不掉不影响内存中的登出状态。
-- 输出含账号名与二维码，落盘前必须过 `LogRedaction`。
+- 日志里出现的账号名必须过 `LogRedaction`；二维码只进内存与界面，不落盘。
 
 ### 下载收尾（DownloadCoordinator）
 
-- 安装失败或取消后删除工作目录失败静默忽略：残留的只是临时工作目录，不影响已落盘的实例记录。
+- 下载完成后删除实例内的 `.StarDepotDownloader` 与 `Sdd/<实例>` 元数据目录，安装失败或取消后同样清理。
+- 清理失败静默忽略：残留的只是临时工作目录，不影响已落盘的实例记录。
 
 ### ProcessRunner
 
-- 进程退出后读取任务会读到 EOF，必须 `await` 两个 pump 才不丢行；宽限期结束仍未退出才强杀。
+- 进程退出后读取任务会读到 EOF，必须 `await` 两个 pump 才不丢行；取消时先强杀整棵进程树，再最多等 5 秒退出。
 - 取消时读取随之中断；进程已退出并释放流时抛的异常要吞掉。
 
 ### IUpdateClient / AppInstallerUpdateClient
@@ -157,8 +161,8 @@
 - 项目固定 `WindowsPackageType=MSIX`；Visual Studio 通过 `Properties/launchSettings.json`
   的 `MsixPackage` 配置部署并启动，直接运行 `bin` 下的 exe 会因没有包标识而启动失败。
 - 清单里的 Publisher 必须与签名证书 Subject 完全一致（当前 `CN=Starport Alliance`），改名会让已装副本无法升级。
-- 包内 LocalState 在卸载时被删除：游戏实例、缓存、SDD 账号与背景图必须留在
-  `%LOCALAPPDATA%\StarportAlliance`，只有设置与日志进 LocalState。
+- 包内 LocalState/LocalCache 在卸载时被删除：只有游戏实例留在 `%LOCALAPPDATA%\StarportAlliance`；
+  设置、SDD 账号、背景图、日志与版本缓存都在包内，卸载即丢失。
 - 设置一律存包内 LocalState（`ApplicationData.GetDefault()`），不再有未打包分支。
 - 自签名证书未装入受信任根时构建会给 APPX0105/APPX0107 警告，但签名仍会生成；用户首次安装需从
   MSIX 属性 → 数字签名 → 详细信息 → 查看证书中自行安装证书。
@@ -188,15 +192,11 @@
 
 ### 其他接口
 
-- `INotificationService.Notify` 的 `message` 可为 `null`，`action` 为 `null` 不显示按钮；
-  界面层订阅 `Requested` 弹 Toast。
+- `INotificationService.Notify` 的 `message` 可为 `null`，`action` 为 `null` 时不显示按钮。
 - `IFilePickerService.AttachHostWindow` 必须先挂宿主窗口句柄，否则选择框不弹在当前窗口前；
   `PickBackgroundImageAsync` 取消返回 `null`。
-- `ISteamEnvironment.GetRegistrySteamPaths` 返回候选路径，可能为 `null` 或空字符串。
-- `IProcessStarter.TryStart` 用 `out error` 返回失败原因，不抛异常。
-- `FontOption.FamilyName == null` 表示跟随系统默认字体。
+- `IProcessStarter.TryStart` 不抛异常，失败原因走 `out error`。
 - `ISystemFontCatalog.GetFonts` 只枚举含中文字形的字体族（默认界面语言是简体中文），按显示名排序；
   单个字体族读取失败跳过，整体枚举失败等同没有可选字体。
-- `LogRedaction.MaskAccountName`：长度 ≥6 保留前 3 后 2，1~5 保留首尾各 1，其余星号。
+- `LogRedaction.MaskAccountName`：长度 ≥6 保留前 3 后 2，3~5 保留首尾各 1，≤2 全掩。
 - `StarDepotDownloaderLocator.Find` 在文件缺失（安装不完整、被杀软隔离）时抛 `FileNotFoundException`。
-- `HexColorConverter` 无法解析的颜色按透明处理。
