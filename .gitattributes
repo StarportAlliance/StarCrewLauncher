@@ -1,5 +1,6 @@
 * text=auto eol=crlf
 
+*.bat text eol=crlf
 *.sh text eol=lf
 .husky/* text eol=lf
 

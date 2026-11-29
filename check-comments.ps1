@@ -23,9 +23,9 @@ $hits = foreach ($file in $files) {
 }
 
 if ($hits) {
-    Write-Host 'FAIL: code and resource files must not contain comments (see Launcher/AGENTS.md; record pitfalls in PITFALLS.md):'
+    Write-Host 'FAIL：代码与资源文件禁止包含注释：'
     $hits | ForEach-Object { Write-Host "  $_" }
     exit 1
 }
 
-Write-Host "OK: no comments in $($files.Count) scanned files."
+Write-Host "注释检查通过。"
