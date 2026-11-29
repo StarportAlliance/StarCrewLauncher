@@ -5,6 +5,7 @@
     xmlns:behaviors="using:CommunityToolkit.WinUI.Behaviors"
     xmlns:interactivity="using:Microsoft.Xaml.Interactivity"
     xmlns:i18n="using:StarportAlliance.StarCrewLauncher.Markup"
+    xmlns:ui="using:CommunityToolkit.WinUI"
 >
     <Grid IsTabStop="True">
         <Grid.Resources>
@@ -212,7 +213,11 @@
                         </DoubleAnimation>
                     </Storyboard>
                 </Grid.Resources>
-                <Frame x:Name="ContentFrame" IsNavigationStackEnabled="True">
+                <Frame
+                    x:Name="ContentFrame"
+                    IsNavigationStackEnabled="True"
+                    ui:UIElementExtensions.ClipToBounds="True"
+                >
                     <Frame.ContentTransitions>
                         <TransitionCollection>
                             <NavigationThemeTransition />

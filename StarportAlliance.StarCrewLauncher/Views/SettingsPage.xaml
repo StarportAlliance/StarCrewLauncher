@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:i18n="using:StarportAlliance.StarCrewLauncher.Markup"
+    xmlns:ui="using:CommunityToolkit.WinUI"
 >
     <Grid>
         <Grid.RowDefinitions>
@@ -69,7 +70,12 @@
                 </NavigationView.MenuItems>
             </NavigationView>
 
-            <Frame x:Name="SectionFrame" Grid.Column="1" IsNavigationStackEnabled="True">
+            <Frame
+                x:Name="SectionFrame"
+                Grid.Column="1"
+                IsNavigationStackEnabled="True"
+                ui:UIElementExtensions.ClipToBounds="True"
+            >
                 <Frame.ContentTransitions>
                     <TransitionCollection>
                         <NavigationThemeTransition />

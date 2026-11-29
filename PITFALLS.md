@@ -59,6 +59,9 @@
   需要显式 `SetForegroundWindow`。
 - 高对比度：`AccessibilitySettings.HighContrastChanged` 在 Win32 下不触发，改由窗口的 `WM_THEMECHANGED` 驱动。
 - 安装详情（`NavigationTarget.Install`）是下载页的二级页面，侧栏本来就停在上面，再导航反而回到上级页面，要忽略。
+- `Frame` 默认模板只有 `ContentPresenter`，不裁剪内容：`SlideNavigationTransitionInfo` 的出场页会越过帧边界，
+  盖在侧栏上方而不是收进侧栏。承载滑动转场的 `Frame` 都要开 `ui:UIElementExtensions.ClipToBounds`
+  （`CommunityToolkit.WinUI.Extensions` 随 `Controls.Primitives` 传递引入，无需单独引用）。
 - `x:Bind` 默认 OneTime，切换语言需重启应用。
 
 ### 对话框与控件
