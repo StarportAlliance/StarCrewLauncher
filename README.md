@@ -19,7 +19,7 @@
 StarCrew Launcher (SCL) 是一个开源，适用于 Windows 平台的 Among Us 启动器。\
 通过 WinUI 3 制成的精美界面，你可便捷高效的下载、管理多个 Among Us 实例。
 
-SCL 最低需要 Windows 10 1809 (10.0.17763) 及以上版本，且仅支持 x64 与 Arm64 架构。
+SCL 最低需要 Windows 10 1809 (10.0.17763) 及以上版本，且仅支持 x64 与 Arm64 架构；使用 Windows 11 26H2 (10.0.26300) 及以上版本以获得最佳体验。
 
 ## 下载
 
