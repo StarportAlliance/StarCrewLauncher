@@ -563,7 +563,7 @@
                     Description="{x:Bind i18n:Loc.Get('Appearance_SidebarMaskCardDescription')}"
                 >
                     <controls:SettingsCard.HeaderIcon>
-                        <SymbolIcon Symbol="Filter" />
+                        <FontIcon Glyph="&#xE727;" />
                     </controls:SettingsCard.HeaderIcon>
                     <ToggleSwitch
                         AutomationProperties.Name="{x:Bind i18n:Loc.Get('Appearance_SidebarMaskCard')}"
@@ -577,6 +577,9 @@
                     Description="{x:Bind i18n:Loc.Get('Appearance_SidebarMaskTightCardDescription')}"
                     IsEnabled="{x:Bind ViewModel.SidebarMask, Mode=OneWay}"
                 >
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE746;" />
+                    </controls:SettingsCard.HeaderIcon>
                     <ToggleSwitch
                         AutomationProperties.Name="{x:Bind i18n:Loc.Get('Appearance_SidebarMaskTightCard')}"
                         IsOn="{x:Bind ViewModel.SidebarMaskTightToWindow, Mode=TwoWay}"
