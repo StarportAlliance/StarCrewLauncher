@@ -10,6 +10,8 @@
 - `CA1812` 全局关闭是因为服务由 DI 容器实例化，静态分析看不到调用点；`CA2007`/`CA1848`/`CA1873` 同理。
 - `check.bat` 顺序固定：先 `dotnet restore` 再 `dotnet format`。没还原时 `Frame.Navigated += ...`
   绑不出委托，IDE0060 会把事件处理器的 `sender` 误报成未用参数。
+- VS 资源编辑器每次保存 `.resw` 都会重写 `Microsoft ResX Schema` 头部注释，没有开关能关；
+  `check-comments.ps1` 只豁免这段机器生成的固定块，手工注释仍会被拦截。
 
 ## WinUI / XAML 平台行为
 

@@ -5,7 +5,17 @@ $files = Get-ChildItem -LiteralPath $root -Recurse -File -Include *.cs, *.xaml, 
 $hits = foreach ($file in $files) {
     $pattern = if ($file.Name -eq '.editorconfig') { '^\s*#' } else { '^\s*(//|<!--)' }
     $lines = [System.IO.File]::ReadAllLines($file.FullName)
+    $inResxHeader = $false
     for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($inResxHeader) {
+            if ($lines[$i] -match '^\s*-->\s*$') { $inResxHeader = $false }
+            continue
+        }
+        if ($file.Extension -eq '.resw' -and $lines[$i] -match '^\s*<!--\s*$' -and
+            $i + 1 -lt $lines.Count -and $lines[$i + 1] -match '^\s*Microsoft ResX Schema\s*$') {
+            $inResxHeader = $true
+            continue
+        }
         if ($lines[$i] -match $pattern) {
             '{0}:{1}: {2}' -f $file.FullName.Substring($root.Length + 1), ($i + 1), $lines[$i].Trim()
         }
