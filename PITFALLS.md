@@ -49,6 +49,9 @@
   遮罩层显隐要跟着窗格 `SplitView.PaneBackground` 是否透明走，而不是跟着 `IsPaneOpen`：收起动画里
   VSM 的属性 Setter 到过渡结束才把窗格背景换成透明，提前显示遮罩会与窗格画刷叠成两层亚克力，
   先变暗再恢复。兜底用 `SplitView.PaneClosed`。
+  遮罩关闭时收起仍要先显示遮罩层：在窗格背景变透明的同一帧以 `Opacity=1` 接管（同画刷像素不变），
+  再 180ms 渐隐到 0，否则最后那根 48px 亚克力柱会整块消失。渐隐期间 `PaneClosed` 等兜底回调会再次
+  触发 `ApplySidebarMask`，要用“正在渐隐”标记放行，不能直接按 `IsPaneOpen` 重置。
 
 ### 窗口与输入（MainWindow）
 

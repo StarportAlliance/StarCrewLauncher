@@ -94,6 +94,7 @@ public sealed partial class MainWindow : Window
     private NavigationTarget _currentTarget = NavigationTarget.Home;
     private SplitView? _paneSplitView;
     private bool _paneVisuallyOpen;
+    private bool _sidebarMaskFading;
     private BackgroundKind _appliedBackground;
     private int _backgroundApplyVersion;
 
@@ -330,8 +331,17 @@ public sealed partial class MainWindow : Window
     private void OnPaneBackgroundChanged(DependencyObject sender, DependencyProperty dp)
     {
         _ = dp;
+        bool wasOpen = _paneVisuallyOpen;
         _paneVisuallyOpen =
             ((SplitView)sender).PaneBackground is not (null or SolidColorBrush { Color.A: 0 });
+        if (wasOpen && !_paneVisuallyOpen && !_themeSettings.SidebarMask)
+        {
+            _sidebarMaskFading = true;
+            SidebarMaskLayer.Visibility = Visibility.Visible;
+            SidebarMaskLayer.Opacity = 1;
+            SidebarMaskExitStoryboard.Begin();
+        }
+
         ApplySidebarMask();
     }
 
@@ -345,10 +355,27 @@ public sealed partial class MainWindow : Window
 
     private void ApplySidebarMask()
     {
-        SidebarMaskLayer.Visibility =
-            _themeSettings.SidebarMask && !_paneVisuallyOpen
-                ? Visibility.Visible
-                : Visibility.Collapsed;
+        if (_paneVisuallyOpen)
+        {
+            _sidebarMaskFading = false;
+            SidebarMaskExitStoryboard.Stop();
+            SidebarMaskLayer.Visibility = Visibility.Collapsed;
+            SidebarMaskLayer.Opacity = 1;
+        }
+        else if (_themeSettings.SidebarMask)
+        {
+            _sidebarMaskFading = false;
+            SidebarMaskExitStoryboard.Stop();
+            SidebarMaskLayer.Visibility = Visibility.Visible;
+            SidebarMaskLayer.Opacity = 1;
+        }
+        else if (!_sidebarMaskFading)
+        {
+            SidebarMaskExitStoryboard.Stop();
+            SidebarMaskLayer.Visibility = Visibility.Collapsed;
+            SidebarMaskLayer.Opacity = 1;
+        }
+
         SidebarMaskLayer.BorderThickness = _themeSettings.SidebarMaskTightToWindow
             ? new Thickness(0, 0, 2, 0)
             : new Thickness(2);
@@ -356,6 +383,15 @@ public sealed partial class MainWindow : Window
             ? new CornerRadius(0, 8, 8, 0)
             : new CornerRadius(8);
         ApplySidebarPaneBrush();
+    }
+
+    private void SidebarMaskExitStoryboard_Completed(object sender, object e)
+    {
+        _ = sender;
+        _ = e;
+        _sidebarMaskFading = false;
+        SidebarMaskLayer.Visibility = Visibility.Collapsed;
+        SidebarMaskLayer.Opacity = 1;
     }
 
     private void ApplySidebarPaneBrush()
