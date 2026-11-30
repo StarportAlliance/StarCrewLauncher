@@ -4,8 +4,44 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:i18n="using:StarportAlliance.StarCrewLauncher.Markup"
+    xmlns:ui="using:CommunityToolkit.WinUI"
 >
     <Grid>
+        <Grid.Resources>
+            <Storyboard x:Name="InstanceErrorEnterStoryboard">
+                <DoubleAnimation
+                    x:Name="InstanceErrorEnterHeightAnimation"
+                    Duration="0:0:0.25"
+                    EnableDependentAnimation="True"
+                    FillBehavior="Stop"
+                    From="0"
+                    Storyboard.TargetName="InstanceErrorHost"
+                    Storyboard.TargetProperty="Height"
+                >
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseOut" />
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+            </Storyboard>
+            <Storyboard
+                x:Name="InstanceErrorExitStoryboard"
+                Completed="InstanceErrorExitStoryboard_Completed"
+            >
+                <DoubleAnimation
+                    x:Name="InstanceErrorExitHeightAnimation"
+                    Duration="0:0:0.18"
+                    EnableDependentAnimation="True"
+                    FillBehavior="Stop"
+                    Storyboard.TargetName="InstanceErrorHost"
+                    Storyboard.TargetProperty="Height"
+                    To="0"
+                >
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseIn" />
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+            </Storyboard>
+        </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -32,7 +68,11 @@
 
         <ScrollViewer x:Name="ContentScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <Grid Padding="24,0,24,24">
-                <StackPanel MaxWidth="1000" HorizontalAlignment="Stretch" Spacing="4">
+                <StackPanel
+                    MaxWidth="1000"
+                    HorizontalAlignment="Stretch"
+                    Spacing="{StaticResource SettingsCardSpacing}"
+                >
                     <InfoBar
                         Title="{x:Bind i18n:Loc.Get('Install_NotLoggedInBar')}"
                         Message="{x:Bind i18n:Loc.Get('Download_LoginHintMessage')}"
@@ -40,47 +80,36 @@
                         Severity="Warning"
                     />
 
-                    <controls:SettingsCard
-                        Header="{x:Bind i18n:Loc.Get('Install_InstanceName')}"
-                        Description="{x:Bind i18n:Loc.Get('Install_InstanceNameCardDescription')}"
-                    >
-                        <controls:SettingsCard.HeaderIcon>
-                            <FontIcon Glyph="&#xE8EC;" />
-                        </controls:SettingsCard.HeaderIcon>
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel
-                                Grid.Column="0"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                Orientation="Horizontal"
-                                Spacing="6"
-                                ToolTipService.ToolTip="{x:Bind ViewModel.InstanceNameError, Mode=OneWay}"
-                                Visibility="{x:Bind ViewModel.HasInstanceNameError, Mode=OneWay}"
-                            >
-                                <FontIcon
-                                    FontSize="14"
-                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                                    Glyph="&#xE783;"
-                                />
-                                <TextBlock
-                                    VerticalAlignment="Center"
-                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                                    Text="{x:Bind ViewModel.InstanceNameError, Mode=OneWay}"
-                                    TextTrimming="CharacterEllipsis"
-                                />
-                            </StackPanel>
+                    <StackPanel Spacing="0">
+                        <controls:SettingsCard
+                            Header="{x:Bind i18n:Loc.Get('Install_InstanceName')}"
+                            Description="{x:Bind i18n:Loc.Get('Install_InstanceNameCardDescription')}"
+                        >
+                            <controls:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xE8EC;" />
+                            </controls:SettingsCard.HeaderIcon>
                             <TextBox
                                 PlaceholderText="{x:Bind i18n:Loc.Get('Install_InstanceName')}"
-                                Grid.Column="1"
                                 Width="360"
                                 Text="{x:Bind ViewModel.InstanceName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                             />
+                        </controls:SettingsCard>
+
+                        <Grid
+                            x:Name="InstanceErrorHost"
+                            Height="0"
+                            ui:UIElementExtensions.ClipToBounds="True"
+                        >
+                            <InfoBar
+                                x:Name="InstanceErrorBar"
+                                Closing="InstanceErrorBar_Closing"
+                                IsClosable="False"
+                                IsOpen="{x:Bind ViewModel.HasInstanceNameError, Mode=OneWay}"
+                                Message="{x:Bind ViewModel.InstanceNameError, Mode=OneWay}"
+                                Severity="Error"
+                            />
                         </Grid>
-                    </controls:SettingsCard>
+                    </StackPanel>
                 </StackPanel>
             </Grid>
         </ScrollViewer>

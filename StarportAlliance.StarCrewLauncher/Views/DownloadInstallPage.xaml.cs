@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -18,6 +19,10 @@ public sealed partial class DownloadInstallPage : Page
     public DownloadInstallPage()
     {
         InitializeComponent();
+        InstanceErrorBar.RegisterPropertyChangedCallback(
+            InfoBar.IsOpenProperty,
+            OnInstanceErrorBarIsOpenChanged
+        );
     }
 
     internal DownloadPageViewModel? ViewModel { get; private set; }
@@ -26,12 +31,108 @@ public sealed partial class DownloadInstallPage : Page
     {
         ArgumentNullException.ThrowIfNull(e);
         ViewModel = e.Parameter as DownloadPageViewModel;
+        if (ViewModel is { } viewModel)
+        {
+            _instanceErrorText = viewModel.InstanceNameError;
+            viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        }
+
         TitleBreadcrumb.ItemsSource = new[]
         {
             _strings.GetString("Download_Title"),
             ViewModel?.SelectedVersion?.VersionLabel ?? string.Empty,
         };
         Bindings.Update();
+    }
+
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        if (ViewModel is { } viewModel)
+        {
+            viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        }
+    }
+
+    private bool _isInstanceErrorExitAnimating;
+    private string? _instanceErrorText;
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        _ = sender;
+        if (
+            e.PropertyName == nameof(DownloadPageViewModel.InstanceNameError)
+            && ViewModel?.InstanceNameError is { } error
+        )
+        {
+            _instanceErrorText = error;
+        }
+    }
+
+    private void OnInstanceErrorBarIsOpenChanged(DependencyObject sender, DependencyProperty dp)
+    {
+        if (sender.GetValue(dp) is true && !_isInstanceErrorExitAnimating)
+        {
+            PlayInstanceErrorEnter();
+        }
+    }
+
+    private void InstanceErrorBar_Closing(InfoBar sender, InfoBarClosingEventArgs args)
+    {
+        _ = sender;
+        if (_isInstanceErrorExitAnimating)
+        {
+            _isInstanceErrorExitAnimating = false;
+            return;
+        }
+
+        args.Cancel = true;
+        _isInstanceErrorExitAnimating = true;
+        if (string.IsNullOrEmpty(InstanceErrorBar.Message))
+        {
+            InstanceErrorBar.Message = _instanceErrorText;
+        }
+
+        InstanceErrorEnterStoryboard.Stop();
+        double height = InstanceErrorHost.ActualHeight;
+        InstanceErrorHost.Height = 0;
+        InstanceErrorExitHeightAnimation.From = height;
+        InstanceErrorExitStoryboard.Begin();
+    }
+
+    private void InstanceErrorExitStoryboard_Completed(object sender, object e)
+    {
+        _ = sender;
+        _ = e;
+        if (ViewModel?.HasInstanceNameError == true)
+        {
+            _isInstanceErrorExitAnimating = false;
+            PlayInstanceErrorEnter();
+            return;
+        }
+
+        InstanceErrorBar.IsOpen = false;
+    }
+
+    private void PlayInstanceErrorEnter()
+    {
+        InstanceErrorEnterStoryboard.Stop();
+        InstanceErrorHost.Height = double.NaN;
+        double width = InstanceErrorHost.ActualWidth;
+        if (width <= 0)
+        {
+            return;
+        }
+
+        InstanceErrorHost.Measure(new Windows.Foundation.Size(width, double.PositiveInfinity));
+        double target = InstanceErrorHost.DesiredSize.Height;
+        if (target <= 0)
+        {
+            return;
+        }
+
+        InstanceErrorEnterHeightAnimation.To = target;
+        InstanceErrorEnterStoryboard.Begin();
     }
 
     private void TitleBreadcrumb_ItemClicked(

@@ -30,6 +30,10 @@
   灰边明显。字重样式是复刻 WinUI 排版后改的，WindowsAppSDK 升级时要复核。
 - 深色下 `InfoBar` 默认背景接近透明，浮在背景图上会糊，要换成实色表面色。
 - 关闭状态的 `InfoBar` 仍占外边距，收起时要连 `Visibility` 一起改。
+- `InfoBar.Opened` 只在 `MUX_PRERELEASE` 构建里触发，发行包收不到；开场动画要监听
+  `InfoBar.IsOpenProperty` 的 `RegisterPropertyChangedCallback`，`Closing` 不受影响。
+- `Message` 与 `IsOpen` 绑同一校验结果时，退场先更新 `Message` 再切 `IsOpen`：`Closing` 里
+  `Message` 已被清空，退场动画要用缓存的上一条文案回填，否则文字会比动画先消失。
 - `Gallery` 的 Title–Subtitle 间距是 8，`LeftHeader` 到 `Subtitle` 之间默认多出 14 的内边距。
 - `InfoBadge.Value` 只接受 `Int32`；文本标签走 `FrameworkElement.Tag`，默认模板只渲染 Value，
   因此要换成 `ContentPresenter`。
