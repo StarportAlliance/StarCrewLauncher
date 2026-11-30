@@ -670,16 +670,16 @@
     <value>下载完成后可在「实例管理」中启动。</value>
   </data>
   <data name="Install_InstanceNameDuplicate" xml:space="preserve">
-    <value>该实例名称已存在，请换一个名称。</value>
+    <value>已存在相同实例的名称。</value>
   </data>
   <data name="Install_InstanceNameInvalid" xml:space="preserve">
-    <value>实例名包含非法字符或以点结尾，请换一个名称。</value>
+    <value>实例名称包含非法字符。</value>
   </data>
   <data name="Install_InstanceNameReserved" xml:space="preserve">
-    <value>该名称为系统保留名称，请换一个名称。</value>
+    <value>启动器用这个名称另有他用...请换一个。</value>
   </data>
   <data name="Install_InstanceNameTooLong" xml:space="preserve">
-    <value>实例名不能超过 64 个字符。</value>
+    <value>实例名称不能超过 64 个字符。</value>
   </data>
   <data name="Install_MetadataWriteFailed" xml:space="preserve">
     <value>写入实例元数据失败，安装已取消。</value>
