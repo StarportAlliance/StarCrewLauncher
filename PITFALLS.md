@@ -41,6 +41,8 @@
   配合 `Translation` 的 Z 轴抬升才会投出阴影。遮罩默认紧贴窗口，描边只能画右侧（`0,0,2,0`）：
   `ButtonBorderBrushPointerOver` 是半透明渐变，四条边都画时贴窗口的左/上/下边会透出背景，看起来像
   遮罩与窗口之间有一条缝；关闭 `SidebarMaskTightToWindow` 时故意恢复四边 `2` 的留缝观感。
+  遮罩画刷是 `SidebarMaskBrush`（`TintOpacity=0`，明度 0.5/0.9），与 FluentLauncher 对齐；
+  不要换回 `AcrylicInAppFillColorDefaultBrush`，它的明度 0.96 几乎盖住背景，侧栏会发灰发暗。
 
 ### 窗口与输入（MainWindow）
 

@@ -18,6 +18,13 @@
                     <Color x:Key="SystemAccentColorDark2">#115380</Color>
                     <Color x:Key="SystemAccentColorDark3">#0B3551</Color>
                     <SolidColorBrush x:Key="LauncherSolidBackgroundBrush" Color="#F3F3F3" />
+                    <AcrylicBrush
+                        x:Key="SidebarMaskBrush"
+                        FallbackColor="#D0F3F3F3"
+                        TintColor="#F3F3F3"
+                        TintLuminosityOpacity="0.9"
+                        TintOpacity="0"
+                    />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <Color x:Key="SystemAccentColor">#8ED1FF</Color>
@@ -28,6 +35,19 @@
                     <Color x:Key="SystemAccentColorDark2">#6CADD9</Color>
                     <Color x:Key="SystemAccentColorDark3">#598FB3</Color>
                     <SolidColorBrush x:Key="LauncherSolidBackgroundBrush" Color="#202020" />
+                    <AcrylicBrush
+                        x:Key="SidebarMaskBrush"
+                        FallbackColor="#AA202020"
+                        TintColor="#202020"
+                        TintLuminosityOpacity="0.5"
+                        TintOpacity="0"
+                    />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush
+                        x:Key="SidebarMaskBrush"
+                        Color="{ThemeResource SystemColorWindowColor}"
+                    />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <FontFamily x:Key="AppDisplayFontFamily">XamlAutoFontFamily</FontFamily>

@@ -84,7 +84,7 @@
             x:Name="SidebarMaskLayer"
             Width="{x:Bind NavView.CompactPaneLength}"
             HorizontalAlignment="Left"
-            Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
+            Background="{ThemeResource SidebarMaskBrush}"
             BorderBrush="{ThemeResource ButtonBorderBrushPointerOver}"
             IsHitTestVisible="False"
             Translation="0,0,32"
