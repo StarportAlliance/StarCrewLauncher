@@ -31,12 +31,16 @@
                         <FontIcon Glyph="&#xE9D9;" />
                     </controls:SettingsExpander.HeaderIcon>
                     <ToggleSwitch
+                        x:Name="LoggingToggle"
                         OnContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOn')}"
                         OffContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOff')}"
                         IsOn="{x:Bind ViewModel.LoggingEnabled, Mode=TwoWay}"
                     />
                     <controls:SettingsExpander.Items>
-                        <controls:SettingsCard Header="{x:Bind i18n:Loc.Get('Logging_LevelCard')}">
+                        <controls:SettingsCard
+                            Header="{x:Bind i18n:Loc.Get('Logging_LevelCard')}"
+                            IsEnabled="{x:Bind LoggingToggle.IsOn, Mode=OneWay}"
+                        >
                             <ComboBox
                                 Width="120"
                                 SelectedIndex="{x:Bind ViewModel.SelectedLevelIndex, Mode=TwoWay}"
@@ -52,6 +56,7 @@
                         <controls:SettingsCard
                             Header="{x:Bind i18n:Loc.Get('Logging_RetentionCard')}"
                             Description="{x:Bind i18n:Loc.Get('Logging_RetentionCardDescription')}"
+                            IsEnabled="{x:Bind LoggingToggle.IsOn, Mode=OneWay}"
                         >
                             <NumberBox
                                 Minimum="1"
@@ -64,6 +69,7 @@
                         <controls:SettingsCard
                             Header="{x:Bind i18n:Loc.Get('Logging_FolderCard')}"
                             ActionIconToolTip="{x:Bind i18n:Loc.Get('Logging_OpenFolderToolTip')}"
+                            IsEnabled="{x:Bind LoggingToggle.IsOn, Mode=OneWay}"
                             IsClickEnabled="True"
                             Click="FolderCard_Click"
                         >
