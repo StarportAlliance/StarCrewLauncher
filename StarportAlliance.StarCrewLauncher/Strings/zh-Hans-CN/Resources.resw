@@ -744,6 +744,9 @@
   <data name="DownloadBase_PublishedAtFormat" xml:space="preserve">
     <value>发布于 {0}</value>
   </data>
+  <data name="DownloadBase_PublishedAtWithSizeFormat" xml:space="preserve">
+    <value>发布于 {0} | {1}</value>
+  </data>
   <data name="DownloadBase_RefreshButton" xml:space="preserve">
     <value>刷新</value>
   </data>

@@ -70,14 +70,24 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
                 )
                 .Select(v => new VersionItemViewModel(
                     v,
-                    _strings.Format(
-                        "DownloadBase_PublishedAtFormat",
-                        v.PublishedAt.ToLocalTime()
-                            .ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)
-                    ),
+                    FormatPublishedText(v),
                     _strings.GetString("Common_Install")
                 )),
         ];
+
+    private string FormatPublishedText(GameVersionEntry version)
+    {
+        string publishedAt = version
+            .PublishedAt.ToLocalTime()
+            .ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        return version.SizeBytes is { } size && size > 0
+            ? _strings.Format(
+                "DownloadBase_PublishedAtWithSizeFormat",
+                publishedAt,
+                ByteFormat.Describe(size)
+            )
+            : _strings.Format("DownloadBase_PublishedAtFormat", publishedAt);
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AccountLabel))]

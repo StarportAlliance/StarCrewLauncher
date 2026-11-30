@@ -10,17 +10,17 @@ internal static class ByteFormat
     {
         if (bytes >= Giga)
         {
-            return $"{bytes / Giga:F2} GB";
+            return $"{bytes / Giga:F2} GiB";
         }
 
         if (bytes >= Mega)
         {
-            return $"{bytes / Mega:F1} MB";
+            return $"{bytes / Mega:F1} MiB";
         }
 
         if (bytes >= Kilo)
         {
-            return $"{bytes / Kilo:F0} KB";
+            return $"{bytes / Kilo:F0} KiB";
         }
 
         return $"{bytes:F0} B";
