@@ -84,7 +84,7 @@
             x:Name="SidebarMaskLayer"
             Width="{x:Bind NavView.CompactPaneLength}"
             HorizontalAlignment="Left"
-            Background="{ThemeResource SidebarMaskBrush}"
+            Background="{ThemeResource SidebarPaneBrush}"
             BorderBrush="{ThemeResource ButtonBorderBrushPointerOver}"
             IsHitTestVisible="False"
             Translation="0,0,32"
@@ -130,6 +130,10 @@
             </NavigationView.PaneHeader>
 
             <NavigationView.Resources>
+                <StaticResource
+                    x:Key="NavigationViewDefaultPaneBackground"
+                    ResourceKey="SidebarPaneBrush"
+                />
                 <StaticResource
                     x:Key="NavigationViewExpandedPaneBackground"
                     ResourceKey="SolidBackgroundFillColorTransparent"

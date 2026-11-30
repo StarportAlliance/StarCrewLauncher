@@ -41,8 +41,14 @@
   配合 `Translation` 的 Z 轴抬升才会投出阴影。遮罩默认紧贴窗口，描边只能画右侧（`0,0,2,0`）：
   `ButtonBorderBrushPointerOver` 是半透明渐变，四条边都画时贴窗口的左/上/下边会透出背景，看起来像
   遮罩与窗口之间有一条缝；关闭 `SidebarMaskTightToWindow` 时故意恢复四边 `2` 的留缝观感。
-  遮罩画刷是 `SidebarMaskBrush`（`TintOpacity=0`，明度 0.5/0.9），与 FluentLauncher 对齐；
-  不要换回 `AcrylicInAppFillColorDefaultBrush`，它的明度 0.96 几乎盖住背景，侧栏会发灰发暗。
+  遮罩与展开后的窗格必须共用 `SidebarPaneBrush` 这一个实例：收缩时由遮罩层绘制，展开时经
+  `NavigationViewDefaultPaneBackground` 绘制，换画刷对象会让展开/收缩切换时颜色跳变。
+  展开窗格无条件使用该画刷（与遮罩开关无关），画刷参数由 `ApplySidebarPaneBrush` 按明暗主题改属性
+  （`TintOpacity=0`、明度 0.9/0.5）。不要改成主题字典里的画刷，`StaticResource` 引用拿到的是
+  解析时的实例，换主题不会更新；高对比度下退化为不透明实色。
+  遮罩层显隐要跟着窗格 `SplitView.PaneBackground` 是否透明走，而不是跟着 `IsPaneOpen`：收起动画里
+  VSM 的属性 Setter 到过渡结束才把窗格背景换成透明，提前显示遮罩会与窗格画刷叠成两层亚克力，
+  先变暗再恢复。兜底用 `SplitView.PaneClosed`。
 
 ### 窗口与输入（MainWindow）
 
@@ -85,7 +91,7 @@
   `SolidBackgroundColor`；`BackgroundImagePath == null` 表示未导入过自定义图片；
   `BuiltInBackgroundId == null` 用默认内置背景图；`UseCustomBackgroundImage == false` 时用内置背景图。
 - `ScrimTintOpacity` 是图片背景在非主页的亚克力着色不透明度，0（只保留模糊）到 1（完全不透明）。
-- `SidebarMask` 为 `true` 时侧栏紧凑条覆盖亚克力遮罩；只是视觉效果，不改变背景类型。
+- `SidebarMask` 为 `true` 时侧栏紧凑条覆盖亚克力遮罩；展开窗格的画刷不受此开关影响。只是视觉效果，不改变背景类型。
 - `SidebarMaskTightToWindow` 默认 `true`，只控制遮罩是否贴齐窗口边缘。
 - 六个 `*Changed` 事件只在真的发生变更时触发。
 - 选回默认色等同于未自定义（存 `null`），否则会出现“颜色没变但重置按钮亮着”。

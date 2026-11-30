@@ -45,6 +45,30 @@ public sealed partial class MainWindow : Window
         32,
         32
     );
+    private static readonly Windows.UI.Color SidebarMaskTintLight = Windows.UI.Color.FromArgb(
+        255,
+        243,
+        243,
+        243
+    );
+    private static readonly Windows.UI.Color SidebarMaskTintDark = Windows.UI.Color.FromArgb(
+        255,
+        32,
+        32,
+        32
+    );
+    private static readonly Windows.UI.Color SidebarMaskFallbackLight = Windows.UI.Color.FromArgb(
+        208,
+        243,
+        243,
+        243
+    );
+    private static readonly Windows.UI.Color SidebarMaskFallbackDark = Windows.UI.Color.FromArgb(
+        170,
+        32,
+        32,
+        32
+    );
     private static readonly string[] AccentResourceKeys =
     [
         "SystemAccentColor",
@@ -59,6 +83,7 @@ public sealed partial class MainWindow : Window
     private readonly IThemeSettings _themeSettings;
     private readonly ISystemFontCatalog _fontCatalog;
     private readonly IBackdropSupport _backdropSupport;
+    private readonly AcrylicBrush _sidebarPaneBrush;
     private readonly IAppRestarter _restarter;
     private readonly FrameNavigationService _navigation;
     private readonly SubclassProc _subclassProc;
@@ -67,6 +92,8 @@ public sealed partial class MainWindow : Window
     private bool _refreshingAccent;
     private bool _accentRefreshPending;
     private NavigationTarget _currentTarget = NavigationTarget.Home;
+    private SplitView? _paneSplitView;
+    private bool _paneVisuallyOpen;
     private BackgroundKind _appliedBackground;
     private int _backgroundApplyVersion;
 
@@ -107,6 +134,8 @@ public sealed partial class MainWindow : Window
 
         _themeSettings = themeSettings;
         _backdropSupport = backdropSupport;
+        _highContrast = highContrast;
+        _sidebarPaneBrush = (AcrylicBrush)Application.Current.Resources["SidebarPaneBrush"];
 
         if (_themeSettings.Background == BackgroundKind.Mica && !_backdropSupport.IsMicaSupported)
         {
@@ -159,8 +188,6 @@ public sealed partial class MainWindow : Window
 
         _themeSettings.DisplayFontChanged += OnDisplayFontChanged;
         ApplyDisplayFont();
-
-        _highContrast = highContrast;
         _highContrast.Changed += OnHighContrastChanged;
         if (Content is FrameworkElement accentRoot)
         {
@@ -292,13 +319,34 @@ public sealed partial class MainWindow : Window
     {
         _ = sender;
         _ = dp;
+        if (_paneSplitView is null)
+        {
+            _paneVisuallyOpen = NavView.IsPaneOpen;
+        }
+
+        ApplySidebarMask();
+    }
+
+    private void OnPaneBackgroundChanged(DependencyObject sender, DependencyProperty dp)
+    {
+        _ = dp;
+        _paneVisuallyOpen =
+            ((SplitView)sender).PaneBackground is not (null or SolidColorBrush { Color.A: 0 });
+        ApplySidebarMask();
+    }
+
+    private void OnPaneClosed(SplitView sender, object args)
+    {
+        _ = sender;
+        _ = args;
+        _paneVisuallyOpen = false;
         ApplySidebarMask();
     }
 
     private void ApplySidebarMask()
     {
         SidebarMaskLayer.Visibility =
-            _themeSettings.SidebarMask && !NavView.IsPaneOpen
+            _themeSettings.SidebarMask && !_paneVisuallyOpen
                 ? Visibility.Visible
                 : Visibility.Collapsed;
         SidebarMaskLayer.BorderThickness = _themeSettings.SidebarMaskTightToWindow
@@ -307,6 +355,38 @@ public sealed partial class MainWindow : Window
         SidebarMaskLayer.CornerRadius = _themeSettings.SidebarMaskTightToWindow
             ? new CornerRadius(0, 8, 8, 0)
             : new CornerRadius(8);
+        ApplySidebarPaneBrush();
+    }
+
+    private void ApplySidebarPaneBrush()
+    {
+        bool light = Content is FrameworkElement { ActualTheme: ElementTheme.Light };
+        if (_highContrast.IsEnabled)
+        {
+            Windows.UI.Color window = light ? SolidBackgroundLight : SolidBackgroundDark;
+            SetSidebarPaneBrush(window, window, 1, 1);
+            return;
+        }
+
+        SetSidebarPaneBrush(
+            light ? SidebarMaskTintLight : SidebarMaskTintDark,
+            light ? SidebarMaskFallbackLight : SidebarMaskFallbackDark,
+            0,
+            light ? 0.9 : 0.5
+        );
+    }
+
+    private void SetSidebarPaneBrush(
+        Windows.UI.Color tint,
+        Windows.UI.Color fallback,
+        double tintOpacity,
+        double luminosity
+    )
+    {
+        _sidebarPaneBrush.TintColor = tint;
+        _sidebarPaneBrush.FallbackColor = fallback;
+        _sidebarPaneBrush.TintOpacity = tintOpacity;
+        _sidebarPaneBrush.TintLuminosityOpacity = luminosity;
     }
 
     private void ApplyScrimTint()
@@ -543,6 +623,36 @@ public sealed partial class MainWindow : Window
     {
         _initialNavigated = true;
         _navigation.NavigateTo(NavigationTarget.Home, new SuppressNavigationTransitionInfo());
+        if (FindDescendant<SplitView>(NavView) is { } splitView)
+        {
+            _paneSplitView = splitView;
+            splitView.PaneClosed += OnPaneClosed;
+            splitView.RegisterPropertyChangedCallback(
+                SplitView.PaneBackgroundProperty,
+                OnPaneBackgroundChanged
+            );
+        }
+    }
+
+    private static T? FindDescendant<T>(DependencyObject root)
+        where T : DependencyObject
+    {
+        int count = VisualTreeHelper.GetChildrenCount(root);
+        for (int index = 0; index < count; index++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(root, index);
+            if (child is T match)
+            {
+                return match;
+            }
+
+            if (FindDescendant<T>(child) is { } nested)
+            {
+                return nested;
+            }
+        }
+
+        return null;
     }
 
     private void NavView_SelectionChanged(
@@ -712,6 +822,7 @@ public sealed partial class MainWindow : Window
         _ = sender;
         _ = args;
         ApplyScrimTint();
+        ApplySidebarMask();
         if (_refreshingAccent)
         {
             return;
@@ -728,6 +839,7 @@ public sealed partial class MainWindow : Window
     {
         _ = sender;
         _ = e;
+        ApplySidebarMask();
         ApplyAccentColors(refreshThemeResources: false);
     }
 
