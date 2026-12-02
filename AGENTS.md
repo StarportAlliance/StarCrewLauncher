@@ -1,7 +1,7 @@
 # StarCrew Launcher — AGENTS.md
 
 纯 AI 维护项目。本文件是 AI Agent 与人类维护者的共同约定，改代码前先读；
-平台坑与接口契约集中记录在 `PITFALLS.md`。
+平台坑与接口契约集中记录在 [PITFALLS.md](PITFALLS.md)。
 
 ## 新克隆后手动操作（仅一次）
 
