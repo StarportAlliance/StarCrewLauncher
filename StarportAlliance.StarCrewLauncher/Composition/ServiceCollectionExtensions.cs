@@ -132,7 +132,7 @@ internal static class ServiceCollectionExtensions
 
     private static IServiceCollection AddSettingsFeature(this IServiceCollection services)
     {
-        services.AddTransient<AdvancedViewModel>();
+        services.AddTransient<OthersViewModel>();
         return services;
     }
 

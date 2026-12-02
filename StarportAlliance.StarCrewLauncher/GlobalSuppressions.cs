@@ -45,7 +45,7 @@ using StarportAlliance.StarCrewLauncher.Shell;
     "CA1515:TypesCanBeMadeInternal",
     Justification = "同上：XAML 代码隐藏类保持 public。",
     Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Settings.AdvancedPage"
+    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Settings.OthersPage"
 )]
 [assembly: SuppressMessage(
     "Maintainability",

@@ -14,7 +14,7 @@ internal enum NavigationTarget
 
     Appearance,
 
-    Advanced,
+    Others,
 
     About,
 }

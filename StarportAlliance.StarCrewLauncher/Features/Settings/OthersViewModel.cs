@@ -11,7 +11,7 @@ using StarportAlliance.StarCrewLauncher.Shell;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Settings;
 
-internal sealed partial class AdvancedViewModel
+internal sealed partial class OthersViewModel
 {
     private static readonly LogEventLevel[] Levels =
     [
@@ -32,9 +32,9 @@ internal sealed partial class AdvancedViewModel
     private readonly INotificationService _notifications;
     private readonly AppRestarter _restarter;
     private readonly ExternalLauncher _external;
-    private readonly ILogger<AdvancedViewModel> _logger;
+    private readonly ILogger<OthersViewModel> _logger;
 
-    public AdvancedViewModel(
+    public OthersViewModel(
         LoggingSettings loggingSettings,
         VersionCacheSettings versionCacheSettings,
         NetworkSettings networkSettings,
@@ -44,7 +44,7 @@ internal sealed partial class AdvancedViewModel
         INotificationService notifications,
         AppRestarter restarter,
         ExternalLauncher external,
-        ILogger<AdvancedViewModel> logger
+        ILogger<OthersViewModel> logger
     )
     {
         ArgumentNullException.ThrowIfNull(loggingSettings);

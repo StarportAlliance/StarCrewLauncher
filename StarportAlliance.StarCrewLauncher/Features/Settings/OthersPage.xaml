@@ -1,5 +1,5 @@
 <Page
-    x:Class="StarportAlliance.StarCrewLauncher.Features.Settings.AdvancedPage"
+    x:Class="StarportAlliance.StarCrewLauncher.Features.Settings.OthersPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
@@ -8,17 +8,11 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid Padding="24,0,24,24">
             <StackPanel
-                x:Name="AdvancedPanel"
+                x:Name="OthersPanel"
                 MaxWidth="1000"
                 HorizontalAlignment="Stretch"
                 Spacing="{StaticResource SettingsCardSpacing}"
             >
-                <InfoBar
-                    IsClosable="False"
-                    IsOpen="True"
-                    Message="{x:Bind i18n:Loc.Get('Advanced_CautionInfoBar')}"
-                    Severity="Informational"
-                />
                 <TextBlock
                     Text="{x:Bind i18n:Loc.Get('Logging_SectionTitle')}"
                     Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"

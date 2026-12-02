@@ -24,8 +24,7 @@ dotnet husky install
 - 压制分析器一律登记到 `GlobalSuppressions.cs` 并写清理由，禁止散落 `#pragma`。
 - `Shared` 不得依赖 `Features`、`Shell` 或 `Platform`；ViewModel 不得依赖 `Microsoft.UI.Xaml`。
 - `Features` 可依赖 `Shared`、`Platform` 和 Shell 抽象/对话框，不得依赖其他功能的页面或 ViewModel。
-- 仅 `INavigationService`、`INotificationService`、`IFilePickerService`、`IBackdropSupport` 保留接口；
-  其他服务默认使用具体类型，不再为测试或假设中的替换需求新增接口。
+- 仅 `INavigationService`、`INotificationService`、`IFilePickerService`、`IBackdropSupport` 保留接口；其他服务默认使用具体类型。
 - 页面 `*.xaml.cs` 只放控件胶水（导航参数、对话框、卡片构建）；业务决策回视图模型。
 
 ## 架构与实现约定（单项目功能优先 + MVVM + DI）

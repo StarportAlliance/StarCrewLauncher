@@ -55,11 +55,11 @@
                         </NavigationViewItem.Icon>
                     </NavigationViewItem>
                     <NavigationViewItem
-                        Content="{x:Bind i18n:Loc.Get('Settings_Advanced')}"
-                        Tag="Advanced"
+                        Content="{x:Bind i18n:Loc.Get('Settings_Others')}"
+                        Tag="Others"
                     >
                         <NavigationViewItem.Icon>
-                            <FontIcon Glyph="&#xEC7A;" />
+                            <SymbolIcon Symbol="More" />
                         </NavigationViewItem.Icon>
                     </NavigationViewItem>
                     <NavigationViewItem Content="{x:Bind i18n:Loc.Get('About_Title')}" Tag="About">

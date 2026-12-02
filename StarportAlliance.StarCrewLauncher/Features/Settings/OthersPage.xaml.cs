@@ -4,19 +4,19 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Settings;
 
-public sealed partial class AdvancedPage : Page
+public sealed partial class OthersPage : Page
 {
-    public AdvancedPage()
+    public OthersPage()
     {
         InitializeComponent();
     }
 
-    internal AdvancedViewModel? ViewModel { get; private set; }
+    internal OthersViewModel? ViewModel { get; private set; }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
-        ViewModel = e.Parameter as AdvancedViewModel;
+        ViewModel = e.Parameter as OthersViewModel;
         Bindings.Update();
     }
 
