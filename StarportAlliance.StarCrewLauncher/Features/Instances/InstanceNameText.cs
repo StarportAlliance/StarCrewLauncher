@@ -9,6 +9,9 @@ internal static class InstanceNameText
         {
             InstanceNameIssue.Empty => strings.GetString("Download_InstanceNameEmpty"),
             InstanceNameIssue.InvalidCharacters => strings.GetString("Install_InstanceNameInvalid"),
+            InstanceNameIssue.TrailingSpaceOrPeriod => strings.GetString(
+                "Install_InstanceNameTrailingSpaceOrPeriod"
+            ),
             InstanceNameIssue.ReservedName => strings.GetString("Install_InstanceNameReserved"),
             InstanceNameIssue.TooLong => strings.GetString("Install_InstanceNameTooLong"),
             _ => null,

@@ -173,7 +173,12 @@ public sealed partial class DownloadInstallPage : Page
             return;
         }
 
-        ProgressBar bar = new() { Minimum = 0, Maximum = 100, IsIndeterminate = true };
+        ProgressBar bar = new()
+        {
+            Minimum = 0,
+            Maximum = 100,
+            IsIndeterminate = true,
+        };
         TextBlock status = new() { Text = _strings.GetString("Install_CheckingSize") };
         DownloadProgressFooter footer = new(_strings);
         footer.Root.Opacity = 0;

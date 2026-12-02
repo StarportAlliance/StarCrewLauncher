@@ -661,7 +661,8 @@
     <value>实例名称</value>
   </data>
   <data name="Install_InstanceNameCardDescription" xml:space="preserve">
-    <value>下载完成后可在「实例管理」中启动。</value>
+    <value>实例名称会直接作为文件夹名称，遵循 Windows 文件夹命名规范，且最多 64 个字符。
+为了防止莫名其妙的兼容性问题，建议只使用英文字母、数字、下划线、空格。</value>
   </data>
   <data name="Install_InstanceNameDuplicate" xml:space="preserve">
     <value>已存在相同实例的名称。</value>
@@ -755,5 +756,8 @@
   </data>
   <data name="Login_AccountNameParseFailed" xml:space="preserve">
     <value>解析账号名失败，请稍后再试，如果问题持续存在，请向我们报告问题。</value>
+  </data>
+  <data name="Install_InstanceNameTrailingSpaceOrPeriod" xml:space="preserve">
+    <value>实例名称不能以空格或句点结尾。</value>
   </data>
 </root>

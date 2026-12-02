@@ -8,6 +8,8 @@ internal enum InstanceNameIssue
 
     InvalidCharacters,
 
+    TrailingSpaceOrPeriod,
+
     ReservedName,
 
     TooLong,
@@ -20,6 +22,9 @@ internal static class InstanceNaming
     private static readonly HashSet<string> ReservedNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "CON",
+        "CONIN$",
+        "CONOUT$",
+        "CLOCK$",
         "PRN",
         "AUX",
         "NUL",
@@ -32,6 +37,9 @@ internal static class InstanceNaming
         "COM7",
         "COM8",
         "COM9",
+        "COM¹",
+        "COM²",
+        "COM³",
         "LPT1",
         "LPT2",
         "LPT3",
@@ -41,9 +49,12 @@ internal static class InstanceNaming
         "LPT7",
         "LPT8",
         "LPT9",
+        "LPT¹",
+        "LPT²",
+        "LPT³",
     };
 
-    public static string Normalize(string? value) => value?.Trim() ?? string.Empty;
+    public static string Normalize(string? value) => value?.TrimStart() ?? string.Empty;
 
     public static InstanceNameIssue Validate(string? value)
     {
@@ -58,6 +69,11 @@ internal static class InstanceNaming
             return InstanceNameIssue.InvalidCharacters;
         }
 
+        if (name[^1] is '.' or ' ')
+        {
+            return InstanceNameIssue.TrailingSpaceOrPeriod;
+        }
+
         if (
             string.Equals(
                 name,
@@ -65,11 +81,6 @@ internal static class InstanceNaming
                 StringComparison.OrdinalIgnoreCase
             )
         )
-        {
-            return InstanceNameIssue.InvalidCharacters;
-        }
-
-        if (name[^1] == '.')
         {
             return InstanceNameIssue.InvalidCharacters;
         }
