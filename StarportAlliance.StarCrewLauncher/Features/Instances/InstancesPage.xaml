@@ -28,10 +28,15 @@
                     Spacing="12"
                     Visibility="{x:Bind ViewModel.HasNoInstances, Mode=OneWay}"
                 >
-                    <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                    <StackPanel HorizontalAlignment="Center" Spacing="8">
+                        <FontIcon
+                            FontSize="48"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Glyph="&#xE838;"
+                        />
                         <TextBlock
                             Text="{x:Bind i18n:Loc.Get('Instances_EmptyHint')}"
-                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
                             Style="{StaticResource TitleTextBlockStyle}"
                         />
                     </StackPanel>
