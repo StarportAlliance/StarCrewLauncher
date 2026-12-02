@@ -388,7 +388,7 @@
     <value>网络请求超时</value>
   </data>
   <data name="Network_TimeoutCardDescription" xml:space="preserve">
-    <value>指示启动器等待短时网络请求的最长时间，单位为秒。下载之类的长连接始终不设超时时间。</value>
+    <value>指示启动器等待短时网络请求的最长时间，单位为秒。下载之类的长连接不遵循该设置（它们有自己的处理逻辑...）。</value>
   </data>
   <data name="About_CheckUpdateButton" xml:space="preserve">
     <value>检查更新</value>
