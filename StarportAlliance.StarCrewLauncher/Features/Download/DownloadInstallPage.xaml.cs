@@ -173,9 +173,10 @@ public sealed partial class DownloadInstallPage : Page
             return;
         }
 
-        ProgressBar bar = new() { Minimum = 0, Maximum = 100 };
-        TextBlock status = new() { Text = _strings.GetString("Account_PreparingDownload") };
+        ProgressBar bar = new() { Minimum = 0, Maximum = 100, IsIndeterminate = true };
+        TextBlock status = new() { Text = _strings.GetString("Install_CheckingSize") };
         DownloadProgressFooter footer = new(_strings);
+        footer.Root.Opacity = 0;
         ContentDialog progressDialog = ContentDialogFactory.Create(
             XamlRoot,
             d =>
@@ -190,9 +191,14 @@ public sealed partial class DownloadInstallPage : Page
         progressDialog.Closing += (_, _) => cts.Cancel();
         IProgress<DownloadProgressInfo> reporter = new Progress<DownloadProgressInfo>(info =>
         {
+            bar.IsIndeterminate = info.Stage == DownloadStage.PreparingTool;
             bar.Value = info.Percent;
             status.Text = info.Message;
-            footer.Apply(info);
+            if (info.Stage == DownloadStage.DownloadingGame)
+            {
+                footer.Root.Opacity = 1;
+                footer.Apply(info);
+            }
         });
 
         Task<ContentDialogResult> showing = progressDialog.ShowAsync().AsTask();

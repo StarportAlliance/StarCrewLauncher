@@ -604,9 +604,6 @@
   <data name="Account_LogoutConfirm" xml:space="preserve">
     <value>确定要退出登录吗？该操作不可撤销。</value>
   </data>
-  <data name="Account_PreparingDownload" xml:space="preserve">
-    <value>准备下载...</value>
-  </data>
   <data name="Account_PrivacyNote" xml:space="preserve">
     <value>下载功能本身通过 Steam 网络进行，我们需要使用您的 Steam 账号才可下载游戏。
 受限于 Among Us 设计，该凭据目前仅用于下载，实际启动游戏在线登录仍依赖您的 Steam 客户端与其登录的账号。
@@ -634,7 +631,7 @@
     <value>下载已取消。</value>
   </data>
   <data name="Install_CheckingSize" xml:space="preserve">
-    <value>正在核对资源大小...</value>
+    <value>准备中...</value>
   </data>
   <data name="Install_CompletedFormat" xml:space="preserve">
     <value>「{0}」安装完成。</value>
@@ -652,7 +649,7 @@
     <value>{0} 已下载完成。</value>
   </data>
   <data name="Install_DownloadingFormat" xml:space="preserve">
-    <value>正在下载：{0}（{1:F1}%）</value>
+    <value>{0:F1}%</value>
   </data>
   <data name="Install_ExeMissing" xml:space="preserve">
     <value>下载完成，但未找到 Among Us.exe。</value>

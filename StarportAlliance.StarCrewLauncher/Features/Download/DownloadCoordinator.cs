@@ -93,11 +93,7 @@ internal sealed class DownloadCoordinator
                 new DownloadProgressInfo(
                     DownloadStage.DownloadingGame,
                     Math.Clamp(value.Percent, 0, 100),
-                    _strings.Format(
-                        "Install_DownloadingFormat",
-                        version.VersionLabel,
-                        value.Percent
-                    ),
+                    _strings.Format("Install_DownloadingFormat", value.Percent),
                     value.Total > 0 ? value.Total : null
                 )
             )
