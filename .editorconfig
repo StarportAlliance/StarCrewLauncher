@@ -42,20 +42,11 @@ dotnet_diagnostic.CA2011.severity = warning
 dotnet_diagnostic.CA1848.severity = none
 dotnet_diagnostic.CA1873.severity = none
 
-[StarportAlliance.StarCrewLauncher/MainWindow.xaml.cs]
-dotnet_diagnostic.IDE0060.severity = suggestion
+[StarportAlliance.StarCrewLauncher/Shell/MainWindow.xaml.cs]
+dotnet_diagnostic.IDE0060.severity = none
 
-[StarportAlliance.StarCrewLauncher/Views/SettingsPage.xaml.cs]
-dotnet_diagnostic.IDE0060.severity = suggestion
+[StarportAlliance.StarCrewLauncher/Features/**/*.xaml.cs]
+dotnet_diagnostic.IDE0060.severity = none
 
-[StarportAlliance.StarCrewLauncher/Views/AppearancePage.xaml.cs]
-dotnet_diagnostic.IDE0060.severity = suggestion
-
-[StarportAlliance.StarCrewLauncher/Views/AdvancedPage.xaml.cs]
-dotnet_diagnostic.IDE0060.severity = suggestion
-
-[StarportAlliance.StarCrewLauncher/Views/AboutPage.xaml.cs]
-dotnet_diagnostic.IDE0060.severity = suggestion
-
-[StarportAlliance.StarCrewLauncher/Views/HomePage.xaml.cs]
-dotnet_diagnostic.IDE0060.severity = suggestion
+[StarportAlliance.StarCrewLauncher/Shell/WindowShellService.cs]
+dotnet_diagnostic.IDE0060.severity = none

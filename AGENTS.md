@@ -10,38 +10,50 @@ dotnet tool restore
 dotnet husky install
 ```
 
-发行签名（仅一次）：生成与清单 Publisher 一致的自签名证书，`pack.bat` 会在
-`.certs\StarCrewLauncher.pfx` 读取，密码来自 `SCL_CERT_PASSWORD` 或交互输入。
-
-```powershell
-$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Starport Alliance" -FriendlyName "StarCrewLauncher" -CertStoreLocation Cert:\CurrentUser\My -KeyExportPolicy Exportable -NotAfter (Get-Date).AddYears(10)
-New-Item -ItemType Directory -Force .certs | Out-Null
-Export-PfxCertificate -Cert $cert -FilePath .certs\StarCrewLauncher.pfx -Password (Read-Host -AsSecureString "PFX password")
-Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)"
-```
-
 ## 一键入口
 
-| 入口         | 用途                                                 |
-| ------------ | ---------------------------------------------------- |
-| `check.bat`  | 唯一入口，本地全部门禁：注释 → 排版 → 风格 → 构建     |
-| `format.bat` | 一键执行格式化                                       |
-| `pack.bat`   | 一键打包（用法：`pack.bat <版本> [rid] [cert.pfx]`） |
+| 入口         | 用途         |
+| ------------ | ------------ |
+| `check.bat`  | 本地全部门禁 |
+| `format.bat` | 格式化代码   |
+| `pack.bat`   | 打包 MSIX    |
 
 ## 新增代码铁律
 
 - 业务类型默认 `internal`（CA1515）；XAML 代码隐藏类保持 `public`。
 - 压制分析器一律登记到 `GlobalSuppressions.cs` 并写清理由，禁止散落 `#pragma`。
-- 分层依赖：`Models` 不得依赖 `Services`/`ViewModels`；`ViewModels` 不得依赖 `Microsoft.UI.Xaml`；
-  除 `FrameNavigationService` 这类界面层服务外，`Services` 不得依赖 `Microsoft.UI.Xaml` 与 `ViewModels`。
+- `Shared` 不得依赖 `Features`、`Shell` 或 `Platform`；ViewModel 不得依赖 `Microsoft.UI.Xaml`。
+- `Features` 可依赖 `Shared`、`Platform` 和 Shell 抽象/对话框，不得依赖其他功能的页面或 ViewModel。
+- 仅 `INavigationService`、`INotificationService`、`IFilePickerService`、`IBackdropSupport` 保留接口；
+  其他服务默认使用具体类型，不再为测试或假设中的替换需求新增接口。
 - 页面 `*.xaml.cs` 只放控件胶水（导航参数、对话框、卡片构建）；业务决策回视图模型。
 
-## 架构与实现约定（MVVM + DI）
+## 架构与实现约定（单项目功能优先 + MVVM + DI）
 
-- 组合根在 `App`（MEDI）：`App.Services` 注册全部服务与视图模型；业务依赖一律构造注入，
+```text
+StarportAlliance.StarCrewLauncher/
+├─ App.xaml(.cs)
+├─ Composition/          ← DI 分组注册
+├─ Shared/               ← 跨功能模型、设置、主题、基础服务与边界抽象
+├─ Shell/                ← MainWindow、导航、通知和窗口视觉协调服务
+├─ Features/
+│  ├─ Home/
+│  ├─ Instances/
+│  ├─ Download/
+│  ├─ Appearance/
+│  ├─ Settings/
+│  └─ About/
+├─ Platform/             ← Windows、WinUI、进程与文件选择器适配
+├─ Markup/
+└─ Strings/
+```
+
+- 一个功能的页面、ViewModel、业务服务和模型就近放在 `Features/<Feature>`，不要回到全局技术目录。
+- 组合根入口在 `App`，具体注册在 `Composition/ServiceCollectionExtensions.cs`；业务依赖一律构造注入，
   页面代码隐藏只经 `App.Services` 取界面层基础件。
-- 视图模型放 `StarportAlliance.StarCrewLauncher/ViewModels`；用 CommunityToolkit.Mvvm：
-  `[ObservableProperty]` 一律用 partial 属性写法，命令用 `[RelayCommand]`。
+- `Shell` 是唯一允许直接引用全部页面和 ViewModel 的组合层；`MainWindow` 只保留 XAML 胶水、
+  导航事件转发和 Shell 服务挂载，不承载主题、背景、输入、Toast 等协调状态机。
+- 视图模型用 CommunityToolkit.Mvvm：`[ObservableProperty]` 一律用 partial 属性写法，命令用 `[RelayCommand]`。
 - 页面导航一律走 `INavigationService`（`NavigationTarget` 枚举），页面间不得互相 new；
   重复导航到当前目标由导航服务按帧去重。
 - 用户提示一律经 `INotificationService` 发应用内通知，视图模型不直接接触 UI。
@@ -52,9 +64,6 @@ Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)"
 
 ## 注释与文档
 
-- 代码与资源文件**禁止任何注释**：`//`、`///`、`<!-- -->`、`.editorconfig` 的 `#` 一律不写。
-  `check-comments.ps1` 机械拦截，加了注释直接失败；唯一例外是 VS 保存 `.resw` 时自动写入的
-  ResX 头部，脚本按固定格式识别并跳过。
+- 代码与资源文件**禁止任何注释**。CI 机械拦截（除特定机械工具生成的固定注释），加了注释直接失败。
 - 需要提前知道、又无法从签名看出来的东西（平台行为、null/失败/范围语义、外部依赖限制）
   一律写进 `PITFALLS.md`，改代码前先读；发现新坑补在那里，不要写回代码。
-- 原因：AI 一次就能读完并理解实现，注释只额外消耗上下文；逻辑改了忘改注释会把后续 Agent 带偏。

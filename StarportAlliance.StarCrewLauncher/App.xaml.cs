@@ -7,8 +7,13 @@ using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
 using Microsoft.Windows.Storage;
 using Serilog;
-using StarportAlliance.StarCrewLauncher.Services;
-using StarportAlliance.StarCrewLauncher.ViewModels;
+using StarportAlliance.StarCrewLauncher.Composition;
+using StarportAlliance.StarCrewLauncher.Features.Instances;
+using StarportAlliance.StarCrewLauncher.Platform;
+using StarportAlliance.StarCrewLauncher.Shared.Services;
+using StarportAlliance.StarCrewLauncher.Shared.Settings;
+using StarportAlliance.StarCrewLauncher.Shell;
+using StarportAlliance.StarCrewLauncher.Shell.Dialogs;
 
 namespace StarportAlliance.StarCrewLauncher;
 
@@ -25,7 +30,7 @@ public sealed partial class App : Application
         try
         {
             IDictionary<string, object> store = CreateSettingsStore();
-            ILoggingSettings loggingSettings = new LoggingSettings(store);
+            LoggingSettings loggingSettings = new LoggingSettings(store);
             LoggingBootstrap.Configure(loggingSettings);
             AttachGlobalExceptionHandlers();
 
@@ -57,7 +62,7 @@ public sealed partial class App : Application
         mainInstance.Activated += (_, _) =>
             dispatcher.TryEnqueue(() => _window?.BringToForeground());
 
-        Services.GetRequiredService<IInstanceCatalog>().CleanStaging();
+        Services.GetRequiredService<InstanceCatalog>().CleanStaging();
 
         _window = Services.GetRequiredService<MainWindow>();
         _window.Activate();
@@ -87,7 +92,7 @@ public sealed partial class App : Application
     private static void WriteStartupSummary() =>
         Log.Information(
             "StarCrew Launcher {Version} 启动：OS {Os}，架构 {Architecture}，语言 {Language}，日志目录 {LogDirectory}",
-            Services.GetRequiredService<IAppInfo>().Version,
+            AppInfo.Version,
             Environment.OSVersion.VersionString,
             RuntimeInformation.OSArchitecture,
             CultureInfo.CurrentUICulture.Name,
@@ -96,77 +101,8 @@ public sealed partial class App : Application
 
     private static ServiceProvider BuildServices(
         IDictionary<string, object> store,
-        ILoggingSettings loggingSettings
-    )
-    {
-        ServiceCollection services = [];
-        services.AddLogging(builder => builder.AddSerilog(Log.Logger, dispose: false));
-        services.AddSingleton(store);
-        services.AddSingleton(loggingSettings);
-        services.AddSingleton<IVersionCacheSettings>(new VersionCacheSettings(store));
-        services.AddSingleton<INetworkSettings>(new NetworkSettings(store));
-        services.AddSingleton<IAppStrings, AppStrings>();
-        services.AddSingleton<ISystemFontCatalog, SystemFontCatalog>();
-        services.AddSingleton<IThemeSettings>(sp => new ThemeSettings(
-            sp.GetRequiredService<IDictionary<string, object>>()
-        ));
-        services.AddSingleton<IAppInfo, AppInfo>();
-        services.AddSingleton<IExternalLauncher, ExternalLauncher>();
-        services.AddSingleton<IFilePickerService, FilePickerService>();
-        services.AddSingleton<IBackdropSupport, BackdropSupport>();
-        services.AddSingleton<IBackgroundImageStore>(sp => new BackgroundImageStore(
-            AppPaths.BackgroundDirectory
-        ));
-        services.AddSingleton<INotificationService, NotificationService>();
-        services.AddSingleton<IAppRestarter, AppRestarter>();
-        services.AddSingleton<FrameNavigationService>();
-        services.AddSingleton<INavigationService>(sp =>
-            sp.GetRequiredService<FrameNavigationService>()
-        );
-        services.AddSingleton<IUpdateClient>(sp => new AppInstallerUpdateClient(
-            AppInstallerUpdateClient.DefaultFeedBaseUrl,
-            sp.GetRequiredService<INetworkSettings>(),
-            sp.GetRequiredService<IAppStrings>(),
-            sp.GetRequiredService<ILogger<AppInstallerUpdateClient>>()
-        ));
-        services.AddSingleton<AppUpdater>();
-        services.AddSingleton<IProcessStarter, ProcessStarter>();
-        services.AddSingleton<ISteamEnvironment, WindowsSteamEnvironment>();
-        services.AddSingleton<ISteamClient, WindowsSteamClient>();
-        services.AddSingleton<IInstanceLauncher, InstanceLauncher>();
-        services.AddSingleton<IInstanceCatalog>(sp => new InstanceCatalog(
-            AppPaths.InstancesDirectory,
-            sp.GetRequiredService<ILogger<InstanceCatalog>>()
-        ));
-        services.AddSingleton<ILauncherSettingsStore>(sp => new LauncherSettingsStore(
-            AppPaths.SettingsFile,
-            sp.GetRequiredService<ILogger<LauncherSettingsStore>>()
-        ));
-        services.AddSingleton<IGameVersionCatalog, GameVersionCatalog>();
-        services.AddSingleton<IDepotDownloaderRunner, ProcessRunner>();
-        services.AddSingleton<StarDepotDownloaderLocator>();
-        services.AddSingleton<ISddClient, SddClient>();
-        services.AddSingleton<ISteamLoginManager, SteamLoginManager>();
-        services.AddSingleton<IDownloadCoordinator, DownloadCoordinator>();
-        services.AddTransient<HomeViewModel>();
-        services.AddTransient<AppearanceViewModel>();
-        services.AddTransient<AdvancedViewModel>();
-        services.AddTransient<AboutViewModel>();
-        services.AddTransient<InstancesViewModel>();
-        services.AddTransient<DownloadPageViewModel>();
-        services.AddSingleton<HighContrastWatcher>();
-        services.AddSingleton(sp => new MainWindow(
-            sp.GetRequiredService<IThemeSettings>(),
-            sp.GetRequiredService<ISystemFontCatalog>(),
-            sp.GetRequiredService<INotificationService>(),
-            sp.GetRequiredService<FrameNavigationService>(),
-            sp.GetRequiredService<IFilePickerService>(),
-            sp.GetRequiredService<HighContrastWatcher>(),
-            sp.GetRequiredService<IBackdropSupport>(),
-            sp.GetRequiredService<IAppRestarter>()
-        ));
-        return services.BuildServiceProvider();
-    }
+        LoggingSettings loggingSettings
+    ) => new ServiceCollection().AddLauncherServices(store, loggingSettings).BuildServiceProvider();
 
     private static IDictionary<string, object> CreateSettingsStore() =>
         ApplicationData.GetDefault().LocalSettings.Values;

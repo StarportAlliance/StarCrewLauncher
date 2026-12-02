@@ -1,0 +1,245 @@
+using Microsoft.Extensions.Logging;
+using StarportAlliance.StarCrewLauncher.Features.Download.Models;
+using StarportAlliance.StarCrewLauncher.Features.Instances;
+using StarportAlliance.StarCrewLauncher.Features.Instances.Models;
+using StarportAlliance.StarCrewLauncher.Shared.Services;
+using StarportAlliance.StarCrewLauncher.Shared.Settings;
+
+namespace StarportAlliance.StarCrewLauncher.Features.Download;
+
+internal sealed class DownloadCoordinator
+{
+    private readonly LauncherSettingsStore _settings;
+    private readonly SddClient _sdd;
+    private readonly string _instancesRoot;
+    private readonly AppStrings _strings;
+    private readonly ILogger<DownloadCoordinator> _logger;
+
+    public DownloadCoordinator(
+        LauncherSettingsStore settings,
+        SddClient sdd,
+        AppStrings strings,
+        ILogger<DownloadCoordinator> logger
+    )
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(sdd);
+        ArgumentNullException.ThrowIfNull(strings);
+        ArgumentNullException.ThrowIfNull(logger);
+        _settings = settings;
+        _sdd = sdd;
+        _instancesRoot = AppPaths.InstancesDirectory;
+        _strings = strings;
+        _logger = logger;
+    }
+
+    public async Task<GameInstallResult> InstallAsync(
+        string instanceName,
+        GameVersionEntry version,
+        IProgress<DownloadProgressInfo>? progress = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(version);
+
+        string name = InstanceNaming.Normalize(instanceName);
+        InstanceNameIssue nameIssue = InstanceNaming.Validate(name);
+        if (nameIssue != InstanceNameIssue.None)
+        {
+            string? message = InstanceNameText.Describe(_strings, nameIssue);
+            return new GameInstallResult(false, message ?? _strings.GetString("Launch_Failed"));
+        }
+
+        string? accountName = _settings.Load().SteamAccountName;
+        if (string.IsNullOrWhiteSpace(accountName))
+        {
+            _logger.LogWarning("下载 {Version} 失败：未登录 Steam", version.VersionLabel);
+            return new GameInstallResult(false, _strings.GetString("Download_LoginRequired"));
+        }
+
+        string instanceDirectory = Path.Combine(_instancesRoot, name);
+        if (Directory.Exists(instanceDirectory))
+        {
+            return new GameInstallResult(
+                false,
+                _strings.GetString("Install_InstanceNameDuplicate")
+            );
+        }
+
+        _logger.LogInformation(
+            "开始下载 {Version} 到实例 {Instance}（账号 {Account}）",
+            version.VersionLabel,
+            name,
+            LogRedaction.MaskAccountName(accountName)
+        );
+
+        progress?.Report(
+            new DownloadProgressInfo(
+                DownloadStage.PreparingTool,
+                0,
+                _strings.GetString("Install_CheckingSize")
+            )
+        );
+
+        string stagingDirectory = Path.Combine(
+            _instancesRoot,
+            InstanceLayout.StagingDirectoryName,
+            name
+        );
+        string metadataDirectory = Path.Combine(AppPaths.SddDirectory, name);
+
+        IProgress<SddProgress> lineProgress = new Progress<SddProgress>(value =>
+            progress?.Report(
+                new DownloadProgressInfo(
+                    DownloadStage.DownloadingGame,
+                    Math.Clamp(value.Percent, 0, 100),
+                    _strings.Format(
+                        "Install_DownloadingFormat",
+                        version.VersionLabel,
+                        value.Percent
+                    ),
+                    value.Total > 0 ? value.Total : null
+                )
+            )
+        );
+
+        try
+        {
+            TryDeleteDirectory(stagingDirectory);
+            Directory.CreateDirectory(stagingDirectory);
+
+            SddDownloadResult result = await _sdd.DownloadAsync(
+                new SddDownloadRequest(
+                    accountName,
+                    version.ManifestId,
+                    stagingDirectory,
+                    metadataDirectory
+                ),
+                lineProgress,
+                cancellationToken
+            );
+
+            if (!result.IsSuccess)
+            {
+                return await FailAsync(ComposeFailureText(result));
+            }
+
+            string exePath = Path.Combine(stagingDirectory, InstanceLayout.ExecutableName);
+            if (!File.Exists(exePath))
+            {
+                return await FailAsync(_strings.GetString("Install_ExeMissing"));
+            }
+
+            InstanceMetadata metadata = new(
+                InstanceMetadata.CurrentVersion,
+                version.ManifestId,
+                version.VersionLabel,
+                DateTimeOffset.UtcNow,
+                null
+            );
+            if (!InstanceMetadataFile.Write(stagingDirectory, metadata))
+            {
+                return await FailAsync(_strings.GetString("Install_MetadataWriteFailed"));
+            }
+
+            Directory.Move(stagingDirectory, instanceDirectory);
+
+            GameInstance ready = new(
+                name,
+                instanceDirectory,
+                InstanceState.Ready,
+                metadata.ManifestId,
+                metadata.GameVersionLabel,
+                metadata.CreatedAt,
+                null
+            );
+
+            progress?.Report(
+                new DownloadProgressInfo(
+                    DownloadStage.Completed,
+                    100,
+                    _strings.Format("Install_CompletedFormat", version.VersionLabel)
+                )
+            );
+            _logger.LogInformation(
+                "下载 {Version} 完成，实例目录 {Directory}",
+                version.VersionLabel,
+                instanceDirectory
+            );
+
+            await Task.Run(
+                () => CleanupWorkDirectories(instanceDirectory, metadataDirectory),
+                CancellationToken.None
+            );
+            return new GameInstallResult(
+                true,
+                _strings.Format("Install_DownloadedFormat", version.VersionLabel),
+                ready
+            );
+        }
+        catch (OperationCanceledException)
+        {
+            return await FailAsync(_strings.GetString("Install_Cancelled"));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "下载 {Version} 过程中出现异常", version.VersionLabel);
+            return await FailAsync(_strings.Format("Download_FailedFormat", ex.Message));
+        }
+
+        async Task<GameInstallResult> FailAsync(string message)
+        {
+            _logger.LogError(
+                "下载 {Version} 失败：{Reason}",
+                version.VersionLabel,
+                LogRedaction.Scrub(message)
+            );
+            await Task.Run(
+                () =>
+                {
+                    TryDeleteDirectory(stagingDirectory);
+                    TryDeleteDirectory(metadataDirectory);
+                },
+                CancellationToken.None
+            );
+            progress?.Report(new DownloadProgressInfo(DownloadStage.Failed, 0, message));
+            return new GameInstallResult(false, message);
+        }
+    }
+
+    private string ComposeFailureText(SddDownloadResult result)
+    {
+        if (result.ErrorCode is SddErrorCode.AuthRequired or SddErrorCode.AuthFailed)
+        {
+            return _strings.GetString("Download_LoginRequired");
+        }
+
+        if (result.ErrorCode == SddErrorCode.DepotUnavailable)
+        {
+            return _strings.GetString("Install_DepotUnavailable");
+        }
+
+        return string.IsNullOrWhiteSpace(result.ErrorMessage)
+            ? _strings.Format("Install_FailedExitCodeFormat", result.ExitCode)
+            : _strings.Format("Download_FailedFormat", result.ErrorMessage);
+    }
+
+    private static void CleanupWorkDirectories(string instanceDirectory, string metadataDirectory)
+    {
+        TryDeleteDirectory(Path.Combine(instanceDirectory, ".StarDepotDownloader"));
+        TryDeleteDirectory(metadataDirectory);
+    }
+
+    private static void TryDeleteDirectory(string directory)
+    {
+        try
+        {
+            if (Directory.Exists(directory))
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+}

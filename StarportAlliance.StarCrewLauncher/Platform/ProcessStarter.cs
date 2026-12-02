@@ -1,0 +1,30 @@
+using System.Diagnostics;
+
+namespace StarportAlliance.StarCrewLauncher.Platform;
+
+internal static class ProcessStarter
+{
+    public static bool TryStart(string fileName, string workingDirectory, out string? error)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+        ArgumentNullException.ThrowIfNull(workingDirectory);
+        error = null;
+
+        try
+        {
+            ProcessStartInfo startInfo = new()
+            {
+                FileName = fileName,
+                WorkingDirectory = workingDirectory,
+                UseShellExecute = true,
+            };
+            Process.Start(startInfo);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            return false;
+        }
+    }
+}

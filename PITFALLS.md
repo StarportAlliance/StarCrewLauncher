@@ -11,12 +11,13 @@
   按项目取舍关闭（见 `.editorconfig`）。
 - `check.bat` 顺序固定：`dotnet restore` 必须排在 `dotnet format` 之前。没还原时 `Frame.Navigated += ...`
   绑不出委托，IDE0060 会把事件处理器的 `sender` 误报成未用参数。
+- `Shell/` 下的窗口、主题、背景、输入和通知服务会在 `MainWindow.Closed` 统一解绑；新增服务必须提供 `Detach`。
 - VS 资源编辑器每次保存 `.resw` 都会重写 `Microsoft ResX Schema` 头部注释，没有开关能关；
   `check-comments.ps1` 只豁免这段机器生成的固定块，手工注释仍会被拦截。
 
 ## WinUI / XAML 平台行为
 
-### 资源与主题（MainWindow、App.xaml）
+### 资源与主题（Shell/ThemeApplier、App.xaml）
 
 - `ThemeResource` 不会刷新已创建的元素：改字体、改强调色都要自己遍历视觉树改本地值，
   或强制切一次 `RequestedTheme` 让子树重新解析。同一轮内切回不产生中间渲染，按帧合并，
@@ -57,7 +58,7 @@
   再 180ms 渐隐到 0，否则最后那根 48px 亚克力柱会整块消失。渐隐期间 `PaneClosed` 等兜底回调会再次
   触发 `ApplySidebarMask`，要用“正在渐隐”标记放行，不能直接按 `IsPaneOpen` 重置。
 
-### 窗口与输入（MainWindow）
+### 窗口与输入（Shell/WindowShellService、InputUnfocusService）
 
 - 没有独立标题栏：`NavigationView` 横跨整窗，应用标题放 `PaneHeader`（紧凑态由模板自动隐藏），
   内容区靠 `Margin="0,48,0,0"` 让出顶部；拖动区是根层透明的 `AppTitleBar`，
@@ -91,7 +92,7 @@
 
 ## 契约语义
 
-### IThemeSettings / ThemeSettings
+### ThemeSettings
 
 - `DisplayFont == null` 跟随系统默认字体；`LightAccentColor`/`DarkAccentColor == null` 用内置默认色；
   `SolidBackgroundColor == null` 表示尚未自定义过；`SolidBackgroundFollowsTheme == false` 时才用
@@ -105,7 +106,7 @@
 - 旧数据迁移：只有图片路径时，有路径即视为正在使用自定义图片；只有自定义色时，有自定义色即视为不再跟随主题。
 - 重置纯色时保留取色器当前颜色，避免把透明色反写回设置。
 
-### IGameVersionCatalog / GameVersionCatalog
+### GameVersionCatalog
 
 - 缓存未过期不发网络请求；`forceRefresh` 下远端失败仍回退到过期缓存；`MaxAgeHours == 0` 时禁用缓存，
   始终请求远端且不读不写缓存文件；既无缓存又无远端数据时抛 `InvalidOperationException`。
@@ -115,7 +116,7 @@
 - `sizeBytes` 是版本的可选体积（字节）：缺省、`null` 或 `<= 0` 时下载页只显示发布时间，
   有值时按 1024 进制格式化为 MiB/GiB 附在发布时间后。
 
-### IInstanceCatalog / InstanceCatalog
+### InstanceCatalog
 
 - 实例根下的直接子目录只有在存在 `SCL/instance.json` 时才算实例；缺少元数据的目录直接忽略，
   元数据解析失败或字段非法列为 `InvalidMetadata`，缺 `Among Us.exe` 列为 `MissingExecutable`，后两者都不可启动。
@@ -126,7 +127,7 @@
 - `UpdateLastLaunched` 写实例内 `SCL/instance.json`，是尽力语义：失败不影响启动结果。
 - `Delete` 递归删除实例目录，没有“仅从列表移除”的状态。
 
-### ILauncherSettingsStore / LauncherSettingsStore
+### LauncherSettingsStore
 
 - `settings.json` 位于 LocalState，业务字段只有 `SteamAccountName` 与 `LastInstanceName`（另有格式版本 `Version`）；
   后者按目录名匹配，失效时首页回退到第一个实例。
@@ -140,12 +141,12 @@
 - LocalCache：`Catalog/` 版本目录缓存。
 - 实例内部常驻写入点只有 `SCL/`；下载期还会在实例内临时创建 `.StarDepotDownloader`。
 
-### IBackgroundImageStore
+### BackgroundImageStore
 
 - `ImportAsync` 只接受 PNG、JPG/JPEG、BMP，读写失败抛 IO 异常；`Delete` 删除失败忽略。
 - 删不掉的副本只会成为孤儿文件，下次导入时整体清理。
 
-### ISddClient / SddClient
+### SddClient
 
 - 走 `--json` NDJSON 协议；非 JSON 行（trace 等）直接忽略。
 - `GetAuthStatusAsync` 的 `online` 为 true 时通过 Steam 在线校验，结论按设置缓存。超时、连接失败等
@@ -153,6 +154,7 @@
 - `LoginWithQrAsync` 只在拿到凭据后返回，但二维码要在登录进程运行期间逐行上报，不能等进程结束；
   登录进程要等用户扫码才退出。
 - `DownloadAsync` 的 start 事件先报告一次 0% 与总大小；`Percent` 是 0-100。
+- `DownloadAsync` 的 start/progress 事件必须经 `ProcessRunner` 实时输出回调解析，不能等进程结束后才读取 `OutputLines`。
 - `SddQrCode.Rows` 每行由 `'0'/'1'` 组成，且已含 4 模块静区，渲染时要裁掉，否则二维码被白边压缩。
 - 登出时凭证文件删不掉不影响内存中的登出状态。
 - 日志里出现的账号名必须过 `LogRedaction`；二维码只进内存与界面，不落盘。
@@ -167,7 +169,7 @@
 - 进程退出后读取任务会读到 EOF，必须 `await` 两个 pump 才不丢行；取消时先强杀整棵进程树，再最多等 5 秒退出。
 - 取消时读取随之中断；进程已退出并释放流时抛的异常要吞掉。
 
-### IUpdateClient / AppInstallerUpdateClient
+### AppInstallerUpdateClient
 
 - 更新源是 `https://asset.stcrew.app/launcher/msix/{x64|arm64}.appinstaller`；应用内只读取清单版本并调起系统 App Installer，不负责下载与安装。
 - `CurrentVersion` 直接来自包清单，始终有值；开发部署的版本号是清单里的 `0.0.0.0`。
@@ -205,18 +207,18 @@
 
 ### 设置项范围
 
-- `ILoggingSettings.RetentionDays` 最小 1；`Enabled == false` 时不产生任何日志文件。
-- `IVersionCacheSettings.MaxAgeHours` 0-720；`INetworkSettings.AuthCacheSeconds` 0-86400，
+- `LoggingSettings.RetentionDays` 最小 1；`Enabled == false` 时不产生任何日志文件。
+- `VersionCacheSettings.MaxAgeHours` 0-720；`NetworkSettings.AuthCacheSeconds` 0-86400，
   两者为 0 都表示禁用缓存。
-- `INetworkSettings.TimeoutSeconds` 1-30，只作用于短请求，下载与扫码登录不受影响。
+- `NetworkSettings.TimeoutSeconds` 1-30，只作用于短请求，下载与扫码登录不受影响。
 
 ### 其他接口
 
 - `INotificationService.Notify` 的 `message` 可为 `null`，`action` 为 `null` 时不显示按钮。
 - `IFilePickerService.AttachHostWindow` 必须先挂宿主窗口句柄，否则选择框不弹在当前窗口前；
   `PickBackgroundImageAsync` 取消返回 `null`。
-- `IProcessStarter.TryStart` 不抛异常，失败原因走 `out error`。
-- `ISystemFontCatalog.GetFonts` 只枚举含中文字形的字体族（默认界面语言是简体中文），按显示名排序；
+- `ProcessStarter.TryStart` 不抛异常，失败原因走 `out error`。
+- `SystemFontCatalog.GetFonts` 只枚举含中文字形的字体族（默认界面语言是简体中文），按显示名排序；
   单个字体族读取失败跳过，整体枚举失败等同没有可选字体。
 - `LogRedaction.MaskAccountName`：长度 ≥6 保留前 3 后 2，3~5 保留首尾各 1，≤2 全掩。
 - `StarDepotDownloaderLocator.Find` 在文件缺失（安装不完整、被杀软隔离）时抛 `FileNotFoundException`。
