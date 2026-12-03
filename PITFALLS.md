@@ -33,6 +33,5 @@
 ## 外部进程与协议
 
 - StarDepotDownloader 走 `--json` NDJSON 协议；非 JSON 行（trace 等）直接忽略。
-- `ProcessRunner`：进程退出后读取任务会读到 EOF，必须 `await` 两个 pump 才不丢行；取消时先强杀整棵进程树，
-  再最多等 5 秒退出；取消时读取随之中断，进程已释放流时抛的异常要吞掉。
+- `ProcessRunner`：进程退出后读取任务会读到 EOF，必须 `await` 两个 pump 才不丢行；取消时先强杀整棵进程树，再最多等 5 秒退出；取消时读取随之中断，进程已释放流时抛的异常要吞掉。
 - 日志里出现的账号名必须过 `LogRedaction`；二维码只进内存与界面，不落盘。
