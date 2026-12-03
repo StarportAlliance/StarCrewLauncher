@@ -671,7 +671,7 @@
     <value>实例名称包含非法字符。</value>
   </data>
   <data name="Install_InstanceNameReserved" xml:space="preserve">
-    <value>启动器用这个名称另有他用...请换一个。</value>
+    <value>此名称被系统或启动器保留，请换一个。</value>
   </data>
   <data name="Install_InstanceNameTooLong" xml:space="preserve">
     <value>实例名称不能超过 64 个字符。</value>
