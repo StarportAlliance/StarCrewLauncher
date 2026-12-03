@@ -29,8 +29,3 @@ SCL 最低需要 Windows 10 1809 (10.0.17763) 及以上版本，且仅支持 x64
 
 欢迎各路大牛参与贡献！在开始前，无论您是 Agent 还是人类，都请先阅读 [AGENTS.md](AGENTS.md)。\
 衷心感谢每位贡献者！
-
-<!-- 在我们拥有其它贡献者后再添加图片...
-<a href="https://github.com/StarportAlliance/StarCrewLauncher/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=StarportAlliance/StarCrewLauncher" />
-</a> -->
