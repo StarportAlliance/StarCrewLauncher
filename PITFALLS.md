@@ -9,8 +9,13 @@
   和 `ForceDefaultResourceLanguage` target 转写；`VerifyDefaultResourceLanguage` 会校验，改坏直接构建失败。
 - `CA1812` 全局关闭是因为服务由 DI 容器实例化，静态分析看不到调用点；`CA2007`/`CA1848`/`CA1873`
   按项目取舍关闭（见 `.editorconfig`）。
-- `check.bat` 顺序固定：`dotnet restore` 必须排在 `dotnet format` 之前。没还原时 `Frame.Navigated += ...`
+- `format.bat` 顺序固定：`dotnet restore` 必须排在 `dotnet format` 之前。没还原时 `Frame.Navigated += ...`
   绑不出委托，IDE0060 会把事件处理器的 `sender` 误报成未用参数。
+- WinUI 的 XAML 编译管线刻意不可增量：`MarkupCompilePass1/Pass2` 没有 `Inputs/Outputs`，
+  `XamlPreCompile` 的 `Outputs` 含 `$(NonExistentFile)`，所以每次构建都重跑，且 `XamlCompiler.exe`
+  是进程外单线程 net472 进程（构建时 CPU 占用低属正常）。`check.bat` 因此去掉独立的
+  `dotnet format style`（同样是全量分析，白跑一遍构建），样式仍由构建的
+  `EnforceCodeStyleInBuild` + `TreatWarningsAsErrors` 拦截，CI 保留完整风格检查。
 - `Shell/` 下的窗口、主题、背景、输入和通知服务会在 `MainWindow.Closed` 统一解绑；新增服务必须提供 `Detach`。
 - VS 资源编辑器每次保存 `.resw` 都会重写 `Microsoft ResX Schema` 头部注释，没有开关能关；
   `check-comments.ps1` 只豁免这段机器生成的固定块，手工注释仍会被拦截。
