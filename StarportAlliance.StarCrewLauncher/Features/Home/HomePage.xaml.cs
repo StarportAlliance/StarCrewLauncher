@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Numerics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -15,44 +14,28 @@ public sealed partial class HomePage : Page
 
     internal HomeViewModel? ViewModel { get; private set; }
 
+    public static Visibility GetTextVisibility(string? text) =>
+        string.IsNullOrWhiteSpace(text) ? Visibility.Collapsed : Visibility.Visible;
+
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
         ViewModel = e.Parameter as HomeViewModel;
         Bindings.Update();
-        if (ViewModel is not null)
-        {
-            ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-            UpdateInstanceCombo();
-        }
-
         UpdateHomeMask();
     }
 
-    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    private void OnInstanceItemClick(object sender, ItemClickEventArgs e)
     {
-        ArgumentNullException.ThrowIfNull(e);
-        ViewModel?.PropertyChanged -= OnViewModelPropertyChanged;
+        _ = sender;
+        _ = e;
+        InstanceFlyout.Hide();
     }
-
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(HomeViewModel.HasInstances))
-        {
-            UpdateInstanceCombo();
-        }
-    }
-
-    private void UpdateInstanceCombo() =>
-        InstanceCombo.Visibility =
-            ViewModel?.HasInstances == true ? Visibility.Visible : Visibility.Collapsed;
 
     private void UpdateHomeMask()
     {
         bool enabled = ViewModel?.HomeComponentMask == true;
         TitleMask.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
-        Vector3 translation = enabled ? new Vector3(0, 0, 32) : Vector3.Zero;
-        InstanceCombo.Translation = translation;
-        LaunchButton.Translation = translation;
+        LaunchButton.Translation = enabled ? new Vector3(0, 0, 32) : Vector3.Zero;
     }
 }

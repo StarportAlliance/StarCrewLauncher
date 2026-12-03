@@ -59,6 +59,7 @@ internal sealed partial class HomeViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasInstances))]
+    [NotifyPropertyChangedFor(nameof(HasNoInstances))]
     [NotifyPropertyChangedFor(nameof(LaunchButtonText))]
     [NotifyPropertyChangedFor(nameof(LaunchButtonGlyph))]
     public partial IReadOnlyList<GameInstance> Instances { get; set; }
@@ -69,6 +70,8 @@ internal sealed partial class HomeViewModel : ObservableObject
 
     public bool HasInstances => Instances.Count > 0;
 
+    public bool HasNoInstances => !HasInstances;
+
     public bool HomeComponentMask => _themeSettings.HomeComponentMask;
 
     public string LaunchButtonText =>
@@ -78,14 +81,18 @@ internal sealed partial class HomeViewModel : ObservableObject
 
     public string LaunchButtonGlyph => HasInstances ? "\uF5B0" : "\uE896";
 
-    public string HeaderText => SelectedInstance?.Name ?? _strings.GetString("Instances_EmptyHint");
+    public string HeaderText =>
+        SelectedInstance?.Name ?? _strings.GetString("Home_NoInstanceSelected");
+
+    [RelayCommand]
+    private void GoDownload() => _navigation.NavigateTo(NavigationTarget.Download);
 
     [RelayCommand]
     private async Task LaunchAsync()
     {
         if (!HasInstances)
         {
-            _navigation.NavigateTo(NavigationTarget.Download);
+            GoDownload();
             return;
         }
 
