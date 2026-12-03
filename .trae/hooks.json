@@ -6,7 +6,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "$p = Join-Path $env:TRAE_PROJECT_DIR 'PITFALLS.md'; if (Test-Path -LiteralPath $p) { Write-Output 'PITFALLS.md：平台坑与接口契约，改代码前必读'; Get-Content -LiteralPath $p -Raw -Encoding utf8 }",
+                        "command": "$p = Join-Path $env:TRAE_PROJECT_DIR 'PITFALLS.md'; if (Test-Path -LiteralPath $p) { Write-Output 'PITFALLS.md：真实踩坑日志，改代码前必读'; Get-Content -LiteralPath $p -Raw -Encoding utf8 }",
                         "timeout": 10
                     }
                 ]

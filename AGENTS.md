@@ -1,7 +1,6 @@
 # StarCrew Launcher — AGENTS.md
 
-纯 AI 维护项目。本文件是 AI Agent 与人类维护者的共同约定，改代码前先读；
-平台坑与接口契约集中记录在 [PITFALLS.md](PITFALLS.md)。
+纯 AI 维护项目。本文件是 AI Agent 与人类维护者的共同约定，改代码前先读。
 
 ## 新克隆后手动操作（仅一次）
 
@@ -29,7 +28,7 @@ dotnet husky install
 
 ## 架构与实现约定（单项目功能优先 + MVVM + DI）
 
-```text
+```
 StarportAlliance.StarCrewLauncher/
 ├─ App.xaml(.cs)
 ├─ Composition/          ← DI 分组注册
@@ -48,21 +47,17 @@ StarportAlliance.StarCrewLauncher/
 ```
 
 - 一个功能的页面、ViewModel、业务服务和模型就近放在 `Features/<Feature>`，不要回到全局技术目录。
-- 组合根入口在 `App`，具体注册在 `Composition/ServiceCollectionExtensions.cs`；业务依赖一律构造注入，
-  页面代码隐藏只经 `App.Services` 取界面层基础件。
-- `Shell` 是唯一允许直接引用全部页面和 ViewModel 的组合层；`MainWindow` 只保留 XAML 胶水、
-  导航事件转发和 Shell 服务挂载，不承载主题、背景、输入、Toast 等协调状态机。
+- 组合根入口在 `App`，具体注册在 `Composition/ServiceCollectionExtensions.cs`；业务依赖一律构造注入，页面代码隐藏只经 `App.Services` 取界面层基础件。
+- `Shell` 是唯一允许直接引用全部页面和 ViewModel 的组合层；`MainWindow` 只保留 XAML 胶水、导航事件转发和 Shell 服务挂载，不承载主题、背景、输入、Toast 等协调状态机。
 - 视图模型用 CommunityToolkit.Mvvm：`[ObservableProperty]` 一律用 partial 属性写法，命令用 `[RelayCommand]`。
-- 页面导航一律走 `INavigationService`（`NavigationTarget` 枚举），页面间不得互相 new；
-  重复导航到当前目标由导航服务按帧去重。
+- 页面导航一律走 `INavigationService`（`NavigationTarget` 枚举），页面间不得互相 new；重复导航到当前目标由导航服务按帧去重。
 - 用户提示一律经 `INotificationService` 发应用内通知，视图模型不直接接触 UI。
 - XAML 绑定只用 `x:Bind`：页面在 `OnNavigatedTo` 里把导航参数赋给 `ViewModel` 属性，随后调用 `Bindings.Update()`。
 - 对话框等离不开 UI 的交互留在代码隐藏；决策逻辑必须回视图模型（代码隐藏保持空壳）。
-- 客户可见文案一律放 resw（启动失败兜底弹窗、日志与开发期异常消息除外）；
-  XAML 统一用 `{x:Bind i18n:Loc.Get('Key')}` 引用。
+- 客户可见文案一律放 resw（启动失败兜底弹窗、日志与开发期异常消息除外）；XAML 统一用 `{x:Bind i18n:Loc.Get('Key')}` 引用。
 
 ## 注释与文档
 
 - 代码与资源文件**禁止任何注释**。CI 机械拦截（除特定机械工具生成的固定注释），加了注释直接失败。
-- 需要提前知道、又无法从签名看出来的东西（平台行为、null/失败/范围语义、外部依赖限制）
-  一律写进 `PITFALLS.md`，改代码前先读；发现新坑补在那里，不要写回代码。
+- [PITFALLS.md](PITFALLS.md) 是项目内记录开发中的真实踩坑记录文档，记录了反复回归/多次更改后才真正找到根因的错误，改代码前必读。
+  - 禁止未经允许的情况下修改该文档，在遇到符合上述情况的坑时需明确请求用户是否要记录到该文档。
