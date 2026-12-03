@@ -64,7 +64,7 @@
                                 <controls:SettingsCard.HeaderIcon>
                                     <ImageIcon>
                                         <ImageIcon.Source>
-                                            <SvgImageSource UriSource="ms-appx:///Assets/icon.svg" />
+                                            <SvgImageSource UriSource="ms-appx:///Assets/Logo/icon.svg" />
                                         </ImageIcon.Source>
                                     </ImageIcon>
                                 </controls:SettingsCard.HeaderIcon>

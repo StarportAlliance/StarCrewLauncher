@@ -47,7 +47,7 @@ public sealed partial class MainWindow : Window
         ArgumentNullException.ThrowIfNull(backgroundLogger);
         InitializeComponent();
         Title = "StarCrew Launcher";
-        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "icon.ico"));
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Logo", "icon.ico"));
         if (backdropSupport.IsMicaSupported)
         {
             SystemBackdrop = new MicaBackdrop();
