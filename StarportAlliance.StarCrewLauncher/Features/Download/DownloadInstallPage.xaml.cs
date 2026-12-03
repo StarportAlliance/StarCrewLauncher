@@ -180,6 +180,15 @@ public sealed partial class DownloadInstallPage : Page
             IsIndeterminate = true,
         };
         TextBlock status = new() { Text = _strings.GetString("Install_CheckingSize") };
+        TextBlock eta = new() { HorizontalAlignment = HorizontalAlignment.Right };
+        Grid statusRow = new();
+        statusRow.ColumnDefinitions.Add(
+            new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }
+        );
+        statusRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        statusRow.Children.Add(status);
+        statusRow.Children.Add(eta);
+        Grid.SetColumn(eta, 1);
         DownloadProgressFooter footer = new(_strings);
         footer.Root.Opacity = 0;
         ContentDialog progressDialog = ContentDialogFactory.Create(
@@ -187,7 +196,11 @@ public sealed partial class DownloadInstallPage : Page
             d =>
             {
                 d.Title = _strings.Format("Install_DialogTitleFormat", entry.VersionLabel);
-                d.Content = new StackPanel { Spacing = 8, Children = { status, bar, footer.Root } };
+                d.Content = new StackPanel
+                {
+                    Spacing = 8,
+                    Children = { statusRow, bar, footer.Root },
+                };
                 d.CloseButtonText = _strings.GetString("Common_Cancel");
             }
         );
@@ -203,6 +216,7 @@ public sealed partial class DownloadInstallPage : Page
             {
                 footer.Root.Opacity = 1;
                 footer.Apply(info);
+                eta.Text = footer.Eta ?? string.Empty;
             }
         });
 

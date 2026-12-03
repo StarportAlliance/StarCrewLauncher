@@ -11,7 +11,9 @@ internal sealed class DownloadProgressFooter
     private readonly TextBlock _speed;
     private readonly TextBlock _totals;
     private double _lastBytes;
+    private double _startBytes;
     private long _lastMeasuredAt;
+    private long _startedAt;
 
     internal DownloadProgressFooter(AppStrings strings)
     {
@@ -31,6 +33,8 @@ internal sealed class DownloadProgressFooter
     }
 
     internal FrameworkElement Root { get; }
+
+    internal string? Eta { get; private set; }
 
     internal void Apply(DownloadProgressInfo info)
     {
@@ -53,6 +57,45 @@ internal sealed class DownloadProgressFooter
             "Progress_TotalsFormat",
             ByteFormat.Describe(downloaded),
             ByteFormat.Describe(total)
+        );
+
+        if (_startedAt == 0)
+        {
+            _startBytes = downloaded;
+            _startedAt = now;
+        }
+
+        Eta = null;
+        long elapsed = now - _startedAt;
+        double remaining = total - downloaded;
+        if (elapsed >= 1000 && remaining > 0)
+        {
+            double averageBytesPerSecond = (downloaded - _startBytes) * 1000.0 / elapsed;
+            if (averageBytesPerSecond > 0)
+            {
+                Eta = FormatEta(remaining / averageBytesPerSecond);
+            }
+        }
+    }
+
+    private string FormatEta(double seconds)
+    {
+        long totalSeconds = (long)Math.Ceiling(seconds);
+        if (totalSeconds < 60)
+        {
+            return _strings.Format("Progress_EtaSecondsFormat", Math.Max(1, totalSeconds));
+        }
+
+        long totalMinutes = (totalSeconds + 59) / 60;
+        if (totalMinutes < 60)
+        {
+            return _strings.Format("Progress_EtaMinutesFormat", totalMinutes);
+        }
+
+        return _strings.Format(
+            "Progress_EtaHoursMinutesFormat",
+            totalMinutes / 60,
+            totalMinutes % 60
         );
     }
 }
