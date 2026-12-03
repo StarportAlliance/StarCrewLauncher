@@ -13,10 +13,10 @@
         <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,32,32">
             <Button
                 x:Name="LaunchButton"
-                Width="240"
-                Height="48"
+                Height="52"
+                Padding="28,0"
                 Command="{x:Bind ViewModel.LaunchCommand}"
-                FontSize="18"
+                FontSize="22"
                 Shadow="{StaticResource HomeComponentShadow}"
                 Style="{StaticResource AccentButtonStyle}"
             >
