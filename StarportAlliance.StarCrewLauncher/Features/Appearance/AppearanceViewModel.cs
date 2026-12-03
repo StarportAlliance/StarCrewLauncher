@@ -373,6 +373,21 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         }
     }
 
+    public bool HomeComponentMask
+    {
+        get => _themeSettings.HomeComponentMask;
+        set
+        {
+            if (value == _themeSettings.HomeComponentMask)
+            {
+                return;
+            }
+
+            _themeSettings.HomeComponentMask = value;
+            OnPropertyChanged(nameof(HomeComponentMask));
+        }
+    }
+
     [RelayCommand]
     private void ResetSolidBackgroundColor()
     {

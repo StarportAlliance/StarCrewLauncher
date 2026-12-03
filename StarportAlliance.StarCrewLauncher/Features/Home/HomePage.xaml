@@ -3,43 +3,58 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 >
+    <Page.Resources>
+        <ThemeShadow x:Key="HomeComponentShadow" />
+    </Page.Resources>
     <Grid>
-        <StackPanel
-            HorizontalAlignment="Right"
-            VerticalAlignment="Bottom"
-            Margin="0,0,32,32"
-            Spacing="12"
-        >
-            <ComboBox
-                x:Name="InstanceCombo"
-                Width="240"
-                Height="40"
-                DisplayMemberPath="Name"
-                ItemsSource="{x:Bind ViewModel.Instances, Mode=OneWay}"
-                SelectedItem="{x:Bind ViewModel.SelectedInstance, Mode=TwoWay}"
-            />
-            <Button
-                x:Name="LaunchButton"
-                Width="240"
-                Height="48"
-                Command="{x:Bind ViewModel.LaunchCommand}"
-                FontSize="18"
-                Style="{StaticResource AccentButtonStyle}"
-            >
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon Glyph="{x:Bind ViewModel.LaunchButtonGlyph, Mode=OneWay}" />
-                    <TextBlock Text="{x:Bind ViewModel.LaunchButtonText, Mode=OneWay}" />
-                </StackPanel>
-            </Button>
-        </StackPanel>
+        <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,32,32">
+            <StackPanel Spacing="12">
+                <ComboBox
+                    x:Name="InstanceCombo"
+                    Width="240"
+                    Height="40"
+                    DisplayMemberPath="Name"
+                    ItemsSource="{x:Bind ViewModel.Instances, Mode=OneWay}"
+                    SelectedItem="{x:Bind ViewModel.SelectedInstance, Mode=TwoWay}"
+                    Shadow="{StaticResource HomeComponentShadow}"
+                />
+                <Button
+                    x:Name="LaunchButton"
+                    Width="240"
+                    Height="48"
+                    Command="{x:Bind ViewModel.LaunchCommand}"
+                    FontSize="18"
+                    Shadow="{StaticResource HomeComponentShadow}"
+                    Style="{StaticResource AccentButtonStyle}"
+                >
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="{x:Bind ViewModel.LaunchButtonGlyph, Mode=OneWay}" />
+                        <TextBlock Text="{x:Bind ViewModel.LaunchButtonText, Mode=OneWay}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
 
-        <TextBlock
-            x:Name="CurrentInstanceNameBlock"
-            Style="{StaticResource TitleTextBlockStyle}"
-            Margin="32,32,0,0"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            Text="{x:Bind ViewModel.HeaderText, Mode=OneWay}"
-        />
+        <Grid Margin="32,32,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Border
+                x:Name="TitleMask"
+                Margin="-16,-10"
+                Background="{ThemeResource SidebarPaneBrush}"
+                BorderBrush="{ThemeResource ButtonBorderBrushPointerOver}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Translation="0,0,32"
+                Visibility="Collapsed"
+            >
+                <Border.Shadow>
+                    <ThemeShadow />
+                </Border.Shadow>
+            </Border>
+            <TextBlock
+                x:Name="CurrentInstanceNameBlock"
+                Style="{StaticResource TitleTextBlockStyle}"
+                Text="{x:Bind ViewModel.HeaderText, Mode=OneWay}"
+            />
+        </Grid>
     </Grid>
 </Page>

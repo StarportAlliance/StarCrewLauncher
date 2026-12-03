@@ -15,6 +15,7 @@ internal sealed class ThemeSettings
     public const string ScrimTintOpacityKey = "ScrimTintOpacity";
     public const string SidebarMaskKey = "SidebarMask";
     public const string SidebarMaskTightToWindowKey = "SidebarMaskTightToWindow";
+    public const string HomeComponentMaskKey = "HomeComponentMask";
     public const double DefaultScrimTintOpacity = 0.6;
 
     private readonly IDictionary<string, object> _store;
@@ -122,6 +123,12 @@ internal sealed class ThemeSettings
     {
         get => LoadSidebarMaskTightToWindow();
         set => SaveSidebarMaskTightToWindow(value);
+    }
+
+    public bool HomeComponentMask
+    {
+        get => LoadHomeComponentMask();
+        set => SaveHomeComponentMask(value);
     }
 
     private AppTheme Load()
@@ -414,6 +421,19 @@ internal sealed class ThemeSettings
 
         _store[SidebarMaskTightToWindowKey] = tight;
         SidebarMaskTightToWindowChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private bool LoadHomeComponentMask() =>
+        _store.TryGetValue(HomeComponentMaskKey, out object? raw) && raw is bool mask && mask;
+
+    private void SaveHomeComponentMask(bool mask)
+    {
+        if (LoadHomeComponentMask() == mask)
+        {
+            return;
+        }
+
+        _store[HomeComponentMaskKey] = mask;
     }
 
     private void SaveBackgroundImagePath(string? value)

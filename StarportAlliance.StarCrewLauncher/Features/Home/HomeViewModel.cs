@@ -6,6 +6,7 @@ using StarportAlliance.StarCrewLauncher.Shared.Abstractions;
 using StarportAlliance.StarCrewLauncher.Shared.Models;
 using StarportAlliance.StarCrewLauncher.Shared.Services;
 using StarportAlliance.StarCrewLauncher.Shared.Settings;
+using StarportAlliance.StarCrewLauncher.Shared.Theme;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Home;
 
@@ -17,6 +18,7 @@ internal sealed partial class HomeViewModel : ObservableObject
     private readonly INavigationService _navigation;
     private readonly INotificationService _notifications;
     private readonly AppStrings _strings;
+    private readonly ThemeSettings _themeSettings;
 
     public HomeViewModel(
         InstanceCatalog instances,
@@ -24,7 +26,8 @@ internal sealed partial class HomeViewModel : ObservableObject
         InstanceLauncher launcher,
         INavigationService navigation,
         INotificationService notifications,
-        AppStrings strings
+        AppStrings strings,
+        ThemeSettings themeSettings
     )
     {
         ArgumentNullException.ThrowIfNull(instances);
@@ -33,12 +36,14 @@ internal sealed partial class HomeViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(navigation);
         ArgumentNullException.ThrowIfNull(notifications);
         ArgumentNullException.ThrowIfNull(strings);
+        ArgumentNullException.ThrowIfNull(themeSettings);
         _instances = instances;
         _settings = settings;
         _launcher = launcher;
         _navigation = navigation;
         _notifications = notifications;
         _strings = strings;
+        _themeSettings = themeSettings;
 
         LauncherSettings launcherSettings = _settings.Load();
         Instances = _instances.Load();
@@ -63,6 +68,8 @@ internal sealed partial class HomeViewModel : ObservableObject
     public partial GameInstance? SelectedInstance { get; set; }
 
     public bool HasInstances => Instances.Count > 0;
+
+    public bool HomeComponentMask => _themeSettings.HomeComponentMask;
 
     public string LaunchButtonText =>
         HasInstances

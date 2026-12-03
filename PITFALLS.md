@@ -57,6 +57,10 @@
   遮罩关闭时收起仍要先显示遮罩层：在窗格背景变透明的同一帧以 `Opacity=1` 接管（同画刷像素不变），
   再 180ms 渐隐到 0，否则最后那根 48px 亚克力柱会整块消失。渐隐期间 `PaneClosed` 等兜底回调会再次
   触发 `ApplySidebarMask`，要用“正在渐隐”标记放行，不能直接按 `IsPaneOpen` 重置。
+- 主页组件遮罩是 `HomePage` 内的独立 `Border`（只盖标题），下拉框与启动按钮只加 `ThemeShadow`
+  和 Z 轴抬升；`ThemeShadow` 必须配合 `Translation` 的 Z 轴才有阴影，关闭时把 Z 归零即可。帧回退会
+  复用旧 `HomeViewModel` 参数，所以 `OnNavigatedTo` 里的 `Bindings.Update()` 和 `UpdateHomeMask()`
+  必须保留，否则从设置页返回后开关不生效。
 
 ### 窗口与输入（Shell/WindowShellService、InputUnfocusService）
 
@@ -101,6 +105,7 @@
 - `ScrimTintOpacity` 是图片背景在非主页的亚克力着色不透明度，0（只保留模糊）到 1（完全不透明）。
 - `SidebarMask` 为 `true` 时侧栏紧凑条覆盖亚克力遮罩；展开窗格的画刷不受此开关影响。只是视觉效果，不改变背景类型。
 - `SidebarMaskTightToWindow` 默认 `true`，只控制遮罩是否贴齐窗口边缘。
+- `HomeComponentMask` 为 `true` 时主页标题叠加亚克力遮罩、下拉框与启动按钮投出阴影，只是视觉效果。
 - 六个 `*Changed` 事件只在真的发生变更时触发。
 - 选回默认色等同于未自定义（存 `null`），否则会出现“颜色没变但重置按钮亮着”。
 - 旧数据迁移：只有图片路径时，有路径即视为正在使用自定义图片；只有自定义色时，有自定义色即视为不再跟随主题。

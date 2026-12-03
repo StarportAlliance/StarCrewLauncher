@@ -312,6 +312,15 @@
   <data name="Appearance_SidebarMaskTightCardDescription" xml:space="preserve">
     <value>在侧边栏收缩时移除其与窗口间的间隙，让侧边栏看起来与窗口连成一体。</value>
   </data>
+  <data name="Appearance_HomeSectionTitle" xml:space="preserve">
+    <value>主页</value>
+  </data>
+  <data name="Appearance_HomeMaskCard" xml:space="preserve">
+    <value>主页组件遮罩</value>
+  </data>
+  <data name="Appearance_HomeMaskCardDescription" xml:space="preserve">
+    <value>为主页标题添加 Acrylic 遮罩，并为实例选择器与启动按钮添加阴影，在背景较特殊时提高可读性。</value>
+  </data>
   <data name="Logging_EnableToggleOff" xml:space="preserve">
     <value>关</value>
   </data>

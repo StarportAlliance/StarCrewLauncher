@@ -587,6 +587,26 @@
                         OnContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOn')}"
                     />
                 </controls:SettingsCard>
+
+                <TextBlock
+                    Text="{x:Bind i18n:Loc.Get('Appearance_HomeSectionTitle')}"
+                    Margin="1,12,0,6"
+                    Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
+                />
+                <controls:SettingsCard
+                    Header="{x:Bind i18n:Loc.Get('Appearance_HomeMaskCard')}"
+                    Description="{x:Bind i18n:Loc.Get('Appearance_HomeMaskCardDescription')}"
+                >
+                    <controls:SettingsCard.HeaderIcon>
+                        <SymbolIcon Symbol="Home" />
+                    </controls:SettingsCard.HeaderIcon>
+                    <ToggleSwitch
+                        AutomationProperties.Name="{x:Bind i18n:Loc.Get('Appearance_HomeMaskCard')}"
+                        IsOn="{x:Bind ViewModel.HomeComponentMask, Mode=TwoWay}"
+                        OffContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOff')}"
+                        OnContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOn')}"
+                    />
+                </controls:SettingsCard>
             </StackPanel>
         </Grid>
     </ScrollViewer>
