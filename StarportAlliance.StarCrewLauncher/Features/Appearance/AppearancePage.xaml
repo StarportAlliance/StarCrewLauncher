@@ -604,6 +604,22 @@
                         OnContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOn')}"
                     />
                 </controls:SettingsCard>
+                <controls:SettingsCard
+                    Header="{x:Bind i18n:Loc.Get('Appearance_HomeLaunchButtonSizeCard')}"
+                >
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xEA60;" />
+                    </controls:SettingsCard.HeaderIcon>
+                    <ComboBox
+                        x:Name="HomeLaunchButtonSizeCombo"
+                        Width="120"
+                        SelectedIndex="{x:Bind ViewModel.HomeLaunchButtonSizeIndex, Mode=TwoWay}"
+                    >
+                        <ComboBoxItem Content="{x:Bind i18n:Loc.Get('Appearance_HomeLaunchButtonSizeMedium')}" />
+                        <ComboBoxItem Content="{x:Bind i18n:Loc.Get('Appearance_HomeLaunchButtonSizeLarge')}" />
+                        <ComboBoxItem Content="{x:Bind i18n:Loc.Get('Appearance_HomeLaunchButtonSizeExtraLarge')}" />
+                    </ComboBox>
+                </controls:SettingsCard>
             </StackPanel>
         </Grid>
     </ScrollViewer>

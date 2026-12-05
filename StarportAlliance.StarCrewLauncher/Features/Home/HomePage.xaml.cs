@@ -17,6 +17,8 @@ public sealed partial class HomePage : Page
     public static Visibility GetTextVisibility(string? text) =>
         string.IsNullOrWhiteSpace(text) ? Visibility.Collapsed : Visibility.Visible;
 
+    public static Thickness ToButtonPadding(double horizontal) => new(horizontal, 0, horizontal, 0);
+
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);

@@ -81,6 +81,16 @@ internal sealed partial class HomeViewModel : ObservableObject
 
     public string LaunchButtonGlyph => HasInstances ? "\uF5B0" : "\uE896";
 
+    public double LaunchButtonHeight => GetLaunchButtonMetrics().Height;
+
+    public double LaunchButtonFontSize => GetLaunchButtonMetrics().FontSize;
+
+    public double LaunchButtonIconSize => GetLaunchButtonMetrics().IconSize;
+
+    public double LaunchButtonHorizontalPadding => GetLaunchButtonMetrics().HorizontalPadding;
+
+    public double LaunchButtonSpacing => GetLaunchButtonMetrics().Spacing;
+
     public string HeaderText =>
         SelectedInstance?.Name ?? _strings.GetString("Home_NoInstanceSelected");
 
@@ -124,6 +134,20 @@ internal sealed partial class HomeViewModel : ObservableObject
             _settings.Save(launcherSettings with { LastInstanceName = value.Name });
         }
     }
+
+    private (
+        double Height,
+        double FontSize,
+        double IconSize,
+        double HorizontalPadding,
+        double Spacing
+    ) GetLaunchButtonMetrics() =>
+        _themeSettings.HomeLaunchButtonSize switch
+        {
+            LaunchButtonSize.Medium => (40, 18, 16, 20, 6),
+            LaunchButtonSize.ExtraLarge => (64, 26, 24, 36, 10),
+            _ => (52, 22, 20, 28, 8),
+        };
 
     private void PersistLaunch(GameInstance instance)
     {

@@ -388,6 +388,24 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         }
     }
 
+    public int HomeLaunchButtonSizeIndex
+    {
+        get =>
+            _themeSettings.HomeLaunchButtonSize switch
+            {
+                LaunchButtonSize.Medium => 0,
+                LaunchButtonSize.ExtraLarge => 2,
+                _ => 1,
+            };
+        set =>
+            _themeSettings.HomeLaunchButtonSize = value switch
+            {
+                0 => LaunchButtonSize.Medium,
+                2 => LaunchButtonSize.ExtraLarge,
+                _ => LaunchButtonSize.Large,
+            };
+    }
+
     [RelayCommand]
     private void ResetSolidBackgroundColor()
     {

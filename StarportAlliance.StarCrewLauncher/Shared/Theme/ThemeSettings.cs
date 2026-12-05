@@ -16,6 +16,7 @@ internal sealed class ThemeSettings
     public const string SidebarMaskKey = "SidebarMask";
     public const string SidebarMaskTightToWindowKey = "SidebarMaskTightToWindow";
     public const string HomeComponentMaskKey = "HomeComponentMask";
+    public const string HomeLaunchButtonSizeKey = "HomeLaunchButtonSize";
     public const double DefaultScrimTintOpacity = 0.6;
 
     private readonly IDictionary<string, object> _store;
@@ -129,6 +130,12 @@ internal sealed class ThemeSettings
     {
         get => LoadHomeComponentMask();
         set => SaveHomeComponentMask(value);
+    }
+
+    public LaunchButtonSize HomeLaunchButtonSize
+    {
+        get => LoadHomeLaunchButtonSize();
+        set => SaveHomeLaunchButtonSize(value);
     }
 
     private AppTheme Load()
@@ -434,6 +441,36 @@ internal sealed class ThemeSettings
         }
 
         _store[HomeComponentMaskKey] = mask;
+    }
+
+    private LaunchButtonSize LoadHomeLaunchButtonSize()
+    {
+        if (
+            _store.TryGetValue(HomeLaunchButtonSizeKey, out object? raw)
+            && raw is string text
+            && Enum.TryParse(text, ignoreCase: true, out LaunchButtonSize parsed)
+            && Enum.IsDefined(parsed)
+        )
+        {
+            return parsed;
+        }
+
+        return LaunchButtonSize.Large;
+    }
+
+    private void SaveHomeLaunchButtonSize(LaunchButtonSize size)
+    {
+        if (!Enum.IsDefined(size))
+        {
+            throw new ArgumentOutOfRangeException(nameof(size), size, "未知的启动按钮尺寸。");
+        }
+
+        if (LoadHomeLaunchButtonSize() == size)
+        {
+            return;
+        }
+
+        _store[HomeLaunchButtonSizeKey] = size.ToString();
     }
 
     private void SaveBackgroundImagePath(string? value)

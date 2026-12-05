@@ -324,6 +324,18 @@
   <data name="Appearance_HomeMaskCardDescription" xml:space="preserve">
     <value>为主页标题添加 Acrylic 遮罩，并为实例选择器与启动按钮添加阴影，在背景较特殊时提高可读性。</value>
   </data>
+  <data name="Appearance_HomeLaunchButtonSizeCard" xml:space="preserve">
+    <value>启动按钮尺寸</value>
+  </data>
+  <data name="Appearance_HomeLaunchButtonSizeMedium" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="Appearance_HomeLaunchButtonSizeLarge" xml:space="preserve">
+    <value>大</value>
+  </data>
+  <data name="Appearance_HomeLaunchButtonSizeExtraLarge" xml:space="preserve">
+    <value>超大</value>
+  </data>
   <data name="Logging_EnableToggleOff" xml:space="preserve">
     <value>关</value>
   </data>

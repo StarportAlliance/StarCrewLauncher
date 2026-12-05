@@ -13,16 +13,22 @@
         <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,32,32">
             <Button
                 x:Name="LaunchButton"
-                Height="52"
-                Padding="28,0"
+                Height="{x:Bind ViewModel.LaunchButtonHeight}"
+                Padding="{x:Bind local:HomePage.ToButtonPadding(ViewModel.LaunchButtonHorizontalPadding)}"
                 AutomationProperties.Name="{x:Bind ViewModel.LaunchButtonText, Mode=OneWay}"
                 Command="{x:Bind ViewModel.LaunchCommand}"
-                FontSize="22"
+                FontSize="{x:Bind ViewModel.LaunchButtonFontSize}"
                 Shadow="{StaticResource HomeComponentShadow}"
                 Style="{StaticResource AccentButtonStyle}"
             >
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon Glyph="{x:Bind ViewModel.LaunchButtonGlyph, Mode=OneWay}" />
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="{x:Bind ViewModel.LaunchButtonSpacing}"
+                >
+                    <FontIcon
+                        FontSize="{x:Bind ViewModel.LaunchButtonIconSize}"
+                        Glyph="{x:Bind ViewModel.LaunchButtonGlyph, Mode=OneWay}"
+                    />
                     <TextBlock Text="{x:Bind ViewModel.LaunchButtonText, Mode=OneWay}" />
                 </StackPanel>
             </Button>
