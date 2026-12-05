@@ -8,14 +8,14 @@ $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
 if ($Rid -notin @("win-x64", "win-arm64")) {
-    throw "不支持的 rid“$Rid”。"
+    throw "不支持的 rid：$Rid。"
 }
 
 $arch = if ($Rid -eq "win-arm64") { "ARM64" } else { "x64" }
 $archName = if ($Rid -eq "win-arm64") { "arm64" } else { "x64" }
 
 if ($Version -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') {
-    throw "版本号“$Version”无效，请使用 x.y.z 或 x.y.z.w 格式。"
+    throw "版本号无效：$Version，请使用 x.y.z 或 x.y.z.w 格式。"
 }
 $appxVersion = if ($Version.Split('.').Count -eq 3) { "$Version.0" } else { $Version }
 
