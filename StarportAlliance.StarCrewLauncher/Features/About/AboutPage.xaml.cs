@@ -47,21 +47,13 @@ public sealed partial class AboutPage : Page
             "https://github.com/StarportAlliance/StarCrewLauncher/blob/main/LICENSE"
         );
 
-    private async void WindowsAppSdkLicenseCard_Click(object sender, RoutedEventArgs e) =>
-        await OpenUriAsync("https://github.com/microsoft/WindowsAppSDK/blob/main/LICENSE");
-
-    private async void CommunityToolkitLicenseCard_Click(object sender, RoutedEventArgs e) =>
-        await OpenUriAsync("https://github.com/CommunityToolkit/Windows/blob/main/License.md");
-
-    private async void StarDepotDownloaderLicenseCard_Click(object sender, RoutedEventArgs e) =>
-        await OpenUriAsync(
-            "https://github.com/StarportAlliance/StarDepotDownloader/blob/master/LICENSE"
-        );
-
-    private async void FluentlauncherLicenseCard_Click(object sender, RoutedEventArgs e) =>
-        await OpenUriAsync(
-            "https://github.com/Xcube-Studio/Natsurainko.FluentLauncher/blob/main/LICENSE"
-        );
+    private async void DependencyCard_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string licenseUrl })
+        {
+            await OpenUriAsync(licenseUrl);
+        }
+    }
 
     private static Task OpenUriAsync(string uri) => AboutViewModel.OpenUriAsync(uri);
 

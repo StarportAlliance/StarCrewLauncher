@@ -604,9 +604,7 @@
                         OnContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOn')}"
                     />
                 </controls:SettingsCard>
-                <controls:SettingsCard
-                    Header="{x:Bind i18n:Loc.Get('Appearance_HomeLaunchButtonSizeCard')}"
-                >
+                <controls:SettingsCard Header="{x:Bind i18n:Loc.Get('Appearance_HomeLaunchButtonSizeCard')}">
                     <controls:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xEA60;" />
                     </controls:SettingsCard.HeaderIcon>

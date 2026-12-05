@@ -417,6 +417,18 @@
   <data name="About_CheckUpdateButton" xml:space="preserve">
     <value>检查更新</value>
   </data>
+  <data name="About_Cswin32Card" xml:space="preserve">
+    <value>C#/Win32 Interop Projection</value>
+  </data>
+  <data name="About_Cswin32CardDescription" xml:space="preserve">
+    <value>© Microsoft Corporation, License under MIT.</value>
+  </data>
+  <data name="About_ExtensionsCard" xml:space="preserve">
+    <value>.NET Runtime</value>
+  </data>
+  <data name="About_ExtensionsCardDescription" xml:space="preserve">
+    <value>© .NET Foundation and Contributors, License under MIT.</value>
+  </data>
   <data name="About_FeedbackCard" xml:space="preserve">
     <value>问题反馈</value>
   </data>
@@ -439,7 +451,13 @@
     <value>StarCrewLauncher 以 AGPL-3.0 开源发布</value>
   </data>
   <data name="About_LicenseSection" xml:space="preserve">
-    <value>三方许可与版权声明</value>
+    <value>组件、依赖与版权声明</value>
+  </data>
+  <data name="About_MvvmCard" xml:space="preserve">
+    <value>.NET Community Toolkit</value>
+  </data>
+  <data name="About_MvvmCardDescription" xml:space="preserve">
+    <value>© .NET Foundation and Contributors, License under MIT.</value>
   </data>
   <data name="About_NoticeCard" xml:space="preserve">
     <value>本应用与 Among Us 或 Innersloth LLC 无附属关系，其中包含的内容未获 Innersloth LLC 认可或以其他方式赞助。本文所含部分材料为 Innersloth LLC 的财产。© Innersloth LLC。</value>
@@ -452,6 +470,18 @@
   </data>
   <data name="About_SddCardDescription" xml:space="preserve">
     <value>© SteamRE Team &amp; StarportAlliance, License under GPL-2.0.</value>
+  </data>
+  <data name="About_SdkBuildToolsCard" xml:space="preserve">
+    <value>Windows SDK BuildTools</value>
+  </data>
+  <data name="About_SdkBuildToolsCardDescription" xml:space="preserve">
+    <value>© Microsoft Corporation, License under the Microsoft Windows SDK License.</value>
+  </data>
+  <data name="About_SerilogCard" xml:space="preserve">
+    <value>Serilog</value>
+  </data>
+  <data name="About_SerilogCardDescription" xml:space="preserve">
+    <value>© Serilog Contributors, License under Apache-2.0.</value>
   </data>
   <data name="About_Title" xml:space="preserve">
     <value>关于</value>

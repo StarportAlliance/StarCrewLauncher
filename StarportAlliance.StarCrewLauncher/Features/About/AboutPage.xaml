@@ -90,11 +90,24 @@
                     Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
                 />
                 <controls:SettingsCard
+                    Header="{x:Bind i18n:Loc.Get('About_ExtensionsCard')}"
+                    Description="{x:Bind i18n:Loc.Get('About_ExtensionsCardDescription')}"
+                    ActionIconToolTip="{x:Bind i18n:Loc.Get('Common_OpenInBrowser')}"
+                    Tag="https://github.com/dotnet/runtime/blob/main/LICENSE.TXT"
+                    IsClickEnabled="True"
+                    Click="DependencyCard_Click"
+                >
+                    <controls:SettingsCard.ActionIcon>
+                        <FontIcon Glyph="&#xE8A7;" />
+                    </controls:SettingsCard.ActionIcon>
+                </controls:SettingsCard>
+                <controls:SettingsCard
                     Header="{x:Bind i18n:Loc.Get('About_WasdkCard')}"
                     Description="{x:Bind i18n:Loc.Get('About_WasdkCardDescription')}"
                     ActionIconToolTip="{x:Bind i18n:Loc.Get('Common_OpenInBrowser')}"
+                    Tag="https://github.com/microsoft/WindowsAppSDK/blob/main/LICENSE"
                     IsClickEnabled="True"
-                    Click="WindowsAppSdkLicenseCard_Click"
+                    Click="DependencyCard_Click"
                 >
                     <controls:SettingsCard.ActionIcon>
                         <FontIcon Glyph="&#xE8A7;" />
@@ -104,8 +117,21 @@
                     Header="{x:Bind i18n:Loc.Get('About_ToolkitCard')}"
                     Description="{x:Bind i18n:Loc.Get('About_ToolkitCardDescription')}"
                     ActionIconToolTip="{x:Bind i18n:Loc.Get('Common_OpenInBrowser')}"
+                    Tag="https://github.com/CommunityToolkit/Windows/blob/main/License.md"
                     IsClickEnabled="True"
-                    Click="CommunityToolkitLicenseCard_Click"
+                    Click="DependencyCard_Click"
+                >
+                    <controls:SettingsCard.ActionIcon>
+                        <FontIcon Glyph="&#xE8A7;" />
+                    </controls:SettingsCard.ActionIcon>
+                </controls:SettingsCard>
+                <controls:SettingsCard
+                    Header="{x:Bind i18n:Loc.Get('About_MvvmCard')}"
+                    Description="{x:Bind i18n:Loc.Get('About_MvvmCardDescription')}"
+                    ActionIconToolTip="{x:Bind i18n:Loc.Get('Common_OpenInBrowser')}"
+                    Tag="https://github.com/CommunityToolkit/dotnet/blob/main/License.md"
+                    IsClickEnabled="True"
+                    Click="DependencyCard_Click"
                 >
                     <controls:SettingsCard.ActionIcon>
                         <FontIcon Glyph="&#xE8A7;" />
@@ -115,8 +141,21 @@
                     Header="{x:Bind i18n:Loc.Get('About_SddCard')}"
                     Description="{x:Bind i18n:Loc.Get('About_SddCardDescription')}"
                     ActionIconToolTip="{x:Bind i18n:Loc.Get('Common_OpenInBrowser')}"
+                    Tag="https://github.com/StarportAlliance/StarDepotDownloader/blob/master/LICENSE"
                     IsClickEnabled="True"
-                    Click="StarDepotDownloaderLicenseCard_Click"
+                    Click="DependencyCard_Click"
+                >
+                    <controls:SettingsCard.ActionIcon>
+                        <FontIcon Glyph="&#xE8A7;" />
+                    </controls:SettingsCard.ActionIcon>
+                </controls:SettingsCard>
+                <controls:SettingsCard
+                    Header="{x:Bind i18n:Loc.Get('About_SerilogCard')}"
+                    Description="{x:Bind i18n:Loc.Get('About_SerilogCardDescription')}"
+                    ActionIconToolTip="{x:Bind i18n:Loc.Get('Common_OpenInBrowser')}"
+                    Tag="https://github.com/serilog/serilog/blob/main/LICENSE"
+                    IsClickEnabled="True"
+                    Click="DependencyCard_Click"
                 >
                     <controls:SettingsCard.ActionIcon>
                         <FontIcon Glyph="&#xE8A7;" />
@@ -126,8 +165,33 @@
                     Header="{x:Bind i18n:Loc.Get('About_FluentlauncherCard')}"
                     Description="{x:Bind i18n:Loc.Get('About_FluentlauncherCardDescription')}"
                     ActionIconToolTip="{x:Bind i18n:Loc.Get('Common_OpenInBrowser')}"
+                    Tag="https://github.com/Xcube-Studio/Natsurainko.FluentLauncher/blob/main/LICENSE"
                     IsClickEnabled="True"
-                    Click="FluentlauncherLicenseCard_Click"
+                    Click="DependencyCard_Click"
+                >
+                    <controls:SettingsCard.ActionIcon>
+                        <FontIcon Glyph="&#xE8A7;" />
+                    </controls:SettingsCard.ActionIcon>
+                </controls:SettingsCard>
+                <controls:SettingsCard
+                    Header="{x:Bind i18n:Loc.Get('About_Cswin32Card')}"
+                    Description="{x:Bind i18n:Loc.Get('About_Cswin32CardDescription')}"
+                    ActionIconToolTip="{x:Bind i18n:Loc.Get('Common_OpenInBrowser')}"
+                    Tag="https://github.com/microsoft/CsWin32/blob/main/LICENSE"
+                    IsClickEnabled="True"
+                    Click="DependencyCard_Click"
+                >
+                    <controls:SettingsCard.ActionIcon>
+                        <FontIcon Glyph="&#xE8A7;" />
+                    </controls:SettingsCard.ActionIcon>
+                </controls:SettingsCard>
+                <controls:SettingsCard
+                    Header="{x:Bind i18n:Loc.Get('About_SdkBuildToolsCard')}"
+                    Description="{x:Bind i18n:Loc.Get('About_SdkBuildToolsCardDescription')}"
+                    ActionIconToolTip="{x:Bind i18n:Loc.Get('Common_OpenInBrowser')}"
+                    Tag="https://aka.ms/WinSDKLicenseURL"
+                    IsClickEnabled="True"
+                    Click="DependencyCard_Click"
                 >
                     <controls:SettingsCard.ActionIcon>
                         <FontIcon Glyph="&#xE8A7;" />
