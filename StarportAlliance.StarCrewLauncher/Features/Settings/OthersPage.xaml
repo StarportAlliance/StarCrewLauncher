@@ -26,6 +26,7 @@
                     </controls:SettingsExpander.HeaderIcon>
                     <ToggleSwitch
                         x:Name="LoggingToggle"
+                        AutomationProperties.Name="{x:Bind i18n:Loc.Get('Logging_Expander')}"
                         OnContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOn')}"
                         OffContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOff')}"
                         IsOn="{x:Bind ViewModel.LoggingEnabled, Mode=TwoWay}"

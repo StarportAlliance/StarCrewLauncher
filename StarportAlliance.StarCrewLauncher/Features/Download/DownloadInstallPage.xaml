@@ -90,6 +90,7 @@
                             </controls:SettingsCard.HeaderIcon>
                             <TextBox
                                 PlaceholderText="{x:Bind i18n:Loc.Get('Install_InstanceName')}"
+                                AutomationProperties.Name="{x:Bind i18n:Loc.Get('Install_InstanceName')}"
                                 Width="360"
                                 Text="{x:Bind ViewModel.InstanceName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                             />
@@ -119,6 +120,7 @@
                 Width="240"
                 Height="48"
                 HorizontalAlignment="Center"
+                AutomationProperties.Name="{x:Bind i18n:Loc.Get('Install_StartButton')}"
                 Click="InstallButton_Click"
                 FontSize="18"
                 IsEnabled="{x:Bind ViewModel.CanStartInstall, Mode=OneWay}"

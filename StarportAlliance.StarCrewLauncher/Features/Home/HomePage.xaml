@@ -15,6 +15,7 @@
                 x:Name="LaunchButton"
                 Height="52"
                 Padding="28,0"
+                AutomationProperties.Name="{x:Bind ViewModel.LaunchButtonText, Mode=OneWay}"
                 Command="{x:Bind ViewModel.LaunchCommand}"
                 FontSize="22"
                 Shadow="{StaticResource HomeComponentShadow}"
@@ -43,6 +44,7 @@
             </Border>
             <DropDownButton
                 x:Name="InstanceSelectorButton"
+                AutomationProperties.Name="{x:Bind i18n:Loc.Get('Home_InstanceSelectorAutomationName')}"
                 Background="Transparent"
                 BorderThickness="0"
                 CornerRadius="8"

@@ -72,10 +72,15 @@
                     >
                         <TextBox
                             PlaceholderText="{x:Bind i18n:Loc.Get('DownloadBase_SearchBoxPlaceholder')}"
+                            AutomationProperties.Name="{x:Bind i18n:Loc.Get('DownloadBase_SearchBoxPlaceholder')}"
                             Width="260"
                             Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         />
-                        <Button MinWidth="72" Command="{x:Bind ViewModel.RefreshCommand}">
+                        <Button
+                            MinWidth="72"
+                            AutomationProperties.Name="{x:Bind i18n:Loc.Get('DownloadBase_RefreshButton')}"
+                            Command="{x:Bind ViewModel.RefreshCommand}"
+                        >
                             <Grid>
                                 <TextBlock
                                     Text="{x:Bind i18n:Loc.Get('DownloadBase_RefreshButton')}"
@@ -104,6 +109,7 @@
                         <DataTemplate x:DataType="vm:VersionItemViewModel">
                             <controls:SettingsCard
                                 ActionIconToolTip="{x:Bind InstallToolTip}"
+                                AutomationProperties.Name="{x:Bind VersionLabel}"
                                 Click="VersionCard_Click"
                                 IsClickEnabled="True"
                                 Tag="{x:Bind}"

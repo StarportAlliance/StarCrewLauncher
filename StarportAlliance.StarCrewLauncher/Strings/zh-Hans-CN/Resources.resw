@@ -150,6 +150,9 @@
   <data name="Home_DownloadGame" xml:space="preserve">
     <value>下载游戏</value>
   </data>
+  <data name="Home_InstanceSelectorAutomationName" xml:space="preserve">
+    <value>选择实例</value>
+  </data>
   <data name="Home_NoInstanceSelected" xml:space="preserve">
     <value>未选择实例</value>
   </data>
@@ -257,9 +260,6 @@
   </data>
   <data name="Appearance_AcrylicTintCardDescription" xml:space="preserve">
     <value>更改后立即生效</value>
-  </data>
-  <data name="Appearance_AcrylicTintSliderAutomationName" xml:space="preserve">
-    <value>Arcylic 不透明度</value>
   </data>
   <data name="Appearance_SectionTitle" xml:space="preserve">
     <value>主题</value>
@@ -645,29 +645,23 @@
   <data name="Install_CheckingSize" xml:space="preserve">
     <value>准备中...</value>
   </data>
-  <data name="Install_CompletedFormat" xml:space="preserve">
-    <value>「{0}」安装完成。</value>
-  </data>
   <data name="Install_DefaultInstanceNameFormat" xml:space="preserve">
     <value>Among Us {0}</value>
   </data>
   <data name="Install_DepotUnavailable" xml:space="preserve">
-    <value>当前账号无权下载该版本，请确认已购买 Among Us 并使用正确账号登录。</value>
+    <value>当前账号未购买 Among Us，请登录已购买账号下载。</value>
   </data>
   <data name="Install_DialogTitleFormat" xml:space="preserve">
-    <value>正在下载 {0}</value>
-  </data>
-  <data name="Install_DownloadedFormat" xml:space="preserve">
-    <value>Among Us {0} 安装成功！</value>
+    <value>正在下载 Among Us {0}</value>
   </data>
   <data name="Install_DownloadingFormat" xml:space="preserve">
     <value>{0:F1}%</value>
   </data>
   <data name="Install_ExeMissing" xml:space="preserve">
-    <value>下载完成，但未找到 Among Us.exe。</value>
+    <value>安装过程中发生错误，找不到 Among Us 可执行文件。</value>
   </data>
   <data name="Install_FailedExitCodeFormat" xml:space="preserve">
-    <value>下载失败，退出码：{0}。</value>
+    <value>下载时发生未知错误，退出码 {0}。</value>
   </data>
   <data name="Install_InstanceName" xml:space="preserve">
     <value>实例名称</value>
@@ -696,6 +690,9 @@
   </data>
   <data name="Install_StartButton" xml:space="preserve">
     <value>开始安装</value>
+  </data>
+  <data name="Install_SucceededFormat" xml:space="preserve">
+    <value>Among Us {0} 安装成功！</value>
   </data>
   <data name="Launch_Failed" xml:space="preserve">
     <value>启动失败。</value>

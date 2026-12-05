@@ -154,7 +154,7 @@ internal sealed class DownloadCoordinator
                 new DownloadProgressInfo(
                     DownloadStage.Completed,
                     100,
-                    _strings.Format("Install_CompletedFormat", version.VersionLabel)
+                    _strings.Format("Install_DownloadingFormat", 100d)
                 )
             );
             _logger.LogInformation(
@@ -169,7 +169,7 @@ internal sealed class DownloadCoordinator
             );
             return new GameInstallResult(
                 true,
-                _strings.Format("Install_DownloadedFormat", version.VersionLabel),
+                _strings.Format("Install_SucceededFormat", version.VersionLabel),
                 ready
             );
         }

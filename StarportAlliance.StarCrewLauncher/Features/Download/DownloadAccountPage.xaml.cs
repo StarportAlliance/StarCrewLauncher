@@ -2,6 +2,7 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -62,9 +63,11 @@ public sealed partial class DownloadAccountPage : Page
     private void UpdateAccountToggle()
     {
         bool loggedIn = !string.IsNullOrWhiteSpace(ViewModel?.AccountName);
-        AccountToggleText.Text = _strings.GetString(
+        string label = _strings.GetString(
             loggedIn ? "Account_ToggleLogout" : "Account_ToggleLogin"
         );
+        AccountToggleText.Text = label;
+        AutomationProperties.SetName(AccountToggle, label);
         if (loggedIn)
         {
             AccountToggle.ClearValue(FrameworkElement.StyleProperty);
