@@ -307,7 +307,7 @@
     <value>侧边栏遮罩</value>
   </data>
   <data name="Appearance_SidebarMaskCardDescription" xml:space="preserve">
-    <value>为侧边栏添加 Acrylic 遮罩以在背景较特殊时提高可读性。</value>
+    <value>为侧边栏添加 Acrylic 遮罩以在可能导致不易读的背景下提高可读性。</value>
   </data>
   <data name="Appearance_SidebarMaskTightCard" xml:space="preserve">
     <value>使侧边栏始终紧贴窗口</value>
@@ -322,7 +322,7 @@
     <value>主页组件遮罩</value>
   </data>
   <data name="Appearance_HomeMaskCardDescription" xml:space="preserve">
-    <value>为主页标题添加 Acrylic 遮罩，并为实例选择器与启动按钮添加阴影，在背景较特殊时提高可读性。</value>
+    <value>为主页组件添加 Acrylic 遮罩以在可能导致不易读的背景下提高可读性。</value>
   </data>
   <data name="Appearance_HomeLaunchButtonSizeCard" xml:space="preserve">
     <value>启动按钮尺寸</value>
