@@ -253,7 +253,7 @@
     <value>Mica</value>
   </data>
   <data name="Appearance_MicaUnsupportedBar" xml:space="preserve">
-    <value>当前系统不支持 Mica 材质。</value>
+    <value>Mica 材质仅在 Windows 11 及更高版本上可用。</value>
   </data>
   <data name="Appearance_AcrylicTintCard" xml:space="preserve">
     <value>Arcylic 不透明度</value>
