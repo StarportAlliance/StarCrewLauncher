@@ -388,6 +388,14 @@
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Style="{StaticResource CaptionTextBlockStyle}"
                                     TextWrapping="Wrap"
+                                    Visibility="{x:Bind ViewModel.IsMicaSupported, Mode=OneWay}"
+                                />
+                                <TextBlock
+                                    Text="{x:Bind i18n:Loc.Get('Appearance_MicaOptionDescription')}"
+                                    Foreground="{ThemeResource TextFillColorDisabledBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    TextWrapping="Wrap"
+                                    Visibility="{x:Bind ViewModel.IsMicaUnsupported, Mode=OneWay}"
                                 />
                             </StackPanel>
                         </RadioButton>
