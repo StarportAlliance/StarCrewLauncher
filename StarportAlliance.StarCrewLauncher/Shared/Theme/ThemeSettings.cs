@@ -232,7 +232,7 @@ internal sealed class ThemeSettings
     {
         if (!_store.TryGetValue(BackgroundKey, out object? raw) || raw is null)
         {
-            return BackgroundKind.Image;
+            return BackgroundKind.Mica;
         }
 
         if (
@@ -244,7 +244,7 @@ internal sealed class ThemeSettings
             return parsed;
         }
 
-        return BackgroundKind.Image;
+        return BackgroundKind.Mica;
     }
 
     private void SaveBackground(BackgroundKind background)

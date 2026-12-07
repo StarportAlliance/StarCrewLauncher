@@ -153,7 +153,7 @@ internal sealed class BackgroundApplier
     {
         if (_settings.Background == BackgroundKind.Mica && !_backdropSupport.IsMicaSupported)
         {
-            _settings.Background = BackgroundKind.Image;
+            _settings.Background = BackgroundKind.SolidColor;
         }
 
         if (
