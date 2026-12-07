@@ -1,5 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
 
 namespace StarportAlliance.StarCrewLauncher.Shell.Dialogs;
 
@@ -20,5 +22,21 @@ internal static class ContentDialogFactory
         dialog.Closed += (_, _) => _openCount--;
         configure?.Invoke(dialog);
         return dialog;
+    }
+
+    public static void ConfigureDestructive(ContentDialog dialog)
+    {
+        dialog.PrimaryButtonStyle = (Style)Application.Current.Resources["CriticalButtonStyle"];
+        dialog.PreviewKeyDown += (_, args) =>
+        {
+            if (
+                (args.Key is VirtualKey.Enter or VirtualKey.Space)
+                && FocusManager.GetFocusedElement(dialog.XamlRoot)
+                    is Button { FocusState: FocusState.Programmatic }
+            )
+            {
+                args.Handled = true;
+            }
+        };
     }
 }

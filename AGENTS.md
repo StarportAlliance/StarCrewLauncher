@@ -56,6 +56,10 @@ StarportAlliance.StarCrewLauncher/
 - 对话框等离不开 UI 的交互留在代码隐藏；决策逻辑必须回视图模型（代码隐藏保持空壳）。
 - 客户可见文案一律放 resw（启动失败兜底弹窗、日志与开发期异常消息除外）；XAML 统一用 `{x:Bind i18n:Loc.Get('Key')}` 引用。
 
+## UI / UX 设计规范
+
+- 除非另有要求或是大批量的重复数据，否则所有的 `SettingsCard` / `SettingExpander`（Expander 的 item 除外）都必须添加适当的 Icon，可点击的 Card 还必须要额外添加 ActionIcon。
+
 ## 注释与文档
 
 - 代码与资源文件**禁止任何注释**。CI 机械拦截（除特定机械工具生成的固定注释），加了注释直接失败。

@@ -104,10 +104,11 @@ public sealed partial class InstanceDetailPage : Page
                 {
                     Text = _strings.Format("Instances_DeleteConfirmFormat", instance.Name),
                     TextWrapping = TextWrapping.Wrap,
+                    IsTabStop = true,
                 };
                 d.PrimaryButtonText = _strings.GetString("Common_Delete");
                 d.CloseButtonText = _strings.GetString("Common_Cancel");
-                d.DefaultButton = ContentDialogButton.Close;
+                ContentDialogFactory.ConfigureDestructive(d);
             }
         );
         if (await dialog.ShowAsync() != ContentDialogResult.Primary)
