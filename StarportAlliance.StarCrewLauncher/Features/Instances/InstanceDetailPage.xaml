@@ -37,7 +37,7 @@
                         Margin="1,0,0,6"
                         Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
                     />
-                    <controls:SettingsExpander>
+                    <controls:SettingsExpander IsExpanded="True">
                         <controls:SettingsExpander.Header>
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <Border
@@ -115,21 +115,17 @@
                         Margin="1,12,0,6"
                         Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
                     />
-                    <controls:SettingsCard
-                        Header="{x:Bind i18n:Loc.Get('Instances_DetailVersion')}"
-                        Description="{x:Bind ViewModel.DetailVersionText, Mode=OneWay}"
-                    >
+                    <controls:SettingsCard Header="{x:Bind i18n:Loc.Get('Instances_DetailStorage')}">
                         <controls:SettingsCard.HeaderIcon>
-                            <FontIcon Glyph="&#xE8EC;" />
+                            <FontIcon Glyph="&#xEDA2;" />
                         </controls:SettingsCard.HeaderIcon>
+                        <TextBlock Text="{x:Bind ViewModel.DetailStorageText, Mode=OneWay}" />
                     </controls:SettingsCard>
-                    <controls:SettingsCard
-                        Header="{x:Bind i18n:Loc.Get('Instances_DetailLastLaunched')}"
-                        Description="{x:Bind ViewModel.DetailLastLaunchedText, Mode=OneWay}"
-                    >
+                    <controls:SettingsCard Header="{x:Bind i18n:Loc.Get('Instances_DetailLastLaunched')}">
                         <controls:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE81C;" />
                         </controls:SettingsCard.HeaderIcon>
+                        <TextBlock Text="{x:Bind ViewModel.DetailLastLaunchedText, Mode=OneWay}" />
                     </controls:SettingsCard>
                 </StackPanel>
             </Grid>

@@ -529,7 +529,7 @@
     <value>删除实例</value>
   </data>
   <data name="Instances_DetailLastLaunched" xml:space="preserve">
-    <value>最后启动</value>
+    <value>最后启动时间</value>
   </data>
   <data name="Instances_DetailOpenFolder" xml:space="preserve">
     <value>打开文件夹</value>
@@ -540,8 +540,11 @@
   <data name="Instances_DetailStatsSection" xml:space="preserve">
     <value>统计信息</value>
   </data>
-  <data name="Instances_DetailVersion" xml:space="preserve">
-    <value>游戏版本</value>
+  <data name="Instances_DetailStorage" xml:space="preserve">
+    <value>存储占用空间</value>
+  </data>
+  <data name="Instances_DetailStorageComputing" xml:space="preserve">
+    <value>正在计算…</value>
   </data>
   <data name="Instances_EmptyHint" xml:space="preserve">
     <value>还没有任何实例...去下载一个？</value>

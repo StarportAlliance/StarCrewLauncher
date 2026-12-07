@@ -43,6 +43,7 @@ internal sealed partial class InstancesViewModel : ObservableObject
 
         Items = [];
         HasInstances = false;
+        DetailStorageText = string.Empty;
         Reload();
     }
 
@@ -55,9 +56,11 @@ internal sealed partial class InstancesViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DetailTitle))]
-    [NotifyPropertyChangedFor(nameof(DetailVersionText))]
     [NotifyPropertyChangedFor(nameof(DetailLastLaunchedText))]
     public partial InstanceItemViewModel? SelectedItem { get; set; }
+
+    [ObservableProperty]
+    public partial string DetailStorageText { get; set; }
 
     public GameInstance? SelectedInstance => SelectedItem?.Instance;
 
@@ -65,13 +68,70 @@ internal sealed partial class InstancesViewModel : ObservableObject
 
     public string DetailTitle => SelectedItem?.Name ?? string.Empty;
 
-    public string DetailVersionText => SelectedItem?.VersionTag ?? string.Empty;
-
     public string DetailLastLaunchedText =>
         SelectedInstance
             ?.LastLaunchedAt?.ToLocalTime()
             .ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)
         ?? _strings.GetString("Instances_NeverLaunched");
+
+    partial void OnSelectedItemChanged(InstanceItemViewModel? value)
+    {
+        if (value is null)
+        {
+            DetailStorageText = string.Empty;
+            return;
+        }
+
+        _ = LoadStorageSizeAsync(value.Instance);
+    }
+
+    private async Task LoadStorageSizeAsync(GameInstance instance)
+    {
+        DetailStorageText = _strings.GetString("Instances_DetailStorageComputing");
+
+        long? bytes = await Task.Run(() => MeasureDirectory(instance.InstallDirectory));
+        if (
+            !string.Equals(
+                SelectedInstance?.InstallDirectory,
+                instance.InstallDirectory,
+                StringComparison.OrdinalIgnoreCase
+            )
+        )
+        {
+            return;
+        }
+
+        DetailStorageText = bytes is { } size ? ByteFormat.Describe(size) : "—";
+    }
+
+    private static long? MeasureDirectory(string directory)
+    {
+        try
+        {
+            long total = 0;
+            foreach (
+                string file in Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories)
+            )
+            {
+                try
+                {
+                    total += new FileInfo(file).Length;
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+
+            return total;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
 
     public void Reload()
     {
