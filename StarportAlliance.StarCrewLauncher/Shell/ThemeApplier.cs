@@ -243,11 +243,30 @@ internal sealed class ThemeApplier
                     : _themeSettings.LightAccentColor;
         }
 
-        if (custom is null)
+        if (_highContrast.IsEnabled)
         {
             foreach (string key in AccentResourceKeys)
             {
                 resources.Remove(key);
+            }
+        }
+        else if (custom is null)
+        {
+            resources.ThemeDictionaries.TryGetValue(
+                _root.ActualTheme == ElementTheme.Dark ? "Dark" : "Light",
+                out object? themeDictionary
+            );
+            ResourceDictionary? defaults = themeDictionary as ResourceDictionary;
+            foreach (string key in AccentResourceKeys)
+            {
+                if (defaults is not null && defaults.TryGetValue(key, out object? color))
+                {
+                    resources[key] = color;
+                }
+                else
+                {
+                    resources.Remove(key);
+                }
             }
         }
         else
