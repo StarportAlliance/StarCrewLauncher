@@ -6,6 +6,8 @@ internal enum NavigationTarget
 
     Instances,
 
+    InstanceDetails,
+
     Download,
 
     Install,

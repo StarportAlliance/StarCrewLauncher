@@ -188,7 +188,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        if (target == NavigationTarget.Install)
+        if (target is NavigationTarget.Install or NavigationTarget.InstanceDetails)
         {
             return;
         }

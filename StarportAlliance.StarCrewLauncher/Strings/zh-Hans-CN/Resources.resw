@@ -513,21 +513,6 @@
   <data name="About_WebsiteCardDescription" xml:space="preserve">
     <value>查看教学文档、疑难解答，或是下载最新版本的 SCL 安装程序</value>
   </data>
-  <data name="Instances_CardDetails" xml:space="preserve">
-    <value>详情</value>
-  </data>
-  <data name="Instances_CardLaunch" xml:space="preserve">
-    <value>启动</value>
-  </data>
-  <data name="Instances_CardMore" xml:space="preserve">
-    <value>更多</value>
-  </data>
-  <data name="Instances_CardOpenFolder" xml:space="preserve">
-    <value>打开目录</value>
-  </data>
-  <data name="Instances_CardRename" xml:space="preserve">
-    <value>重命名</value>
-  </data>
   <data name="Instances_DeleteConfirmFormat" xml:space="preserve">
     <value>确定要删除实例「{0}」及其全部游戏文件吗？此操作不可恢复。</value>
   </data>
@@ -537,15 +522,26 @@
   <data name="Instances_DeleteTitle" xml:space="preserve">
     <value>删除实例</value>
   </data>
-  <data name="Instances_DetailsFormat" xml:space="preserve">
-    <value>版本：{0}
-状态：{1}
-安装目录：{2}
-创建时间：{3}
-上次启动：{4}</value>
+  <data name="Instances_DetailBasicSection" xml:space="preserve">
+    <value>基本配置</value>
   </data>
-  <data name="Instances_DetailsTitleFormat" xml:space="preserve">
-    <value>实例详情：{0}</value>
+  <data name="Instances_DetailDelete" xml:space="preserve">
+    <value>删除实例</value>
+  </data>
+  <data name="Instances_DetailLastLaunched" xml:space="preserve">
+    <value>最后启动</value>
+  </data>
+  <data name="Instances_DetailOpenFolder" xml:space="preserve">
+    <value>打开文件夹</value>
+  </data>
+  <data name="Instances_DetailRename" xml:space="preserve">
+    <value>重命名实例</value>
+  </data>
+  <data name="Instances_DetailStatsSection" xml:space="preserve">
+    <value>统计信息</value>
+  </data>
+  <data name="Instances_DetailVersion" xml:space="preserve">
+    <value>游戏版本</value>
   </data>
   <data name="Instances_EmptyHint" xml:space="preserve">
     <value>还没有任何实例...去下载一个？</value>
@@ -555,9 +551,6 @@
   </data>
   <data name="Instances_NeverLaunched" xml:space="preserve">
     <value>从未启动</value>
-  </data>
-  <data name="Instances_NotReadyToLaunch" xml:space="preserve">
-    <value>无法启动：该实例尚未就绪，请先完成安装。</value>
   </data>
   <data name="Instances_OpenFolderFailedFormat" xml:space="preserve">
     <value>打开失败：{0}</value>
@@ -598,14 +591,8 @@
   <data name="Instances_StateReady" xml:space="preserve">
     <value>就绪</value>
   </data>
-  <data name="Instances_SummaryFormat" xml:space="preserve">
-    <value>{0} · {1} · {2}</value>
-  </data>
   <data name="Instances_Title" xml:space="preserve">
     <value>实例管理</value>
-  </data>
-  <data name="Instances_Unknown" xml:space="preserve">
-    <value>未知</value>
   </data>
   <data name="Instances_UnknownVersion" xml:space="preserve">
     <value>未知版本</value>

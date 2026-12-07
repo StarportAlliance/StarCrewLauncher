@@ -57,7 +57,12 @@
                     </ItemsRepeater.Layout>
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="vm:InstanceItemViewModel">
-                            <controls:SettingsCard>
+                            <controls:SettingsCard
+                                AutomationProperties.Name="{x:Bind Name}"
+                                Click="InstanceCard_Click"
+                                IsClickEnabled="True"
+                                Tag="{x:Bind}"
+                            >
                                 <controls:SettingsCard.Header>
                                     <StackPanel Orientation="Horizontal" Spacing="12">
                                         <Border
@@ -69,47 +74,25 @@
                                                 <ImageBrush ImageSource="ms-appx:///Assets/AmongUs.png" />
                                             </Border.Background>
                                         </Border>
-                                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                                        <StackPanel VerticalAlignment="Center" Spacing="4">
                                             <TextBlock Text="{x:Bind Name}" />
-                                            <TextBlock
-                                                Text="{x:Bind Summary}"
-                                                Style="{StaticResource CaptionTextBlockStyle}"
-                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                TextWrapping="Wrap"
-                                            />
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <InfoBadge
+                                                    Style="{StaticResource TagInfoBadgeStyle}"
+                                                    Tag="{x:Bind VersionTag}"
+                                                />
+                                                <InfoBadge
+                                                    Style="{StaticResource CriticalTagInfoBadgeStyle}"
+                                                    Tag="{x:Bind IssueText}"
+                                                    Visibility="{x:Bind HasIssue}"
+                                                />
+                                            </StackPanel>
                                         </StackPanel>
                                     </StackPanel>
                                 </controls:SettingsCard.Header>
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button
-                                        Content="{x:Bind i18n:Loc.Get('Instances_CardLaunch')}"
-                                        Command="{x:Bind LaunchCommand}"
-                                        IsEnabled="{x:Bind CanLaunch}"
-                                        Style="{StaticResource AccentButtonStyle}"
-                                    />
-                                    <Button
-                                        Content="{x:Bind i18n:Loc.Get('Instances_CardOpenFolder')}"
-                                        Command="{x:Bind OpenFolderCommand}"
-                                    />
-                                    <DropDownButton Content="{x:Bind i18n:Loc.Get('Instances_CardMore')}">
-                                        <DropDownButton.Flyout>
-                                            <MenuFlyout>
-                                                <MenuFlyoutItem
-                                                    Text="{x:Bind i18n:Loc.Get('Instances_CardRename')}"
-                                                    Command="{x:Bind RequestRenameCommand}"
-                                                />
-                                                <MenuFlyoutItem
-                                                    Text="{x:Bind i18n:Loc.Get('Instances_CardDetails')}"
-                                                    Command="{x:Bind RequestDetailsCommand}"
-                                                />
-                                                <MenuFlyoutItem
-                                                    Text="{x:Bind i18n:Loc.Get('Common_Delete')}"
-                                                    Command="{x:Bind RequestDeleteCommand}"
-                                                />
-                                            </MenuFlyout>
-                                        </DropDownButton.Flyout>
-                                    </DropDownButton>
-                                </StackPanel>
+                                <controls:SettingsCard.ActionIcon>
+                                    <FontIcon Glyph="&#xE76C;" />
+                                </controls:SettingsCard.ActionIcon>
                             </controls:SettingsCard>
                         </DataTemplate>
                     </ItemsRepeater.ItemTemplate>

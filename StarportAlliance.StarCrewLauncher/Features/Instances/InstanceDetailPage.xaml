@@ -1,0 +1,138 @@
+<Page
+    x:Class="StarportAlliance.StarCrewLauncher.Features.Instances.InstanceDetailPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:i18n="using:StarportAlliance.StarCrewLauncher.Markup"
+>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <BreadcrumbBar
+            x:Name="TitleBreadcrumb"
+            Grid.Row="0"
+            Margin="14,16,24,8"
+            ItemClicked="TitleBreadcrumb_ItemClicked"
+        >
+            <BreadcrumbBar.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <TextBlock
+                        Margin="10,0"
+                        Style="{StaticResource TitleTextBlockStyle}"
+                        Text="{x:Bind}"
+                        TextTrimming="CharacterEllipsis"
+                    />
+                </DataTemplate>
+            </BreadcrumbBar.ItemTemplate>
+        </BreadcrumbBar>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Grid Padding="24,0,24,24">
+                <StackPanel MaxWidth="1000" HorizontalAlignment="Stretch" Spacing="4">
+                    <TextBlock
+                        Text="{x:Bind i18n:Loc.Get('Instances_DetailBasicSection')}"
+                        Margin="1,0,0,6"
+                        Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
+                    />
+                    <controls:SettingsExpander>
+                        <controls:SettingsExpander.Header>
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border
+                                    Width="40"
+                                    Height="40"
+                                    CornerRadius="{StaticResource ControlCornerRadius}"
+                                >
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="ms-appx:///Assets/AmongUs.png" />
+                                    </Border.Background>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center" Spacing="4">
+                                    <TextBlock Text="{x:Bind ViewModel.SelectedItem.Name, Mode=OneWay}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <InfoBadge
+                                            Style="{StaticResource TagInfoBadgeStyle}"
+                                            Tag="{x:Bind ViewModel.SelectedItem.VersionTag, Mode=OneWay}"
+                                        />
+                                        <InfoBadge
+                                            Style="{StaticResource CriticalTagInfoBadgeStyle}"
+                                            Tag="{x:Bind ViewModel.SelectedItem.IssueText, Mode=OneWay}"
+                                            Visibility="{x:Bind ViewModel.SelectedItem.HasIssue, Mode=OneWay}"
+                                        />
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </controls:SettingsExpander.Header>
+                        <controls:SettingsExpander.Items>
+                            <controls:SettingsCard
+                                AutomationProperties.Name="{x:Bind i18n:Loc.Get('Instances_DetailOpenFolder')}"
+                                Header="{x:Bind i18n:Loc.Get('Instances_DetailOpenFolder')}"
+                                ActionIconToolTip="{x:Bind i18n:Loc.Get('Instances_DetailOpenFolder')}"
+                                Click="OpenFolderCard_Click"
+                                IsClickEnabled="True"
+                            >
+                                <controls:SettingsCard.ActionIcon>
+                                    <FontIcon Glyph="&#xE8B7;" />
+                                </controls:SettingsCard.ActionIcon>
+                            </controls:SettingsCard>
+                            <controls:SettingsCard
+                                AutomationProperties.Name="{x:Bind i18n:Loc.Get('Instances_DetailRename')}"
+                                Header="{x:Bind i18n:Loc.Get('Instances_DetailRename')}"
+                                ActionIconToolTip="{x:Bind i18n:Loc.Get('Instances_DetailRename')}"
+                                Click="RenameCard_Click"
+                                IsClickEnabled="True"
+                            >
+                                <controls:SettingsCard.ActionIcon>
+                                    <FontIcon Glyph="&#xE70F;" />
+                                </controls:SettingsCard.ActionIcon>
+                            </controls:SettingsCard>
+                            <controls:SettingsCard
+                                AutomationProperties.Name="{x:Bind i18n:Loc.Get('Instances_DetailDelete')}"
+                                ActionIconToolTip="{x:Bind i18n:Loc.Get('Instances_DetailDelete')}"
+                                Click="DeleteCard_Click"
+                                IsClickEnabled="True"
+                            >
+                                <controls:SettingsCard.Header>
+                                    <TextBlock
+                                        Text="{x:Bind i18n:Loc.Get('Instances_DetailDelete')}"
+                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                    />
+                                </controls:SettingsCard.Header>
+                                <controls:SettingsCard.ActionIcon>
+                                    <FontIcon
+                                        Glyph="&#xE74D;"
+                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                    />
+                                </controls:SettingsCard.ActionIcon>
+                            </controls:SettingsCard>
+                        </controls:SettingsExpander.Items>
+                    </controls:SettingsExpander>
+
+                    <TextBlock
+                        Text="{x:Bind i18n:Loc.Get('Instances_DetailStatsSection')}"
+                        Margin="1,12,0,6"
+                        Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
+                    />
+                    <controls:SettingsCard
+                        Header="{x:Bind i18n:Loc.Get('Instances_DetailVersion')}"
+                        Description="{x:Bind ViewModel.DetailVersionText, Mode=OneWay}"
+                    >
+                        <controls:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE8EC;" />
+                        </controls:SettingsCard.HeaderIcon>
+                    </controls:SettingsCard>
+                    <controls:SettingsCard
+                        Header="{x:Bind i18n:Loc.Get('Instances_DetailLastLaunched')}"
+                        Description="{x:Bind ViewModel.DetailLastLaunchedText, Mode=OneWay}"
+                    >
+                        <controls:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE81C;" />
+                        </controls:SettingsCard.HeaderIcon>
+                    </controls:SettingsCard>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Page>

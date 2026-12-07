@@ -73,6 +73,13 @@ using StarportAlliance.StarCrewLauncher.Shell;
     "CA1515:TypesCanBeMadeInternal",
     Justification = "同上：XAML 代码隐藏类保持 public。",
     Scope = "type",
+    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Instances.InstanceDetailPage"
+)]
+[assembly: SuppressMessage(
+    "Maintainability",
+    "CA1515:TypesCanBeMadeInternal",
+    Justification = "同上：XAML 代码隐藏类保持 public。",
+    Scope = "type",
     Target = "~T:StarportAlliance.StarCrewLauncher.Features.Download.DownloadPage"
 )]
 [assembly: SuppressMessage(
@@ -213,7 +220,7 @@ using StarportAlliance.StarCrewLauncher.Shell;
     "CA1031:DoNotCatchGeneralExceptionTypes",
     Justification = "打开文件夹失败时转通知，不崩。",
     Scope = "member",
-    Target = "~M:StarportAlliance.StarCrewLauncher.Features.Instances.InstanceItemViewModel.OpenFolderAsync"
+    Target = "~M:StarportAlliance.StarCrewLauncher.Features.Instances.InstancesViewModel.OpenFolderAsync"
 )]
 [assembly: SuppressMessage(
     "Design",

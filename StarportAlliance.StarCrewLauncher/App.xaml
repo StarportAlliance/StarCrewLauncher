@@ -98,6 +98,56 @@
                 <Setter Property="OpticalMarginAlignment" Value="TrimSideBearings" />
             </Style>
             <x:Double x:Key="SettingsCardSpacing">4</x:Double>
+            <Style x:Key="TagInfoBadgeStyle" TargetType="InfoBadge">
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <SolidColorBrush Color="{ThemeResource SystemAccentColor}" Opacity="0.25" />
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="FontSize" Value="{ThemeResource CaptionTextBlockFontSize}" />
+                <Setter Property="Padding" Value="5,0,5,0.5" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="InfoBadge">
+                            <Grid Background="{TemplateBinding Background}" CornerRadius="2.5">
+                                <ContentPresenter
+                                    Margin="{TemplateBinding Padding}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Content="{TemplateBinding Tag}"
+                                    FontSize="{TemplateBinding FontSize}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    TextWrapping="NoWrap"
+                                >
+                                    <ContentPresenter.RenderTransform>
+                                        <TranslateTransform Y="-1" />
+                                    </ContentPresenter.RenderTransform>
+                                </ContentPresenter>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style
+                x:Key="CriticalTagInfoBadgeStyle"
+                BasedOn="{StaticResource TagInfoBadgeStyle}"
+                TargetType="InfoBadge"
+            >
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <SolidColorBrush
+                            Color="{ThemeResource SystemFillColorCritical}"
+                            Opacity="0.25"
+                        />
+                    </Setter.Value>
+                </Setter>
+                <Setter
+                    Property="Foreground"
+                    Value="{ThemeResource SystemFillColorCriticalBrush}"
+                />
+            </Style>
             <Style
                 x:Key="SettingsSectionHeaderTextBlockStyle"
                 BasedOn="{StaticResource BodyStrongTextBlockStyle}"

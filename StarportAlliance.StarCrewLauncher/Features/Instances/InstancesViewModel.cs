@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using StarportAlliance.StarCrewLauncher.Features.Instances.Models;
@@ -13,7 +14,6 @@ internal sealed partial class InstancesViewModel : ObservableObject
 {
     private readonly InstanceCatalog _instances;
     private readonly LauncherSettingsStore _settings;
-    private readonly InstanceLauncher _launcher;
     private readonly ExternalLauncher _externalLauncher;
     private readonly INotificationService _notifications;
     private readonly INavigationService _navigation;
@@ -22,7 +22,6 @@ internal sealed partial class InstancesViewModel : ObservableObject
     public InstancesViewModel(
         InstanceCatalog instances,
         LauncherSettingsStore settings,
-        InstanceLauncher launcher,
         ExternalLauncher externalLauncher,
         INotificationService notifications,
         INavigationService navigation,
@@ -31,14 +30,12 @@ internal sealed partial class InstancesViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(instances);
         ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(launcher);
         ArgumentNullException.ThrowIfNull(externalLauncher);
         ArgumentNullException.ThrowIfNull(notifications);
         ArgumentNullException.ThrowIfNull(navigation);
         ArgumentNullException.ThrowIfNull(strings);
         _instances = instances;
         _settings = settings;
-        _launcher = launcher;
         _externalLauncher = externalLauncher;
         _notifications = notifications;
         _navigation = navigation;
@@ -56,42 +53,83 @@ internal sealed partial class InstancesViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasNoInstances))]
     public partial bool HasInstances { get; set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DetailTitle))]
+    [NotifyPropertyChangedFor(nameof(DetailVersionText))]
+    [NotifyPropertyChangedFor(nameof(DetailLastLaunchedText))]
+    public partial InstanceItemViewModel? SelectedItem { get; set; }
+
+    public GameInstance? SelectedInstance => SelectedItem?.Instance;
+
     public bool HasNoInstances => !HasInstances;
 
-    public event EventHandler<GameInstance>? RenameRequested;
+    public string DetailTitle => SelectedItem?.Name ?? string.Empty;
 
-    public event EventHandler<GameInstance>? DeleteRequested;
+    public string DetailVersionText => SelectedItem?.VersionTag ?? string.Empty;
 
-    public event EventHandler<GameInstance>? DetailsRequested;
+    public string DetailLastLaunchedText =>
+        SelectedInstance
+            ?.LastLaunchedAt?.ToLocalTime()
+            .ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)
+        ?? _strings.GetString("Instances_NeverLaunched");
 
     public void Reload()
     {
         List<InstanceItemViewModel> list = [];
         foreach (GameInstance instance in _instances.Load())
         {
-            InstanceItemViewModel item = new(
-                instance,
-                _launcher,
-                _externalLauncher,
-                _notifications,
-                _strings
-            );
-            item.RenameRequested += (_, inst) => RenameRequested?.Invoke(this, inst);
-            item.DeleteRequested += (_, inst) => DeleteRequested?.Invoke(this, inst);
-            item.DetailsRequested += (_, inst) => DetailsRequested?.Invoke(this, inst);
-            list.Add(item);
+            list.Add(new InstanceItemViewModel(instance, _strings));
         }
 
         Items = list;
         HasInstances = list.Count > 0;
     }
 
+    public void SelectInstance(GameInstance instance)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        SelectedItem = new InstanceItemViewModel(
+            _instances
+                .Load()
+                .FirstOrDefault(i =>
+                    string.Equals(i.Name, instance.Name, StringComparison.OrdinalIgnoreCase)
+                )
+                ?? instance,
+            _strings
+        );
+    }
+
     [RelayCommand]
     private void GoDownload() => _navigation.NavigateTo(NavigationTarget.Download);
 
-    public async Task ConfirmDeleteAsync(GameInstance instance)
+    [RelayCommand]
+    private async Task OpenFolderAsync()
     {
-        ArgumentNullException.ThrowIfNull(instance);
+        if (SelectedInstance is not { } instance)
+        {
+            return;
+        }
+
+        try
+        {
+            await _externalLauncher.OpenFolderAsync(instance.InstallDirectory);
+        }
+        catch (Exception ex)
+        {
+            _notifications.Notify(
+                _strings.Format("Instances_OpenFolderFailedFormat", ex.Message),
+                null,
+                NotificationSeverity.Error
+            );
+        }
+    }
+
+    public async Task<bool> ConfirmDeleteAsync()
+    {
+        if (SelectedInstance is not { } instance)
+        {
+            return false;
+        }
 
         try
         {
@@ -104,7 +142,7 @@ internal sealed partial class InstancesViewModel : ObservableObject
                 null,
                 NotificationSeverity.Error
             );
-            return;
+            return false;
         }
 
         LauncherSettings settings = _settings.Load();
@@ -120,16 +158,21 @@ internal sealed partial class InstancesViewModel : ObservableObject
         }
 
         Reload();
+        SelectedItem = null;
         _notifications.Notify(
             _strings.Format("Instances_RemovedFormat", instance.Name),
             null,
             NotificationSeverity.Informational
         );
+        return true;
     }
 
-    public void ConfirmRename(GameInstance instance, string newName)
+    public void ConfirmRename(string newName)
     {
-        ArgumentNullException.ThrowIfNull(instance);
+        if (SelectedInstance is not { } instance)
+        {
+            return;
+        }
 
         string candidate = InstanceNaming.Normalize(newName);
         InstanceNameIssue issue = InstanceNaming.Validate(candidate);
@@ -181,6 +224,23 @@ internal sealed partial class InstancesViewModel : ObservableObject
         }
 
         Reload();
+        GameInstance renamed = instance with
+        {
+            Name = candidate,
+            InstallDirectory = Path.Combine(
+                Path.GetDirectoryName(instance.InstallDirectory) ?? string.Empty,
+                candidate
+            ),
+        };
+        SelectedItem = new InstanceItemViewModel(
+            _instances
+                .Load()
+                .FirstOrDefault(i =>
+                    string.Equals(i.Name, candidate, StringComparison.OrdinalIgnoreCase)
+                )
+                ?? renamed,
+            _strings
+        );
         _notifications.Notify(
             _strings.Format("Instances_RenamedFormat", candidate),
             null,

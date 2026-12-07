@@ -6,37 +6,6 @@
     xmlns:vm="using:StarportAlliance.StarCrewLauncher.Features.Download"
     xmlns:i18n="using:StarportAlliance.StarCrewLauncher.Markup"
 >
-    <Page.Resources>
-        <Style x:Key="TagInfoBadgeStyle" TargetType="InfoBadge">
-            <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
-            <Setter
-                Property="Foreground"
-                Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
-            />
-            <Setter Property="FontSize" Value="{ThemeResource InfoBadgeValueFontSize}" />
-            <Setter Property="Padding" Value="8,1,8,2" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="InfoBadge">
-                        <Grid
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="{StaticResource ControlCornerRadius}"
-                        >
-                            <ContentPresenter
-                                Margin="{TemplateBinding Padding}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Content="{TemplateBinding Tag}"
-                                Foreground="{TemplateBinding Foreground}"
-                                TextWrapping="NoWrap"
-                            />
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </Page.Resources>
     <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto">
         <Grid Padding="24,0,24,24">
             <StackPanel MaxWidth="1000" HorizontalAlignment="Stretch" Spacing="4">
