@@ -58,7 +58,11 @@ StarportAlliance.StarCrewLauncher/
 
 ## UI / UX 设计规范
 
-- 除非另有要求或是大批量的重复数据，否则所有的 `SettingsCard` / `SettingExpander`（Expander 的 item 除外）都必须添加适当的 Icon，可点击的 Card 还必须要额外添加 ActionIcon。
+- 除非另有要求或是大批量的重复数据，否则所有的 `SettingsCard` / `SettingExpander` 都必须添加适当的 HeaderIcon，可点击的 Card 还必须要额外添加 ActionIcon。
+  - `SettingExpander` 的 Item 例外，其不应添加 HeaderIcon。
+- 页面标题按布局分为两种写法：
+  - 单栏布局（内容区以 `MaxWidth="1000"` 居中）：标题与内容共用同一水平容器，即外层 `Grid Padding="24,0,24,0"` 内套 `MaxWidth="1000"`。
+  - 双栏布局（左侧分区导航 + 右侧内容）：标题用 `Margin="24,16,24,12"` 贴整页左侧、横跨两栏上方，不参与内容居中。
 
 ## 注释与文档
 

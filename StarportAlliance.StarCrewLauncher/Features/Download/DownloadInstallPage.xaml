@@ -48,23 +48,26 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <BreadcrumbBar
-            x:Name="TitleBreadcrumb"
-            Grid.Row="0"
-            Margin="14,16,24,8"
-            ItemClicked="TitleBreadcrumb_ItemClicked"
-        >
-            <BreadcrumbBar.ItemTemplate>
-                <DataTemplate x:DataType="x:String">
-                    <TextBlock
-                        Margin="10,0"
-                        Style="{StaticResource TitleTextBlockStyle}"
-                        Text="{x:Bind}"
-                        TextTrimming="CharacterEllipsis"
-                    />
-                </DataTemplate>
-            </BreadcrumbBar.ItemTemplate>
-        </BreadcrumbBar>
+        <Grid Grid.Row="0" Padding="24,0,24,0">
+            <Grid MaxWidth="1000" HorizontalAlignment="Stretch">
+                <BreadcrumbBar
+                    x:Name="TitleBreadcrumb"
+                    Margin="0,16,0,8"
+                    ItemClicked="TitleBreadcrumb_ItemClicked"
+                >
+                    <BreadcrumbBar.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <TextBlock
+                                Margin="0,0,10,0"
+                                Style="{StaticResource TitleTextBlockStyle}"
+                                Text="{x:Bind}"
+                                TextTrimming="CharacterEllipsis"
+                            />
+                        </DataTemplate>
+                    </BreadcrumbBar.ItemTemplate>
+                </BreadcrumbBar>
+            </Grid>
+        </Grid>
 
         <ScrollViewer x:Name="ContentScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <Grid Padding="24,0,24,24">
