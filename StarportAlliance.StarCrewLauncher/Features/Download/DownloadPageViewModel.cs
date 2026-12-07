@@ -139,7 +139,14 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         }
 
         SelectedVersion = item.Entry;
-        InstanceName = _strings.Format("Install_DefaultInstanceNameFormat", item.VersionLabel);
+        string baseName = _strings.GetString("Install_DefaultInstanceName");
+        string name = baseName;
+        for (int index = 2; _instances.IsNameTaken(name); index++)
+        {
+            name = $"{baseName} {index}";
+        }
+
+        InstanceName = name;
         return true;
     }
 

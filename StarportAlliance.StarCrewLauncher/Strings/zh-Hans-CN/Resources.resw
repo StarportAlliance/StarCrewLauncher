@@ -677,8 +677,8 @@
   <data name="Install_CheckingSize" xml:space="preserve">
     <value>准备中...</value>
   </data>
-  <data name="Install_DefaultInstanceNameFormat" xml:space="preserve">
-    <value>Among Us {0}</value>
+  <data name="Install_DefaultInstanceName" xml:space="preserve">
+    <value>新的 Among Us 实例</value>
   </data>
   <data name="Install_DepotUnavailable" xml:space="preserve">
     <value>当前账号未购买 Among Us，请登录已购买账号下载。</value>
