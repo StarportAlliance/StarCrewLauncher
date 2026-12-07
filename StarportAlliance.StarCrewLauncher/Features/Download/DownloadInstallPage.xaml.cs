@@ -167,19 +167,13 @@ public sealed partial class DownloadInstallPage : Page
             return;
         }
 
-        if (!await viewModel.HasValidSessionAsync())
-        {
-            await ShowLoginRequiredAsync();
-            return;
-        }
-
         ProgressBar bar = new()
         {
             Minimum = 0,
             Maximum = 100,
             IsIndeterminate = true,
         };
-        TextBlock status = new() { Text = _strings.GetString("Install_CheckingSize") };
+        TextBlock status = new() { Text = _strings.GetString("Install_CheckingAccount") };
         TextBlock eta = new() { HorizontalAlignment = HorizontalAlignment.Right };
         Grid statusRow = new();
         statusRow.ColumnDefinitions.Add(
@@ -221,15 +215,20 @@ public sealed partial class DownloadInstallPage : Page
         });
 
         Task<ContentDialogResult> showing = progressDialog.ShowAsync().AsTask();
-        GameInstallResult result;
+        GameInstallResult? result = null;
+        bool needsLogin = false;
         try
         {
-            result = await viewModel.InstallAsync(
-                entry,
-                viewModel.InstanceName,
-                reporter,
-                cts.Token
-            );
+            needsLogin = await viewModel.ValidateSessionAsync(cts.Token);
+            if (!needsLogin && !cts.IsCancellationRequested)
+            {
+                result = await viewModel.InstallAsync(
+                    entry,
+                    viewModel.InstanceName,
+                    reporter,
+                    cts.Token
+                );
+            }
         }
         finally
         {
@@ -238,9 +237,15 @@ public sealed partial class DownloadInstallPage : Page
 
         await showing;
 
-        if (result.IsSuccess)
+        if (result is { IsSuccess: true })
         {
             _navigation.GoBack();
+            return;
+        }
+
+        if (needsLogin && !cts.IsCancellationRequested)
+        {
+            await ShowLoginRequiredAsync();
         }
     }
 

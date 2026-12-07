@@ -244,14 +244,14 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         }
     }
 
-    public Task<bool> ValidateSessionAsync()
+    public Task<bool> ValidateSessionAsync(CancellationToken cancellationToken = default)
     {
         if (_sessionCheck is { } inFlight)
         {
             return inFlight;
         }
 
-        Task<bool> task = ValidateSessionCoreAsync();
+        Task<bool> task = ValidateSessionCoreAsync(cancellationToken);
         if (task.IsCompleted)
         {
             return task;
@@ -293,9 +293,11 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         _loginExpired = false;
     }
 
-    private async Task<bool> ValidateSessionCoreAsync()
+    private async Task<bool> ValidateSessionCoreAsync(CancellationToken cancellationToken)
     {
-        using CancellationTokenSource cts = new();
+        using CancellationTokenSource cts = CancellationTokenSource.CreateLinkedTokenSource(
+            cancellationToken
+        );
         _sessionCheckCts = cts;
         try
         {
@@ -381,8 +383,6 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         AccountName = null;
         _settings.Save(_settings.Load() with { SteamAccountName = null });
     }
-
-    public async Task<bool> HasValidSessionAsync() => !await ValidateSessionAsync();
 
     public async Task LogoutAsync()
     {

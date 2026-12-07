@@ -672,10 +672,13 @@
     <value>登出</value>
   </data>
   <data name="Install_Cancelled" xml:space="preserve">
-    <value>下载已取消。</value>
+    <value>已取消下载。</value>
+  </data>
+  <data name="Install_CheckingAccount" xml:space="preserve">
+    <value>正在校验账号信息...</value>
   </data>
   <data name="Install_CheckingSize" xml:space="preserve">
-    <value>准备中...</value>
+    <value>正在准备下载...</value>
   </data>
   <data name="Install_DefaultInstanceName" xml:space="preserve">
     <value>新的 Among Us 实例</value>
