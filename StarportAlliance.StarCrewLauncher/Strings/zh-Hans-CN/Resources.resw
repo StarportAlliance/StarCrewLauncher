@@ -231,6 +231,16 @@
   <data name="Appearance_FontDefault" xml:space="preserve">
     <value>系统默认</value>
   </data>
+  <data name="Appearance_FontHighDpiOptimizeCard" xml:space="preserve">
+    <value>优化高 DPI 下文字显示效果</value>
+  </data>
+  <data name="Appearance_FontHighDpiOptimizeCardDescription" xml:space="preserve">
+    <value>放大界面字号以减轻非 100% 缩放下文字模糊的问题。这可能改变/破坏部分组件排版。
+这是 WinUI 的问题，我们只能缓解而无法彻底修复。</value>
+  </data>
+  <data name="Appearance_FontHighDpiOptimizeCardIssueLink" xml:space="preserve">
+    <value>如果你对此感到不满，请点击链接在 issue 下炮轰 Microslop。</value>
+  </data>
   <data name="Appearance_FontResetAutomationName" xml:space="preserve">
     <value>重置显示字体</value>
   </data>

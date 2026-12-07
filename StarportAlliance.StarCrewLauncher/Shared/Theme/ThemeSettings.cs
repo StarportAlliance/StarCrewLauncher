@@ -6,6 +6,7 @@ internal sealed class ThemeSettings
     public const string LightAccentColorKey = "LightAccentColor";
     public const string DarkAccentColorKey = "DarkAccentColor";
     public const string DisplayFontKey = "DisplayFont";
+    public const string OptimizeHighDpiTextKey = "OptimizeHighDpiText";
     public const string BackgroundKey = "BackgroundKind";
     public const string SolidBackgroundColorKey = "SolidBackgroundColor";
     public const string SolidBackgroundFollowsThemeKey = "SolidBackgroundFollowsTheme";
@@ -32,6 +33,8 @@ internal sealed class ThemeSettings
     public event EventHandler? AccentColorsChanged;
 
     public event EventHandler? DisplayFontChanged;
+
+    public event EventHandler? OptimizeHighDpiTextChanged;
 
     public event EventHandler? ScrimTintOpacityChanged;
 
@@ -70,6 +73,12 @@ internal sealed class ThemeSettings
     {
         get => LoadDisplayFont();
         set => SaveDisplayFont(value);
+    }
+
+    public bool OptimizeHighDpiText
+    {
+        get => LoadOptimizeHighDpiText();
+        set => SaveOptimizeHighDpiText(value);
     }
 
     public BackgroundKind Background
@@ -226,6 +235,30 @@ internal sealed class ThemeSettings
         }
 
         DisplayFontChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private bool LoadOptimizeHighDpiText() =>
+        _store.TryGetValue(OptimizeHighDpiTextKey, out object? raw)
+        && raw is bool optimize
+        && optimize;
+
+    private void SaveOptimizeHighDpiText(bool optimize)
+    {
+        if (LoadOptimizeHighDpiText() == optimize)
+        {
+            return;
+        }
+
+        if (optimize)
+        {
+            _store[OptimizeHighDpiTextKey] = true;
+        }
+        else
+        {
+            _store.Remove(OptimizeHighDpiTextKey);
+        }
+
+        OptimizeHighDpiTextChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private BackgroundKind LoadBackground()
