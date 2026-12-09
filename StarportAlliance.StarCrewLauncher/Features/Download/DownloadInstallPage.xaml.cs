@@ -16,6 +16,8 @@ namespace StarportAlliance.StarCrewLauncher.Features.Download;
 public sealed partial class DownloadInstallPage : Page
 {
     private readonly AppStrings _strings = App.Services.GetRequiredService<AppStrings>();
+    private readonly ByteFormatter _byteFormatter =
+        App.Services.GetRequiredService<ByteFormatter>();
     private readonly FrameNavigationService _navigation =
         App.Services.GetRequiredService<FrameNavigationService>();
 
@@ -183,7 +185,7 @@ public sealed partial class DownloadInstallPage : Page
         statusRow.Children.Add(status);
         statusRow.Children.Add(eta);
         Grid.SetColumn(eta, 1);
-        DownloadProgressFooter footer = new(_strings);
+        DownloadProgressFooter footer = new(_strings, _byteFormatter);
         footer.Root.Opacity = 0;
         ContentDialog progressDialog = ContentDialogFactory.Create(
             XamlRoot,

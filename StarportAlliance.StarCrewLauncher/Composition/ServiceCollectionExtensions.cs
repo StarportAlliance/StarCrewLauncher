@@ -57,8 +57,10 @@ internal static class ServiceCollectionExtensions
     {
         services.AddSingleton(new VersionCacheSettings(store));
         services.AddSingleton(new NetworkSettings(store));
+        services.AddSingleton(new UnitSettings(store));
         services.AddSingleton<ThemeSettings>(_ => new ThemeSettings(store));
         services.AddSingleton<AppStrings>();
+        services.AddSingleton<ByteFormatter>();
         services.AddSingleton<LauncherSettingsStore>(sp => new LauncherSettingsStore(
             AppPaths.SettingsFile,
             sp.GetRequiredService<ILogger<LauncherSettingsStore>>()

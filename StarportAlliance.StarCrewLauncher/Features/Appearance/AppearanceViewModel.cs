@@ -5,6 +5,7 @@ using StarportAlliance.StarCrewLauncher.Platform;
 using StarportAlliance.StarCrewLauncher.Shared.Abstractions;
 using StarportAlliance.StarCrewLauncher.Shared.Models;
 using StarportAlliance.StarCrewLauncher.Shared.Services;
+using StarportAlliance.StarCrewLauncher.Shared.Settings;
 using StarportAlliance.StarCrewLauncher.Shared.Theme;
 using StarportAlliance.StarCrewLauncher.Shell;
 
@@ -15,6 +16,7 @@ internal sealed partial class AppearanceViewModel : ObservableObject
     private const string DefaultSolidBackgroundColor = "#808080";
 
     private readonly ThemeSettings _themeSettings;
+    private readonly UnitSettings _unitSettings;
     private readonly IBackdropSupport _backdropSupport;
     private readonly BackgroundImageStore _imageStore;
     private readonly IFilePickerService _filePicker;
@@ -26,6 +28,7 @@ internal sealed partial class AppearanceViewModel : ObservableObject
 
     public AppearanceViewModel(
         ThemeSettings themeSettings,
+        UnitSettings unitSettings,
         SystemFontCatalog fontCatalog,
         AppStrings strings,
         IBackdropSupport backdropSupport,
@@ -36,6 +39,7 @@ internal sealed partial class AppearanceViewModel : ObservableObject
     )
     {
         ArgumentNullException.ThrowIfNull(themeSettings);
+        ArgumentNullException.ThrowIfNull(unitSettings);
         ArgumentNullException.ThrowIfNull(fontCatalog);
         ArgumentNullException.ThrowIfNull(strings);
         ArgumentNullException.ThrowIfNull(backdropSupport);
@@ -45,6 +49,7 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(restarter);
 
         _themeSettings = themeSettings;
+        _unitSettings = unitSettings;
         _backdropSupport = backdropSupport;
         _imageStore = imageStore;
         _filePicker = filePicker;
@@ -419,6 +424,38 @@ internal sealed partial class AppearanceViewModel : ObservableObject
                 2 => LaunchButtonSize.ExtraLarge,
                 _ => LaunchButtonSize.Large,
             };
+    }
+
+    public int StorageUnitIndex
+    {
+        get => _unitSettings.StorageUnit == StorageSizeUnit.Binary ? 1 : 0;
+        set
+        {
+            StorageSizeUnit unit = value == 1 ? StorageSizeUnit.Binary : StorageSizeUnit.Decimal;
+            if (unit == _unitSettings.StorageUnit)
+            {
+                return;
+            }
+
+            _unitSettings.StorageUnit = unit;
+            OnPropertyChanged(nameof(StorageUnitIndex));
+        }
+    }
+
+    public int TransferUnitIndex
+    {
+        get => _unitSettings.TransferUnit == TransferDataUnit.Bytes ? 1 : 0;
+        set
+        {
+            TransferDataUnit unit = value == 1 ? TransferDataUnit.Bytes : TransferDataUnit.Bits;
+            if (unit == _unitSettings.TransferUnit)
+            {
+                return;
+            }
+
+            _unitSettings.TransferUnit = unit;
+            OnPropertyChanged(nameof(TransferUnitIndex));
+        }
     }
 
     [RelayCommand]

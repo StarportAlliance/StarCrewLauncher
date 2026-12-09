@@ -20,6 +20,7 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
     private readonly SddClient _sdd;
     private readonly INotificationService _notifications;
     private readonly AppStrings _strings;
+    private readonly ByteFormatter _byteFormatter;
     private CancellationTokenSource? _sessionCheckCts;
     private Task<bool>? _sessionCheck;
     private bool _loginExpired;
@@ -32,7 +33,8 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         DownloadCoordinator coordinator,
         SddClient sdd,
         INotificationService notifications,
-        AppStrings strings
+        AppStrings strings,
+        ByteFormatter byteFormatter
     )
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -43,6 +45,7 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(sdd);
         ArgumentNullException.ThrowIfNull(notifications);
         ArgumentNullException.ThrowIfNull(strings);
+        ArgumentNullException.ThrowIfNull(byteFormatter);
         _settings = settings;
         _instances = instances;
         _catalog = catalog;
@@ -51,6 +54,7 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         _sdd = sdd;
         _notifications = notifications;
         _strings = strings;
+        _byteFormatter = byteFormatter;
 
         AccountName = _settings.Load().SteamAccountName;
         Items = [];
@@ -88,7 +92,7 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
             ? _strings.Format(
                 "DownloadBase_PublishedAtWithSizeFormat",
                 publishedAt,
-                ByteFormat.Describe(size)
+                _byteFormatter.Describe(size)
             )
             : _strings.Format("DownloadBase_PublishedAtFormat", publishedAt);
     }

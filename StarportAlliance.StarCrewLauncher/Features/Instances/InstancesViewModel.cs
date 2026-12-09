@@ -18,6 +18,7 @@ internal sealed partial class InstancesViewModel : ObservableObject
     private readonly INotificationService _notifications;
     private readonly INavigationService _navigation;
     private readonly AppStrings _strings;
+    private readonly ByteFormatter _byteFormatter;
 
     public InstancesViewModel(
         InstanceCatalog instances,
@@ -25,7 +26,8 @@ internal sealed partial class InstancesViewModel : ObservableObject
         ExternalLauncher externalLauncher,
         INotificationService notifications,
         INavigationService navigation,
-        AppStrings strings
+        AppStrings strings,
+        ByteFormatter byteFormatter
     )
     {
         ArgumentNullException.ThrowIfNull(instances);
@@ -34,12 +36,14 @@ internal sealed partial class InstancesViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(notifications);
         ArgumentNullException.ThrowIfNull(navigation);
         ArgumentNullException.ThrowIfNull(strings);
+        ArgumentNullException.ThrowIfNull(byteFormatter);
         _instances = instances;
         _settings = settings;
         _externalLauncher = externalLauncher;
         _notifications = notifications;
         _navigation = navigation;
         _strings = strings;
+        _byteFormatter = byteFormatter;
 
         Items = [];
         HasInstances = false;
@@ -101,7 +105,7 @@ internal sealed partial class InstancesViewModel : ObservableObject
             return;
         }
 
-        DetailStorageText = bytes is { } size ? ByteFormat.Describe(size) : "—";
+        DetailStorageText = bytes is { } size ? _byteFormatter.Describe(size) : "—";
     }
 
     private static long? MeasureDirectory(string directory)

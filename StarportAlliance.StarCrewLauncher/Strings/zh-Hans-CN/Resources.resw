@@ -346,6 +346,33 @@
   <data name="Appearance_HomeLaunchButtonSizeExtraLarge" xml:space="preserve">
     <value>超大</value>
   </data>
+  <data name="Appearance_UnitSectionTitle" xml:space="preserve">
+    <value>单位</value>
+  </data>
+  <data name="Appearance_StorageUnitCard" xml:space="preserve">
+    <value>存储大小单位</value>
+  </data>
+  <data name="Appearance_StorageUnitCardDescription" xml:space="preserve">
+    <value>选择文件大小显示的单位进制。十进制按 1000 进制（例如 MB），二进制按 1024 进制（例如 MiB）。</value>
+  </data>
+  <data name="Appearance_StorageUnitDecimal" xml:space="preserve">
+    <value>十进制</value>
+  </data>
+  <data name="Appearance_StorageUnitBinary" xml:space="preserve">
+    <value>二进制</value>
+  </data>
+  <data name="Appearance_TransferUnitCard" xml:space="preserve">
+    <value>传输数据单位</value>
+  </data>
+  <data name="Appearance_TransferUnitCardDescription" xml:space="preserve">
+    <value>选择下载速度显示的单位。一个比较能听懂的说法是 Bit 对应 Mbps，Byte 对应 MB/s，而 1 MB/s = 8 Mbps。</value>
+  </data>
+  <data name="Appearance_TransferUnitBits" xml:space="preserve">
+    <value>Bit</value>
+  </data>
+  <data name="Appearance_TransferUnitBytes" xml:space="preserve">
+    <value>Byte</value>
+  </data>
   <data name="Logging_EnableToggleOff" xml:space="preserve">
     <value>关</value>
   </data>

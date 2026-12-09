@@ -8,6 +8,7 @@ namespace StarportAlliance.StarCrewLauncher.Features.Download.Controls;
 internal sealed class DownloadProgressFooter
 {
     private readonly AppStrings _strings;
+    private readonly ByteFormatter _byteFormatter;
     private readonly TextBlock _speed;
     private readonly TextBlock _totals;
     private double _lastBytes;
@@ -15,10 +16,12 @@ internal sealed class DownloadProgressFooter
     private long _lastMeasuredAt;
     private long _startedAt;
 
-    internal DownloadProgressFooter(AppStrings strings)
+    internal DownloadProgressFooter(AppStrings strings, ByteFormatter byteFormatter)
     {
         ArgumentNullException.ThrowIfNull(strings);
+        ArgumentNullException.ThrowIfNull(byteFormatter);
         _strings = strings;
+        _byteFormatter = byteFormatter;
         _speed = new TextBlock { Text = strings.GetString("Progress_MeasuringSpeed") };
         _totals = new TextBlock { Text = strings.GetString("Progress_CheckingSize") };
         Grid grid = new() { Margin = new Thickness(0, 4, 0, 0) };
@@ -48,15 +51,15 @@ internal sealed class DownloadProgressFooter
         if (_lastMeasuredAt > 0 && now > _lastMeasuredAt)
         {
             double bytesPerSecond = (downloaded - _lastBytes) * 1000.0 / (now - _lastMeasuredAt);
-            _speed.Text = ByteFormat.Rate(bytesPerSecond);
+            _speed.Text = _byteFormatter.Rate(bytesPerSecond);
         }
 
         _lastBytes = downloaded;
         _lastMeasuredAt = now;
         _totals.Text = _strings.Format(
             "Progress_TotalsFormat",
-            ByteFormat.Describe(downloaded),
-            ByteFormat.Describe(total)
+            _byteFormatter.Describe(downloaded),
+            _byteFormatter.Describe(total)
         );
 
         if (_startedAt == 0)
