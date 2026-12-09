@@ -4,7 +4,7 @@ using StarportAlliance.StarCrewLauncher.Shared.Theme;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Appearance;
 
-public sealed class HexColorConverter : IValueConverter
+internal sealed class HexColorConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {

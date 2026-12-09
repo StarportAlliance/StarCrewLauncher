@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Data;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Appearance;
 
-public sealed class TintOpacityPercentConverter : IValueConverter
+internal sealed class TintOpacityPercentConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {

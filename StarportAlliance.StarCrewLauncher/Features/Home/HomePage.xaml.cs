@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Home;
 
-public sealed partial class HomePage : Page
+internal sealed partial class HomePage : Page
 {
     public HomePage()
     {

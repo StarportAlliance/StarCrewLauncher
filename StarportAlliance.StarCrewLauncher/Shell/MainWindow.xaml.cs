@@ -11,7 +11,7 @@ using StarportAlliance.StarCrewLauncher.Shared.Theme;
 
 namespace StarportAlliance.StarCrewLauncher.Shell;
 
-public sealed partial class MainWindow : Window
+internal sealed partial class MainWindow : Window
 {
     private readonly FrameNavigationService _navigation;
     private readonly IFilePickerService _filePicker;

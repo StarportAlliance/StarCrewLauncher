@@ -8,7 +8,7 @@ using StarportAlliance.StarCrewLauncher.Shell.Dialogs;
 
 namespace StarportAlliance.StarCrewLauncher.Features.About;
 
-public sealed partial class AboutPage : Page
+internal sealed partial class AboutPage : Page
 {
     private readonly AppStrings _strings = App.Services.GetRequiredService<AppStrings>();
 

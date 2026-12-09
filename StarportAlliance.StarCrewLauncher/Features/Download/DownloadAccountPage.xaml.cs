@@ -14,7 +14,7 @@ using StarportAlliance.StarCrewLauncher.Shell.Dialogs;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Download;
 
-public sealed partial class DownloadAccountPage : Page
+internal sealed partial class DownloadAccountPage : Page
 {
     private readonly AppStrings _strings = App.Services.GetRequiredService<AppStrings>();
 

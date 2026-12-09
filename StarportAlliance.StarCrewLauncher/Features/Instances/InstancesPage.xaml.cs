@@ -9,7 +9,7 @@ using StarportAlliance.StarCrewLauncher.Shell;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Instances;
 
-public sealed partial class InstancesPage : Page
+internal sealed partial class InstancesPage : Page
 {
     private readonly FrameNavigationService _navigation =
         App.Services.GetRequiredService<FrameNavigationService>();

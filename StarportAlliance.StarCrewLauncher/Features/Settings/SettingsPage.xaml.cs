@@ -8,7 +8,7 @@ using StarportAlliance.StarCrewLauncher.Shell;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Settings;
 
-public sealed partial class SettingsPage : Page
+internal sealed partial class SettingsPage : Page
 {
     private readonly FrameNavigationService _navigation;
     private bool _initialNavigated;

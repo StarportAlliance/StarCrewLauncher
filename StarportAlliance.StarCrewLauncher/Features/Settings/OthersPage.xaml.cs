@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Settings;
 
-public sealed partial class OthersPage : Page
+internal sealed partial class OthersPage : Page
 {
     public OthersPage()
     {

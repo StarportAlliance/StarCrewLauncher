@@ -1,13 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
 using StarportAlliance.StarCrewLauncher.Features.About;
 using StarportAlliance.StarCrewLauncher.Features.Appearance;
-using StarportAlliance.StarCrewLauncher.Features.Appearance.Models;
 using StarportAlliance.StarCrewLauncher.Features.Download;
 using StarportAlliance.StarCrewLauncher.Features.Download.Models;
-using StarportAlliance.StarCrewLauncher.Features.Home;
 using StarportAlliance.StarCrewLauncher.Features.Instances;
 using StarportAlliance.StarCrewLauncher.Features.Instances.Models;
-using StarportAlliance.StarCrewLauncher.Features.Settings;
 using StarportAlliance.StarCrewLauncher.Platform;
 using StarportAlliance.StarCrewLauncher.Platform.Models;
 using StarportAlliance.StarCrewLauncher.Shell;
@@ -15,107 +12,9 @@ using StarportAlliance.StarCrewLauncher.Shell;
 [assembly: SuppressMessage(
     "Maintainability",
     "CA1515:TypesCanBeMadeInternal",
-    Justification = "XAML 代码隐藏类按 WinUI 约定保持 public。",
+    Justification = "XAML 编译器生成的 XamlTypeInfo.g.cs 将 App 声明为 public partial，代码隐藏必须与之保持一致。",
     Scope = "type",
     Target = "~T:StarportAlliance.StarCrewLauncher.App"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "同上：XAML 代码隐藏类保持 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Shell.MainWindow"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "同上：XAML 代码隐藏类保持 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Settings.SettingsPage"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "同上：XAML 代码隐藏类保持 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Appearance.AppearancePage"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "同上：XAML 代码隐藏类保持 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Settings.OthersPage"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "同上：XAML 代码隐藏类保持 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.About.AboutPage"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "同上：XAML 代码隐藏类保持 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Home.HomePage"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "同上：XAML 代码隐藏类保持 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Instances.InstancesPage"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "同上：XAML 代码隐藏类保持 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Instances.InstanceDetailPage"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "同上：XAML 代码隐藏类保持 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Download.DownloadPage"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "同上：XAML 代码隐藏类保持 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Download.DownloadBasePage"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "同上：XAML 代码隐藏类保持 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Download.DownloadAccountPage"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "同上：XAML 代码隐藏类保持 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Download.DownloadInstallPage"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "XAML 资源需要实例化，类型必须 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Appearance.HexColorConverter"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "XAML 资源需要实例化，类型必须 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Appearance.TintOpacityPercentConverter"
 )]
 [assembly: SuppressMessage(
     "Design",
@@ -151,13 +50,6 @@ using StarportAlliance.StarCrewLauncher.Shell;
     Justification = "启动期任何异常都必须弹窗告知并退出，此时日志尚未初始化。",
     Scope = "member",
     Target = "~M:StarportAlliance.StarCrewLauncher.App.#ctor"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "XAML 的 x:DataType 需要 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Appearance.Models.FontOption"
 )]
 [assembly: SuppressMessage(
     "Security",

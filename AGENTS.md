@@ -19,7 +19,6 @@ dotnet husky install
 
 ## 新增代码铁律
 
-- 业务类型默认 `internal`（CA1515）；XAML 代码隐藏类保持 `public`。
 - 压制分析器一律登记到 `GlobalSuppressions.cs` 并写清理由，禁止散落 `#pragma`。
 - `Shared` 不得依赖 `Features`、`Shell` 或 `Platform`；ViewModel 不得依赖 `Microsoft.UI.Xaml`。
 - `Features` 可依赖 `Shared`、`Platform` 和 Shell 抽象/对话框，不得依赖其他功能的页面或 ViewModel。

@@ -13,7 +13,7 @@ using StarportAlliance.StarCrewLauncher.Shell.Dialogs;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Download;
 
-public sealed partial class DownloadInstallPage : Page
+internal sealed partial class DownloadInstallPage : Page
 {
     private readonly AppStrings _strings = App.Services.GetRequiredService<AppStrings>();
     private readonly ByteFormatter _byteFormatter =

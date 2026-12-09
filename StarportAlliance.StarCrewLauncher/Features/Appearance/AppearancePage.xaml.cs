@@ -7,7 +7,7 @@ using StarportAlliance.StarCrewLauncher.Shell;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Appearance;
 
-public sealed partial class AppearancePage : Page
+internal sealed partial class AppearancePage : Page
 {
     private HighContrastWatcher? _highContrast;
     private BackgroundCardViewModel? _customCard;

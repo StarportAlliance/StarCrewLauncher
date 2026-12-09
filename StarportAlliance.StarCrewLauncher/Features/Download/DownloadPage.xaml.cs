@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Download;
 
-public sealed partial class DownloadPage : Page
+internal sealed partial class DownloadPage : Page
 {
     public DownloadPage()
     {

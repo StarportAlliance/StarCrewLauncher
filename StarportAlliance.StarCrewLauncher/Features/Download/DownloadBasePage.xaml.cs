@@ -12,7 +12,7 @@ using StarportAlliance.StarCrewLauncher.Shell.Dialogs;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Download;
 
-public sealed partial class DownloadBasePage : Page
+internal sealed partial class DownloadBasePage : Page
 {
     private readonly AppStrings _strings = App.Services.GetRequiredService<AppStrings>();
     private readonly FrameNavigationService _navigation =
