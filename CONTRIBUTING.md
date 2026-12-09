@@ -19,3 +19,27 @@ Commit 规则只针对向主分支直接添加的代码。除非您被维护者�
 - Pull Request 标题同样遵循 Conventional Commits 规范 (`fix:`、`feat:` 等)。
 - 目前，仓库暂未推出 Pull Request Template，您只需总结好您的 Pull Request 有哪些变更即可。
 - 不要在一个 PR 中同时提交多个不相关的功能或修改，每个 Pull Request 尽量只围绕一个可独立验收的目标。
+
+## 签名 MSIX 包
+
+MSIX 包需要签名，否则 App Installer 会阻止安装。但很遗憾，我们目前做不到使用受信任的签名证书签名 StarCrewLauncher，因而我们使用自签 + 手动信任方案：
+
+首先 `cd` 到项目根目录，然后使用以下命令生成自签证书：
+
+```powershell
+$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Starport Alliance" -FriendlyName "StarCrewLauncher" -CertStoreLocation Cert:\CurrentUser\My -KeyExportPolicy Exportable -NotAfter (Get-Date).AddYears(3)
+New-Item -ItemType Directory -Force .certs | Out-Null
+Export-PfxCertificate -Cert $cert -FilePath .certs\StarCrewLauncher.pfx -Password (Read-Host -AsSecureString "PFX 密码")
+Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)"
+```
+
+该命令将会要求你输入 PFX 密码，用于加密导出的证书文件，这是您自行输入的，通常使用随机生成的至少 10 位密码以保证安全性。请保管好此密码，在打包时脚本会要求您输入以解密证书文件。\
+完成后，脚本会在 `.certs` 目录下生成一个有效期为 3 年的自签证书文件 `StarCrewLauncher.pfx`，打包脚本会自动使用 `.certs` 目录下的该证书文件进行签名。\
+3 年有效期是为了保障安全性同时降低了用户手动更新证书的频率的平衡之选，如果您希望更长或更短调整上述命令中 `.AddYears(3)` 为您需要的值即可。
+
+自签名的 MSIX 仍需用户手动信任证书，否则 App Installer 仍会阻止安装。\
+您可以选择在分发 MSIX 时指引用户手动信任证书：
+```md
+(右键 MSIX 包文件) -> 属性 -> 数字签名 -> (点击`嵌入式签名`中的签名数据) -> (点击下方的详细信息) -> 查看证书 -> 安装证书 -> (选择本地计算机) -> 下一步 -> (选择`将所有的证书都放入下列存储`) -> 浏览 -> (选择`受信任人`) -> 下一步 -> 完成
+```
+通过这些操作可以最小权限安装 StarCrewLauncher 所使用的签名证书。如果你觉得这些步骤过于复杂，你可以选择在分发 MSIX 时再额外附带一份 `.cer` 证书（应与 MSIX 包在同一目录下），并改为指引用户手动信任该证书。这么做虽仍不能完全跳过安装步骤，但可直接跳到上述安装流程的`安装证书`步骤，相对而言要更简便。
