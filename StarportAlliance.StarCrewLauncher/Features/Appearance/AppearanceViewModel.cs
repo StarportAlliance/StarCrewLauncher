@@ -65,13 +65,12 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         FontOptions = options;
         BuiltInBackgrounds =
         [
-            .. BuiltInBackgroundCatalog.All.Select(
-                background => new BuiltInBackgroundOptionViewModel(
-                    background,
-                    strings.GetString(background.NameKey),
-                    SelectBuiltInBackground
-                )
-            ),
+            .. BuiltInBackgroundCatalog.All.Select(background => new BackgroundCardViewModel(
+                background.Id,
+                strings.GetString(background.NameKey),
+                background.ImageSource,
+                SelectBuiltInBackground
+            )),
         ];
         _selectedFontOption =
             options.Find(option =>
@@ -153,7 +152,7 @@ internal sealed partial class AppearanceViewModel : ObservableObject
 
     public IReadOnlyList<FontOption> FontOptions { get; }
 
-    public IReadOnlyList<BuiltInBackgroundOptionViewModel> BuiltInBackgrounds { get; }
+    public IReadOnlyList<BackgroundCardViewModel> BuiltInBackgrounds { get; }
 
     public FontOption SelectedFontOption
     {
@@ -507,9 +506,9 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         }
     }
 
-    private void SelectBuiltInBackground(BuiltInBackgroundOptionViewModel option)
+    private void SelectBuiltInBackground(BackgroundCardViewModel card)
     {
-        _themeSettings.BuiltInBackgroundId = option.Id;
+        _themeSettings.BuiltInBackgroundId = card.Id;
         _themeSettings.UseCustomBackgroundImage = false;
         _themeSettings.Background = BackgroundKind.Image;
         MarkRestartNeeded();
@@ -552,14 +551,14 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         RaiseBackgroundChanged();
     }
 
-    private BuiltInBackgroundOptionViewModel SelectedBuiltInBackground =>
+    private BackgroundCardViewModel SelectedBuiltInBackground =>
         BuiltInBackgrounds.FirstOrDefault(option => option.IsSelected) ?? BuiltInBackgrounds[0];
 
     private void UpdateBuiltInBackgroundSelection()
     {
         string selectedId = BuiltInBackgroundCatalog.Resolve(_themeSettings.BuiltInBackgroundId).Id;
         bool useBuiltIn = IsBuiltInBackgroundImageSelected;
-        foreach (BuiltInBackgroundOptionViewModel option in BuiltInBackgrounds)
+        foreach (BackgroundCardViewModel option in BuiltInBackgrounds)
         {
             option.IsSelected = useBuiltIn && option.Id == selectedId;
             option.IsHighlighted = IsImageBackground && option.IsSelected;

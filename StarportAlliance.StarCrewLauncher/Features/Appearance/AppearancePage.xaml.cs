@@ -10,7 +10,7 @@ namespace StarportAlliance.StarCrewLauncher.Features.Appearance;
 public sealed partial class AppearancePage : Page
 {
     private HighContrastWatcher? _highContrast;
-    private CustomBackgroundImageCardViewModel? _customCard;
+    private BackgroundCardViewModel? _customCard;
 
     public AppearancePage()
     {
@@ -27,7 +27,7 @@ public sealed partial class AppearancePage : Page
         ViewModel = e.Parameter as AppearanceViewModel;
         if (ViewModel is not null)
         {
-            _customCard = new CustomBackgroundImageCardViewModel(ViewModel);
+            _customCard = new BackgroundCardViewModel(ViewModel);
             BackgroundImageCards = [.. ViewModel.BuiltInBackgrounds, _customCard];
         }
 

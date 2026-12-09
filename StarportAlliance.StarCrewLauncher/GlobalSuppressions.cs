@@ -129,7 +129,7 @@ using StarportAlliance.StarCrewLauncher.Shell;
     "CA1031:DoNotCatchGeneralExceptionTypes",
     Justification = "缩略图加载失败时留空，不影响背景本身。",
     Scope = "member",
-    Target = "~M:StarportAlliance.StarCrewLauncher.Features.Appearance.CustomBackgroundImageCardViewModel.UpdateThumbnailAsync"
+    Target = "~M:StarportAlliance.StarCrewLauncher.Features.Appearance.BackgroundCardViewModel.UpdateThumbnailAsync"
 )]
 [assembly: SuppressMessage(
     "Design",
@@ -158,13 +158,6 @@ using StarportAlliance.StarCrewLauncher.Shell;
     Justification = "XAML 的 x:DataType 需要 public。",
     Scope = "type",
     Target = "~T:StarportAlliance.StarCrewLauncher.Features.Appearance.Models.FontOption"
-)]
-[assembly: SuppressMessage(
-    "Maintainability",
-    "CA1515:TypesCanBeMadeInternal",
-    Justification = "XAML 的 x:DataType 需要 public。",
-    Scope = "type",
-    Target = "~T:StarportAlliance.StarCrewLauncher.Features.Appearance.BuiltInBackgroundOptionViewModel"
 )]
 [assembly: SuppressMessage(
     "Security",

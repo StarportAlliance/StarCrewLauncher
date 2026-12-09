@@ -13,76 +13,11 @@
         <views:TintOpacityPercentConverter x:Key="TintOpacityPercentConverter" />
         <controls:ContrastBrushConverter x:Key="ContrastBrushConverter" />
         <DataTemplate
-            x:Key="BuiltInBackgroundCardTemplate"
-            x:DataType="viewModels:BuiltInBackgroundOptionViewModel"
+            x:Key="BackgroundCardTemplate"
+            x:DataType="viewModels:BackgroundCardViewModel"
         >
             <Grid Height="190" MaxWidth="240">
-                <Button
-                    Padding="8"
-                    AutomationProperties.Name="{x:Bind DisplayName}"
-                    Command="{x:Bind SelectCommand}"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    VerticalAlignment="Stretch"
-                    VerticalContentAlignment="Center"
-                >
-                    <StackPanel Spacing="8">
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <RadioButton
-                                Margin="8,0,0,0"
-                                MinWidth="0"
-                                Padding="0"
-                                AutomationProperties.Name="{x:Bind DisplayName}"
-                                GroupName="LauncherBackgroundImage"
-                                IsChecked="{x:Bind IsSelected, Mode=OneWay}"
-                                IsHitTestVisible="False"
-                                IsTabStop="False"
-                            />
-                            <TextBlock
-                                Grid.Column="1"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind DisplayName, Mode=OneWay}"
-                                TextAlignment="Left"
-                                TextTrimming="CharacterEllipsis"
-                            />
-                        </Grid>
-                        <Rectangle Height="126" RadiusX="4" RadiusY="4">
-                            <Rectangle.Fill>
-                                <ImageBrush
-                                    ImageSource="{x:Bind ImageSource}"
-                                    Stretch="UniformToFill"
-                                />
-                            </Rectangle.Fill>
-                        </Rectangle>
-                    </StackPanel>
-                </Button>
-                <Border
-                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                    BorderThickness="2"
-                    CornerRadius="{ThemeResource ControlCornerRadius}"
-                    IsHitTestVisible="False"
-                    Visibility="{x:Bind IsSelected, Mode=OneWay}"
-                />
-                <Border
-                    BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
-                    BorderThickness="2"
-                    CornerRadius="{ThemeResource ControlCornerRadius}"
-                    IsHitTestVisible="False"
-                    Visibility="{x:Bind IsHighlighted, Mode=OneWay}"
-                />
-            </Grid>
-        </DataTemplate>
-        <DataTemplate
-            x:Key="CustomBackgroundCardTemplate"
-            x:DataType="views:CustomBackgroundImageCardViewModel"
-        >
-            <Grid Height="190" MaxWidth="240">
-                <Grid Visibility="{x:Bind HasCustomBackgroundImage, Mode=OneWay}">
+                <Grid Visibility="{x:Bind IsImageTile, Mode=OneWay}">
                     <Button
                         Padding="8"
                         AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
@@ -102,6 +37,7 @@
                                     Margin="8,0,0,0"
                                     MinWidth="0"
                                     Padding="0"
+                                    AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
                                     GroupName="LauncherBackgroundImage"
                                     IsChecked="{x:Bind IsSelected, Mode=OneWay}"
                                     IsHitTestVisible="False"
@@ -153,6 +89,7 @@
                         HorizontalContentAlignment="Center"
                         VerticalContentAlignment="Center"
                         Command="{x:Bind RemoveCommand}"
+                        Visibility="{x:Bind CanRemove, Mode=OneWay}"
                     >
                         <SymbolIcon Symbol="Delete" />
                     </Button>
@@ -164,7 +101,7 @@
                     VerticalAlignment="Stretch"
                     Command="{x:Bind AddCommand}"
                     VerticalContentAlignment="Center"
-                    Visibility="{x:Bind CanAddBackgroundImage, Mode=OneWay}"
+                    Visibility="{x:Bind IsAddTile, Mode=OneWay}"
                 >
                     <StackPanel Width="204" HorizontalAlignment="Center" Spacing="8">
                         <FontIcon FontSize="24" Glyph="&#xE710;" />
@@ -176,11 +113,6 @@
                 </Button>
             </Grid>
         </DataTemplate>
-        <views:BackgroundImageCardTemplateSelector
-            x:Key="BackgroundImageCardTemplateSelector"
-            BuiltInTemplate="{StaticResource BuiltInBackgroundCardTemplate}"
-            CustomTemplate="{StaticResource CustomBackgroundCardTemplate}"
-        />
     </Page.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid Padding="24,0,24,24">
@@ -534,7 +466,7 @@
                         >
                             <ItemsRepeater
                                 ItemsSource="{x:Bind BackgroundImageCards}"
-                                ItemTemplate="{StaticResource BackgroundImageCardTemplateSelector}"
+                                ItemTemplate="{StaticResource BackgroundCardTemplate}"
                             >
                                 <ItemsRepeater.Layout>
                                     <UniformGridLayout
