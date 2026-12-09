@@ -163,3 +163,17 @@ using StarportAlliance.StarCrewLauncher.Shell;
     Scope = "member",
     Target = "~M:StarportAlliance.StarCrewLauncher.Platform.ProcessRunner.RunAsync(StarportAlliance.StarCrewLauncher.Platform.Models.ExecutableCommand,System.IProgress{System.String},System.Threading.CancellationToken)"
 )]
+[assembly: SuppressMessage(
+    "Design",
+    "CA1031:DoNotCatchGeneralExceptionTypes",
+    Justification = "启动失败窗口创建失败时回退系统任务对话框，避免二次崩溃。",
+    Scope = "member",
+    Target = "~M:StarportAlliance.StarCrewLauncher.App.ShowStartupFailure(System.Exception)"
+)]
+[assembly: SuppressMessage(
+    "Design",
+    "CA1031:DoNotCatchGeneralExceptionTypes",
+    Justification = "剪贴板不可用时静默忽略，保持弹窗打开。",
+    Scope = "member",
+    Target = "~M:StarportAlliance.StarCrewLauncher.Shell.Dialogs.StartupFailureWindow.OnCopyClicked(System.Object,Microsoft.UI.Xaml.RoutedEventArgs)"
+)]

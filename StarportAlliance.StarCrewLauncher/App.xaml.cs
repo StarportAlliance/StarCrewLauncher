@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.Windows.AppLifecycle;
 using Microsoft.Windows.Storage;
 using Serilog;
@@ -12,6 +13,7 @@ using StarportAlliance.StarCrewLauncher.Features.Instances;
 using StarportAlliance.StarCrewLauncher.Platform;
 using StarportAlliance.StarCrewLauncher.Shared.Services;
 using StarportAlliance.StarCrewLauncher.Shared.Settings;
+using StarportAlliance.StarCrewLauncher.Shared.Theme;
 using StarportAlliance.StarCrewLauncher.Shell;
 using StarportAlliance.StarCrewLauncher.Shell.Dialogs;
 
@@ -22,6 +24,9 @@ public sealed partial class App : Application
     private const string MainInstanceKey = "StarCrewLauncher.Main";
 
     private MainWindow? _window;
+    private Exception? _startupFailure;
+    private IDictionary<string, object>? _settingsStore;
+    private bool _xamlReady;
 
     internal static IServiceProvider Services { get; private set; } = null!;
 
@@ -29,25 +34,31 @@ public sealed partial class App : Application
     {
         try
         {
-            IDictionary<string, object> store = CreateSettingsStore();
-            LoggingSettings loggingSettings = new LoggingSettings(store);
+            _settingsStore = CreateSettingsStore();
+            LoggingSettings loggingSettings = new(_settingsStore);
             LoggingBootstrap.Configure(loggingSettings);
             AttachGlobalExceptionHandlers();
 
             InitializeComponent();
-            Services = BuildServices(store, loggingSettings);
+            _xamlReady = true;
+            Services = BuildServices(_settingsStore, loggingSettings);
             Services.GetRequiredService<StarDepotDownloaderLocator>().Find();
             WriteStartupSummary();
         }
         catch (Exception ex)
         {
-            StartupFailureDialog.Show(ex);
-            Environment.Exit(1);
+            _startupFailure = ex;
         }
     }
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
+        if (_startupFailure is not null)
+        {
+            ShowStartupFailure(_startupFailure);
+            return;
+        }
+
         AppInstance mainInstance = AppInstance.FindOrRegisterForKey(MainInstanceKey);
         if (!mainInstance.IsCurrent)
         {
@@ -66,6 +77,41 @@ public sealed partial class App : Application
 
         _window = Services.GetRequiredService<MainWindow>();
         _window.Activate();
+    }
+
+    private void ShowStartupFailure(Exception exception)
+    {
+        try
+        {
+            if (!_xamlReady)
+            {
+                Current.Resources.MergedDictionaries.Add(new XamlControlsResources());
+            }
+
+            StartupFailureWindow window = new(exception, ResolveStartupFailureTheme());
+            window.Activate();
+            window.Closed += (_, _) => Environment.Exit(1);
+            return;
+        }
+        catch (Exception) { }
+
+        StartupFailureDialog.ShowFallback(exception);
+        Environment.Exit(1);
+    }
+
+    private ElementTheme ResolveStartupFailureTheme()
+    {
+        if (_settingsStore is null)
+        {
+            return ElementTheme.Default;
+        }
+
+        return new ThemeSettings(_settingsStore).Theme switch
+        {
+            AppTheme.Light => ElementTheme.Light,
+            AppTheme.Dark => ElementTheme.Dark,
+            _ => ElementTheme.Default,
+        };
     }
 
     private void AttachGlobalExceptionHandlers()

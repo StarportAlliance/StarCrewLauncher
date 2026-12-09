@@ -12,7 +12,7 @@ internal static class StartupFailureDialog
     private const uint UseHIconMain = 0x0002;
     private const int ErrorIconId = 32513;
 
-    public static void Show(Exception exception)
+    public static void ShowFallback(Exception exception)
     {
         ArgumentNullException.ThrowIfNull(exception);
 
@@ -42,7 +42,7 @@ internal static class StartupFailureDialog
                 Flags = AllowDialogCancellation | UseHIconMain,
                 WindowTitle = "StarCrew Launcher",
                 MainIcon = LoadIcon(0, ErrorIconId),
-                MainInstruction = "文件已损坏，请重新安装 SCL。",
+                MainInstruction = "启动失败",
                 Content = content,
                 Buttons = buttonsPtr,
                 ButtonCount = (uint)buttons.Length,
