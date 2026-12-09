@@ -584,33 +584,32 @@
                     Margin="1,12,0,6"
                     Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
                 />
-                <controls:SettingsCard
+                <controls:SettingsExpander
                     Header="{x:Bind i18n:Loc.Get('Appearance_SidebarMaskCard')}"
                     Description="{x:Bind i18n:Loc.Get('Appearance_SidebarMaskCardDescription')}"
                 >
-                    <controls:SettingsCard.HeaderIcon>
+                    <controls:SettingsExpander.HeaderIcon>
                         <FontIcon Glyph="&#xE727;" />
-                    </controls:SettingsCard.HeaderIcon>
+                    </controls:SettingsExpander.HeaderIcon>
                     <ToggleSwitch
                         IsOn="{x:Bind ViewModel.SidebarMask, Mode=TwoWay}"
                         OffContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOff')}"
                         OnContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOn')}"
                     />
-                </controls:SettingsCard>
-                <controls:SettingsCard
-                    Header="{x:Bind i18n:Loc.Get('Appearance_SidebarMaskTightCard')}"
-                    Description="{x:Bind i18n:Loc.Get('Appearance_SidebarMaskTightCardDescription')}"
-                    IsEnabled="{x:Bind ViewModel.SidebarMask, Mode=OneWay}"
-                >
-                    <controls:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE746;" />
-                    </controls:SettingsCard.HeaderIcon>
-                    <ToggleSwitch
-                        IsOn="{x:Bind ViewModel.SidebarMaskTightToWindow, Mode=TwoWay}"
-                        OffContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOff')}"
-                        OnContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOn')}"
-                    />
-                </controls:SettingsCard>
+                    <controls:SettingsExpander.Items>
+                        <controls:SettingsCard
+                            Header="{x:Bind i18n:Loc.Get('Appearance_SidebarMaskTightCard')}"
+                            Description="{x:Bind i18n:Loc.Get('Appearance_SidebarMaskTightCardDescription')}"
+                            IsEnabled="{x:Bind ViewModel.SidebarMask, Mode=OneWay}"
+                        >
+                            <ToggleSwitch
+                                IsOn="{x:Bind ViewModel.SidebarMaskTightToWindow, Mode=TwoWay}"
+                                OffContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOff')}"
+                                OnContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOn')}"
+                            />
+                        </controls:SettingsCard>
+                    </controls:SettingsExpander.Items>
+                </controls:SettingsExpander>
 
                 <TextBlock
                     Text="{x:Bind i18n:Loc.Get('Appearance_HomeSectionTitle')}"
