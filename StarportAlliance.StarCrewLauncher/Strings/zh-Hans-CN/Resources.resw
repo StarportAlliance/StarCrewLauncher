@@ -325,6 +325,12 @@
   <data name="Appearance_SidebarMaskTightCardDescription" xml:space="preserve">
     <value>在侧边栏收缩时移除其与窗口间的间隙，让侧边栏看起来与窗口连成一体。</value>
   </data>
+  <data name="Appearance_SidebarTunedAcrylicCard" xml:space="preserve">
+    <value>增强侧边栏背景</value>
+  </data>
+  <data name="Appearance_SidebarTunedAcrylicCardDescription" xml:space="preserve">
+    <value>使侧边栏背景更加通透，在图片背景的复杂图片下呈现效果要更加绚烂。</value>
+  </data>
   <data name="Appearance_HomeSectionTitle" xml:space="preserve">
     <value>主页</value>
   </data>

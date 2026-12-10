@@ -542,6 +542,19 @@
                         </controls:SettingsCard>
                     </controls:SettingsExpander.Items>
                 </controls:SettingsExpander>
+                <controls:SettingsCard
+                    Header="{x:Bind i18n:Loc.Get('Appearance_SidebarTunedAcrylicCard')}"
+                    Description="{x:Bind i18n:Loc.Get('Appearance_SidebarTunedAcrylicCardDescription')}"
+                >
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xEABC;" />
+                    </controls:SettingsCard.HeaderIcon>
+                    <ToggleSwitch
+                        IsOn="{x:Bind ViewModel.SidebarTunedAcrylic, Mode=TwoWay}"
+                        OffContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOff')}"
+                        OnContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOn')}"
+                    />
+                </controls:SettingsCard>
 
                 <TextBlock
                     Text="{x:Bind i18n:Loc.Get('Appearance_HomeSectionTitle')}"

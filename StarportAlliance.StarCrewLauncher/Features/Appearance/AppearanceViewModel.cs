@@ -392,6 +392,21 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         }
     }
 
+    public bool SidebarTunedAcrylic
+    {
+        get => _themeSettings.SidebarTunedAcrylic;
+        set
+        {
+            if (value == _themeSettings.SidebarTunedAcrylic)
+            {
+                return;
+            }
+
+            _themeSettings.SidebarTunedAcrylic = value;
+            OnPropertyChanged(nameof(SidebarTunedAcrylic));
+        }
+    }
+
     public bool HomeComponentMask
     {
         get => _themeSettings.HomeComponentMask;

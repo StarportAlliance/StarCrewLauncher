@@ -16,6 +16,7 @@ internal sealed class ThemeSettings
     public const string ScrimTintOpacityKey = "ScrimTintOpacity";
     public const string SidebarMaskKey = "SidebarMask";
     public const string SidebarMaskTightToWindowKey = "SidebarMaskTightToWindow";
+    public const string SidebarTunedAcrylicKey = "SidebarTunedAcrylic";
     public const string HomeComponentMaskKey = "HomeComponentMask";
     public const string HomeLaunchButtonSizeKey = "HomeLaunchButtonSize";
     public const double DefaultScrimTintOpacity = 0.6;
@@ -41,6 +42,8 @@ internal sealed class ThemeSettings
     public event EventHandler? SidebarMaskChanged;
 
     public event EventHandler? SidebarMaskTightToWindowChanged;
+
+    public event EventHandler? SidebarTunedAcrylicChanged;
 
     public AppTheme Theme
     {
@@ -133,6 +136,12 @@ internal sealed class ThemeSettings
     {
         get => LoadSidebarMaskTightToWindow();
         set => SaveSidebarMaskTightToWindow(value);
+    }
+
+    public bool SidebarTunedAcrylic
+    {
+        get => LoadSidebarTunedAcrylic();
+        set => SaveSidebarTunedAcrylic(value);
     }
 
     public bool HomeComponentMask
@@ -461,6 +470,28 @@ internal sealed class ThemeSettings
 
         _store[SidebarMaskTightToWindowKey] = tight;
         SidebarMaskTightToWindowChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private bool LoadSidebarTunedAcrylic() =>
+        _store.TryGetValue(SidebarTunedAcrylicKey, out object? raw) && raw is bool tuned && tuned;
+
+    private void SaveSidebarTunedAcrylic(bool tuned)
+    {
+        if (LoadSidebarTunedAcrylic() == tuned)
+        {
+            return;
+        }
+
+        if (tuned)
+        {
+            _store[SidebarTunedAcrylicKey] = true;
+        }
+        else
+        {
+            _store.Remove(SidebarTunedAcrylicKey);
+        }
+
+        SidebarTunedAcrylicChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private bool LoadHomeComponentMask() =>

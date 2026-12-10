@@ -63,6 +63,26 @@ internal sealed class BackgroundApplier
         32,
         32
     );
+    private static readonly Windows.UI.Color SidebarDefaultTintLight = Windows.UI.Color.FromArgb(
+        255,
+        252,
+        252,
+        252
+    );
+    private static readonly Windows.UI.Color SidebarDefaultTintDark = Windows.UI.Color.FromArgb(
+        255,
+        44,
+        44,
+        44
+    );
+    private static readonly Windows.UI.Color SidebarDefaultFallbackLight =
+        Windows.UI.Color.FromArgb(255, 249, 249, 249);
+    private static readonly Windows.UI.Color SidebarDefaultFallbackDark = Windows.UI.Color.FromArgb(
+        255,
+        44,
+        44,
+        44
+    );
 
     private readonly FrameworkElement _root;
     private readonly ThemeSettings _settings;
@@ -141,6 +161,7 @@ internal sealed class BackgroundApplier
         _settings.ScrimTintOpacityChanged += OnScrimTintOpacityChanged;
         _settings.SidebarMaskChanged += OnSidebarMaskChanged;
         _settings.SidebarMaskTightToWindowChanged += OnSidebarMaskChanged;
+        _settings.SidebarTunedAcrylicChanged += OnSidebarTunedAcrylicChanged;
         _paneOpenCallbackToken = _navigationView.RegisterPropertyChangedCallback(
             NavigationView.IsPaneOpenProperty,
             OnSidebarMaskPaneStateChanged
@@ -205,6 +226,7 @@ internal sealed class BackgroundApplier
         _settings.ScrimTintOpacityChanged -= OnScrimTintOpacityChanged;
         _settings.SidebarMaskChanged -= OnSidebarMaskChanged;
         _settings.SidebarMaskTightToWindowChanged -= OnSidebarMaskChanged;
+        _settings.SidebarTunedAcrylicChanged -= OnSidebarTunedAcrylicChanged;
         _root.ActualThemeChanged -= OnActualThemeChanged;
         _highContrast.Changed -= OnHighContrastChanged;
         if (_paneOpenCallbackToken != 0)
@@ -240,6 +262,13 @@ internal sealed class BackgroundApplier
         _ = sender;
         _ = e;
         ApplySidebarMask();
+    }
+
+    private void OnSidebarTunedAcrylicChanged(object? sender, EventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        ApplySidebarPaneBrush();
     }
 
     private void OnSidebarMaskPaneStateChanged(DependencyObject sender, DependencyProperty property)
@@ -330,11 +359,22 @@ internal sealed class BackgroundApplier
             return;
         }
 
+        if (_settings.SidebarTunedAcrylic)
+        {
+            SetSidebarPaneBrush(
+                light ? SidebarMaskTintLight : SidebarMaskTintDark,
+                light ? SidebarMaskFallbackLight : SidebarMaskFallbackDark,
+                0,
+                light ? 0.9 : 0.5
+            );
+            return;
+        }
+
         SetSidebarPaneBrush(
-            light ? SidebarMaskTintLight : SidebarMaskTintDark,
-            light ? SidebarMaskFallbackLight : SidebarMaskFallbackDark,
-            0,
-            light ? 0.9 : 0.5
+            light ? SidebarDefaultTintLight : SidebarDefaultTintDark,
+            light ? SidebarDefaultFallbackLight : SidebarDefaultFallbackDark,
+            light ? 0 : 0.15,
+            light ? 0.85 : 0.96
         );
     }
 
