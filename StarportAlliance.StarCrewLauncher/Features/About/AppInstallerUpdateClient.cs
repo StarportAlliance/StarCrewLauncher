@@ -9,11 +9,11 @@ using Windows.ApplicationModel;
 
 namespace StarportAlliance.StarCrewLauncher.Features.About;
 
-internal sealed class AppInstallerUpdateClient : IDisposable
+internal sealed class AppInstallerUpdateClient
 {
     public const string DefaultFeedBaseUrl = "https://asset.stcrew.app/launcher/msix";
 
-    private readonly HttpClient _http = new();
+    private readonly NetworkHttpClientFactory _clients;
     private readonly Uri _appInstallerUri;
     private readonly NetworkSettings _network;
     private readonly AppStrings _strings;
@@ -22,18 +22,21 @@ internal sealed class AppInstallerUpdateClient : IDisposable
     public AppInstallerUpdateClient(
         string feedBaseUrl,
         NetworkSettings network,
+        NetworkHttpClientFactory clients,
         AppStrings strings,
         ILogger<AppInstallerUpdateClient> logger
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(feedBaseUrl);
         ArgumentNullException.ThrowIfNull(network);
+        ArgumentNullException.ThrowIfNull(clients);
         ArgumentNullException.ThrowIfNull(strings);
         ArgumentNullException.ThrowIfNull(logger);
         string arch =
             RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
         _appInstallerUri = new Uri($"{feedBaseUrl.TrimEnd('/')}/{arch}.appinstaller");
         _network = network;
+        _clients = clients;
         _strings = strings;
         _logger = logger;
     }
@@ -58,7 +61,8 @@ internal sealed class AppInstallerUpdateClient : IDisposable
         string document;
         try
         {
-            document = await _http
+            using HttpClient client = _clients.CreateClient();
+            document = await client
                 .GetStringAsync(_appInstallerUri, timeout.Token)
                 .ConfigureAwait(false);
         }
@@ -95,6 +99,4 @@ internal sealed class AppInstallerUpdateClient : IDisposable
         );
         return Task.CompletedTask;
     }
-
-    public void Dispose() => _http.Dispose();
 }

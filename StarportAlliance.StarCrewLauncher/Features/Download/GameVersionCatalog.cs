@@ -6,7 +6,7 @@ using StarportAlliance.StarCrewLauncher.Shared.Settings;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Download;
 
-internal sealed class GameVersionCatalog : IDisposable
+internal sealed class GameVersionCatalog
 {
     private const string CatalogUrl = "https://asset.stcrew.app/versions.jsonc";
 
@@ -20,16 +20,21 @@ internal sealed class GameVersionCatalog : IDisposable
         ReadCommentHandling = JsonCommentHandling.Skip,
     };
 
-    private readonly HttpClient _http;
+    private readonly NetworkHttpClientFactory _clients;
     private readonly string _cacheDirectory;
     private readonly VersionCacheSettings _settings;
     private readonly NetworkSettings _network;
 
-    public GameVersionCatalog(VersionCacheSettings settings, NetworkSettings network)
+    public GameVersionCatalog(
+        VersionCacheSettings settings,
+        NetworkSettings network,
+        NetworkHttpClientFactory clients
+    )
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(network);
-        _http = new HttpClient();
+        ArgumentNullException.ThrowIfNull(clients);
+        _clients = clients;
         _cacheDirectory = AppPaths.CacheDirectory;
         _settings = settings;
         _network = network;
@@ -74,8 +79,6 @@ internal sealed class GameVersionCatalog : IDisposable
         catch (Exception) { }
     }
 
-    public void Dispose() => _http.Dispose();
-
     private bool IsFresh(DateTimeOffset writtenAt) =>
         DateTimeOffset.UtcNow - writtenAt <= TimeSpan.FromHours(_settings.MaxAgeHours);
 
@@ -87,7 +90,8 @@ internal sealed class GameVersionCatalog : IDisposable
         timeout.CancelAfter(TimeSpan.FromSeconds(_network.TimeoutSeconds));
         try
         {
-            string json = await _http.GetStringAsync(CatalogUri, timeout.Token);
+            using HttpClient client = _clients.CreateClient();
+            string json = await client.GetStringAsync(CatalogUri, timeout.Token);
             VersionCatalog? parsed = Parse(json);
             if (parsed is not null && parsed.Versions.Count > 0 && _settings.MaxAgeHours > 0)
             {

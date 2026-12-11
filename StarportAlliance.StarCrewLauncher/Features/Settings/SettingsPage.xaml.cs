@@ -44,6 +44,7 @@ internal sealed partial class SettingsPage : Page
         string? tag = target switch
         {
             NavigationTarget.Appearance => "Appearance",
+            NavigationTarget.Network => "Network",
             NavigationTarget.Others => "Others",
             NavigationTarget.About => "About",
             _ => null,
@@ -74,6 +75,7 @@ internal sealed partial class SettingsPage : Page
         NavigationTarget? target = selected.Tag switch
         {
             "Appearance" => NavigationTarget.Appearance,
+            "Network" => NavigationTarget.Network,
             "Others" => NavigationTarget.Others,
             "About" => NavigationTarget.About,
             _ => null,

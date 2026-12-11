@@ -46,12 +46,4 @@ internal sealed partial class OthersPage : Page
             box.Value = ViewModel.AuthCacheSeconds;
         }
     }
-
-    private void NetworkTimeoutBox_LostFocus(object sender, RoutedEventArgs e)
-    {
-        if (sender is NumberBox box && double.IsNaN(box.Value) && ViewModel is not null)
-        {
-            box.Value = ViewModel.NetworkTimeoutSeconds;
-        }
-    }
 }

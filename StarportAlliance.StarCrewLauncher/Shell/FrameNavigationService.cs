@@ -85,6 +85,7 @@ internal sealed class FrameNavigationService : INavigationService
         if (
             target
             is NavigationTarget.Appearance
+                or NavigationTarget.Network
                 or NavigationTarget.Others
                 or NavigationTarget.About
         )
@@ -204,6 +205,7 @@ internal sealed class FrameNavigationService : INavigationService
             NavigationTarget.Download => (typeof(DownloadPage), typeof(DownloadPageViewModel)),
             NavigationTarget.Install => (typeof(DownloadInstallPage), null),
             NavigationTarget.Appearance => (typeof(AppearancePage), typeof(AppearanceViewModel)),
+            NavigationTarget.Network => (typeof(NetworkPage), typeof(NetworkViewModel)),
             NavigationTarget.Others => (typeof(OthersPage), typeof(OthersViewModel)),
             NavigationTarget.About => (typeof(AboutPage), typeof(AboutViewModel)),
             _ => throw new ArgumentOutOfRangeException(nameof(target), target, "未知的导航目标。"),
@@ -219,6 +221,7 @@ internal sealed class FrameNavigationService : INavigationService
             _ when pageType == typeof(DownloadPage) => NavigationTarget.Download,
             _ when pageType == typeof(DownloadInstallPage) => NavigationTarget.Install,
             _ when pageType == typeof(AppearancePage) => NavigationTarget.Appearance,
+            _ when pageType == typeof(NetworkPage) => NavigationTarget.Network,
             _ when pageType == typeof(OthersPage) => NavigationTarget.Others,
             _ when pageType == typeof(AboutPage) => NavigationTarget.About,
             _ => throw new ArgumentOutOfRangeException(

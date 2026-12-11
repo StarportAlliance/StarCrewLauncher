@@ -16,6 +16,8 @@ internal enum NavigationTarget
 
     Appearance,
 
+    Network,
+
     Others,
 
     About,

@@ -79,6 +79,8 @@ internal sealed class SddClient
             arguments.Add("-remember-password");
         }
 
+        AppendProxyArguments(arguments);
+
         using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(
             cancellationToken
         );
@@ -169,6 +171,8 @@ internal sealed class SddClient
             AppPaths.SddAccountFile,
         ];
 
+        AppendProxyArguments(arguments);
+
         IProgress<string>? lines = qr is null
             ? null
             : new Progress<string>(line =>
@@ -233,6 +237,8 @@ internal sealed class SddClient
 
         List<string> arguments = ["-logout", "--json", "-account-file", AppPaths.SddAccountFile];
 
+        AppendProxyArguments(arguments);
+
         ExecutableOutcome outcome = await _runner.RunAsync(
             new ExecutableCommand(toolPath, arguments, null, LogOutput: false),
             null,
@@ -285,6 +291,8 @@ internal sealed class SddClient
             request.AccountName,
             "-remember-password",
         ];
+
+        AppendProxyArguments(arguments);
 
         _logger.LogInformation(
             "调用 StarDepotDownloader 下载清单 {Manifest}（账号 {Account}）",
@@ -376,6 +384,24 @@ internal sealed class SddClient
         }
 
         return new SddDownloadResult(true, totalBytes, 0, null, null);
+    }
+
+    private void AppendProxyArguments(List<string> arguments)
+    {
+        string value = _network.ProxyMode switch
+        {
+            NetworkProxyMode.System => "system",
+            NetworkProxyMode.Custom when _network.IsCustomProxyConfigured =>
+                $"http://{_network.ProxyHost}:{_network.ProxyPort.ToString(CultureInfo.InvariantCulture)}",
+            _ => string.Empty,
+        };
+        if (value.Length == 0)
+        {
+            return;
+        }
+
+        arguments.Add("-proxy");
+        arguments.Add(value);
     }
 
     private static SddQrCode ReadQrCode(JsonElement payload)

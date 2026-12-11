@@ -57,6 +57,7 @@ internal static class ServiceCollectionExtensions
     {
         services.AddSingleton(new VersionCacheSettings(store));
         services.AddSingleton(new NetworkSettings(store));
+        services.AddSingleton<NetworkHttpClientFactory>();
         services.AddSingleton(new UnitSettings(store));
         services.AddSingleton<ThemeSettings>(_ => new ThemeSettings(store));
         services.AddSingleton<AppStrings>();
@@ -134,6 +135,7 @@ internal static class ServiceCollectionExtensions
 
     private static IServiceCollection AddSettingsFeature(this IServiceCollection services)
     {
+        services.AddTransient<NetworkViewModel>();
         services.AddTransient<OthersViewModel>();
         return services;
     }
@@ -143,6 +145,7 @@ internal static class ServiceCollectionExtensions
         services.AddSingleton<AppInstallerUpdateClient>(sp => new AppInstallerUpdateClient(
             AppInstallerUpdateClient.DefaultFeedBaseUrl,
             sp.GetRequiredService<NetworkSettings>(),
+            sp.GetRequiredService<NetworkHttpClientFactory>(),
             sp.GetRequiredService<AppStrings>(),
             sp.GetRequiredService<ILogger<AppInstallerUpdateClient>>()
         ));

@@ -55,6 +55,14 @@
                         </NavigationViewItem.Icon>
                     </NavigationViewItem>
                     <NavigationViewItem
+                        Content="{x:Bind i18n:Loc.Get('Settings_Network')}"
+                        Tag="Network"
+                    >
+                        <NavigationViewItem.Icon>
+                            <FontIcon Glyph="&#xE774;" />
+                        </NavigationViewItem.Icon>
+                    </NavigationViewItem>
+                    <NavigationViewItem
                         Content="{x:Bind i18n:Loc.Get('Settings_Others')}"
                         Tag="Others"
                     >

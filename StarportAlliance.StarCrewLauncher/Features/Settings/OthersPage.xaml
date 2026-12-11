@@ -94,11 +94,6 @@
                         Value="{x:Bind ViewModel.VersionCacheHours, Mode=TwoWay}"
                     />
                 </controls:SettingsCard>
-                <TextBlock
-                    Text="{x:Bind i18n:Loc.Get('Network_SectionTitle')}"
-                    Margin="1,12,0,6"
-                    Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
-                />
                 <controls:SettingsCard
                     Header="{x:Bind i18n:Loc.Get('Network_AuthCacheCard')}"
                     Description="{x:Bind i18n:Loc.Get('Network_AuthCacheCardDescription')}"
@@ -112,21 +107,6 @@
                         LostFocus="AuthCacheBox_LostFocus"
                         SpinButtonPlacementMode="Inline"
                         Value="{x:Bind ViewModel.AuthCacheSeconds, Mode=TwoWay}"
-                    />
-                </controls:SettingsCard>
-                <controls:SettingsCard
-                    Header="{x:Bind i18n:Loc.Get('Network_Timeout')}"
-                    Description="{x:Bind i18n:Loc.Get('Network_TimeoutCardDescription')}"
-                >
-                    <controls:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE916;" />
-                    </controls:SettingsCard.HeaderIcon>
-                    <NumberBox
-                        Minimum="1"
-                        Maximum="30"
-                        LostFocus="NetworkTimeoutBox_LostFocus"
-                        SpinButtonPlacementMode="Inline"
-                        Value="{x:Bind ViewModel.NetworkTimeoutSeconds, Mode=TwoWay}"
                     />
                 </controls:SettingsCard>
             </StackPanel>

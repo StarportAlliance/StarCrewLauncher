@@ -177,3 +177,10 @@ using StarportAlliance.StarCrewLauncher.Shell;
     Scope = "member",
     Target = "~M:StarportAlliance.StarCrewLauncher.Shell.Dialogs.StartupFailureWindow.OnCopyClicked(System.Object,Microsoft.UI.Xaml.RoutedEventArgs)"
 )]
+[assembly: SuppressMessage(
+    "Reliability",
+    "CA2000:DisposeObjectsBeforeLosingScope",
+    Justification = "SocketsHttpHandler 的所有权移交给 HttpClient 并随其释放，分析器不识别这种移交。",
+    Scope = "member",
+    Target = "~M:StarportAlliance.StarCrewLauncher.Shared.Services.NetworkHttpClientFactory.CreateClient"
+)]

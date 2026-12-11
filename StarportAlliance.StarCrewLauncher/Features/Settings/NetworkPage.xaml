@@ -1,0 +1,101 @@
+<Page
+    x:Class="StarportAlliance.StarCrewLauncher.Features.Settings.NetworkPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:i18n="using:StarportAlliance.StarCrewLauncher.Markup"
+>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Padding="24,0,24,24">
+            <StackPanel
+                MaxWidth="1000"
+                HorizontalAlignment="Stretch"
+                Spacing="{StaticResource SettingsCardSpacing}"
+            >
+                <TextBlock
+                    Text="{x:Bind i18n:Loc.Get('Network_SectionTitle')}"
+                    Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
+                />
+                <controls:SettingsExpander
+                    Header="{x:Bind i18n:Loc.Get('Network_ProxyExpander')}"
+                    Description="{x:Bind i18n:Loc.Get('Network_ProxyExpanderDescription')}"
+                    IsExpanded="True"
+                >
+                    <controls:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE774;" />
+                    </controls:SettingsExpander.HeaderIcon>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ComboBox SelectedIndex="{x:Bind ViewModel.SelectedProxyModeIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="{x:Bind i18n:Loc.Get('Network_ProxyModeOff')}" />
+                            <ComboBoxItem Content="{x:Bind i18n:Loc.Get('Network_ProxyModeSystem')}" />
+                            <ComboBoxItem Content="{x:Bind i18n:Loc.Get('Network_ProxyModeCustom')}" />
+                        </ComboBox>
+                        <Button
+                            MinWidth="72"
+                            AutomationProperties.Name="{x:Bind i18n:Loc.Get('Network_TestCard')}"
+                            IsEnabled="{x:Bind ViewModel.CanTest, Mode=OneWay}"
+                            Click="TestButton_Click"
+                        >
+                            <Grid>
+                                <TextBlock
+                                    Text="{x:Bind i18n:Loc.Get('Network_TestCard')}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Visibility="{x:Bind ViewModel.IsNotTesting, Mode=OneWay}"
+                                />
+                                <ProgressRing
+                                    Width="20"
+                                    Height="20"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    IsActive="{x:Bind ViewModel.IsTesting, Mode=OneWay}"
+                                    Visibility="{x:Bind ViewModel.IsTesting, Mode=OneWay}"
+                                />
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                    <controls:SettingsExpander.Items>
+                        <controls:SettingsCard
+                            Header="{x:Bind i18n:Loc.Get('Network_ProxyHostCard')}"
+                            IsEnabled="{x:Bind ViewModel.IsCustomProxy, Mode=OneWay}"
+                        >
+                            <TextBox
+                                AutomationProperties.Name="{x:Bind i18n:Loc.Get('Network_ProxyHostCard')}"
+                                PlaceholderText="127.0.0.1"
+                                Text="{x:Bind ViewModel.ProxyHost, Mode=TwoWay}"
+                            />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard
+                            Header="{x:Bind i18n:Loc.Get('Network_ProxyPortCard')}"
+                            IsEnabled="{x:Bind ViewModel.IsCustomProxy, Mode=OneWay}"
+                        >
+                            <NumberBox
+                                Minimum="1"
+                                Maximum="65535"
+                                AutomationProperties.Name="{x:Bind i18n:Loc.Get('Network_ProxyPortCard')}"
+                                LostFocus="ProxyPortBox_LostFocus"
+                                SpinButtonPlacementMode="Inline"
+                                Value="{x:Bind ViewModel.ProxyPort, Mode=TwoWay}"
+                            />
+                        </controls:SettingsCard>
+                    </controls:SettingsExpander.Items>
+                </controls:SettingsExpander>
+                <controls:SettingsCard
+                    Header="{x:Bind i18n:Loc.Get('Network_Timeout')}"
+                    Description="{x:Bind i18n:Loc.Get('Network_TimeoutCardDescription')}"
+                >
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE916;" />
+                    </controls:SettingsCard.HeaderIcon>
+                    <NumberBox
+                        Minimum="1"
+                        Maximum="30"
+                        LostFocus="TimeoutBox_LostFocus"
+                        SpinButtonPlacementMode="Inline"
+                        Value="{x:Bind ViewModel.NetworkTimeoutSeconds, Mode=TwoWay}"
+                    />
+                </controls:SettingsCard>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>

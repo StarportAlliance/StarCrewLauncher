@@ -180,24 +180,6 @@ internal sealed partial class OthersViewModel
         }
     }
 
-    public double NetworkTimeoutSeconds
-    {
-        get => _networkSettings.TimeoutSeconds;
-        set
-        {
-            if (!double.IsFinite(value))
-            {
-                return;
-            }
-
-            _networkSettings.TimeoutSeconds = Math.Clamp(
-                (int)Math.Round(value),
-                NetworkSettings.MinTimeoutSeconds,
-                NetworkSettings.MaxTimeoutSeconds
-            );
-        }
-    }
-
     [RelayCommand]
     private async Task OpenLogFolderAsync()
     {
