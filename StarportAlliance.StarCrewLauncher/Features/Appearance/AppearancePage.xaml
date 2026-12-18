@@ -238,46 +238,36 @@
                     <controls:SettingsExpander.HeaderIcon>
                         <SymbolIcon Symbol="Font" />
                     </controls:SettingsExpander.HeaderIcon>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <ComboBox
-                            x:Name="FontCombo"
-                            AutomationProperties.Name="{x:Bind i18n:Loc.Get('Appearance_FontCard')}"
-                            MinWidth="300"
-                            MaxDropDownHeight="400"
-                            ItemsSource="{x:Bind ViewModel.FontOptions}"
-                            SelectedItem="{x:Bind ViewModel.SelectedFontOption, Mode=TwoWay}"
-                        >
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="models:FontOption">
-                                    <Grid ColumnSpacing="16" MinWidth="260">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock
-                                            Text="{x:Bind DisplayName}"
-                                            TextTrimming="CharacterEllipsis"
-                                        />
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            MaxWidth="160"
-                                            Text="{x:Bind OriginalName}"
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            TextTrimming="CharacterEllipsis"
-                                        />
-                                    </Grid>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                        <Button
-                            Content="{x:Bind i18n:Loc.Get('Common_Reset')}"
-                            ToolTipService.ToolTip="{x:Bind i18n:Loc.Get('Appearance_FontResetToolTip')}"
-                            AutomationProperties.Name="{x:Bind i18n:Loc.Get('Appearance_FontResetAutomationName')}"
-                            VerticalAlignment="Center"
-                            Command="{x:Bind ViewModel.ResetFontCommand}"
-                            IsEnabled="{x:Bind ViewModel.CanResetFont, Mode=OneWay}"
-                        />
-                    </StackPanel>
+                    <ComboBox
+                        x:Name="FontCombo"
+                        AutomationProperties.Name="{x:Bind i18n:Loc.Get('Appearance_FontCard')}"
+                        MinWidth="300"
+                        MaxDropDownHeight="400"
+                        ItemsSource="{x:Bind ViewModel.FontOptions}"
+                        SelectedItem="{x:Bind ViewModel.SelectedFontOption, Mode=TwoWay}"
+                    >
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:FontOption">
+                                <Grid ColumnSpacing="16" MinWidth="260">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        Text="{x:Bind DisplayName}"
+                                        TextTrimming="CharacterEllipsis"
+                                    />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        MaxWidth="160"
+                                        Text="{x:Bind OriginalName}"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        TextTrimming="CharacterEllipsis"
+                                    />
+                                </Grid>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                     <controls:SettingsExpander.Items>
                         <controls:SettingsCard Header="{x:Bind i18n:Loc.Get('Appearance_FontHighDpiOptimizeCard')}">
                             <controls:SettingsCard.Description>

@@ -167,11 +167,8 @@ internal sealed partial class AppearanceViewModel : ObservableObject
             _selectedFontOption = value;
             _themeSettings.DisplayFont = value.FamilyName;
             OnPropertyChanged(nameof(SelectedFontOption));
-            OnPropertyChanged(nameof(CanResetFont));
         }
     }
-
-    public bool CanResetFont => _themeSettings.DisplayFont is not null;
 
     public bool OptimizeHighDpiText
     {
@@ -212,20 +209,6 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         _themeSettings.DarkAccentColor = null;
         OnPropertyChanged(nameof(DarkAccentColor));
         OnPropertyChanged(nameof(CanResetDarkAccent));
-    }
-
-    [RelayCommand]
-    private void ResetFont()
-    {
-        if (_themeSettings.DisplayFont is null)
-        {
-            return;
-        }
-
-        _themeSettings.DisplayFont = null;
-        _selectedFontOption = _defaultFont;
-        OnPropertyChanged(nameof(SelectedFontOption));
-        OnPropertyChanged(nameof(CanResetFont));
     }
 
     public bool IsMicaSupported => _backdropSupport.IsMicaSupported;

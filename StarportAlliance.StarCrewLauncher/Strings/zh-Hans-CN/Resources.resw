@@ -244,12 +244,6 @@
   <data name="Appearance_FontHighDpiOptimizeCardIssueLink" xml:space="preserve">
     <value>如果你对此感到不满，请点击链接在 issue 下炮轰 Microslop。</value>
   </data>
-  <data name="Appearance_FontResetAutomationName" xml:space="preserve">
-    <value>重置显示字体</value>
-  </data>
-  <data name="Appearance_FontResetToolTip" xml:space="preserve">
-    <value>重置为默认字体</value>
-  </data>
   <data name="Appearance_ImageOptionDescription" xml:space="preserve">
     <value>使用图片作为背景时，非主页区域将覆盖 Arcylic (亚克力)背景以提高可读性。</value>
   </data>
