@@ -52,7 +52,7 @@ internal sealed partial class NetworkViewModel : ObservableObject
 
     public bool CanTest => !IsTesting && (!IsCustomProxy || _settings.IsCustomProxyConfigured);
 
-    public bool IsNotTesting => !IsTesting;
+    public double TestLabelOpacity => IsTesting ? 0 : 1;
 
     public string ProxyHost
     {
@@ -113,7 +113,7 @@ internal sealed partial class NetworkViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanTest))]
-    [NotifyPropertyChangedFor(nameof(IsNotTesting))]
+    [NotifyPropertyChangedFor(nameof(TestLabelOpacity))]
     public partial bool IsTesting { get; set; }
 
     [RelayCommand]

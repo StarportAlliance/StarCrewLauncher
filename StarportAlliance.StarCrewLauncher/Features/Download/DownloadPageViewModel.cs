@@ -172,10 +172,10 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNotRefreshing))]
+    [NotifyPropertyChangedFor(nameof(RefreshLabelOpacity))]
     public partial bool IsRefreshing { get; set; }
 
-    public bool IsNotRefreshing => !IsRefreshing;
+    public double RefreshLabelOpacity => IsRefreshing ? 0 : 1;
 
     [RelayCommand]
     private async Task RefreshAsync() => await LoadVersionsAsync(forceRefresh: true);

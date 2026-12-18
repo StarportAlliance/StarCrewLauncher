@@ -55,7 +55,7 @@
                                     Text="{x:Bind i18n:Loc.Get('DownloadBase_RefreshButton')}"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    Visibility="{x:Bind ViewModel.IsNotRefreshing, Mode=OneWay}"
+                                    Opacity="{x:Bind ViewModel.RefreshLabelOpacity, Mode=OneWay}"
                                 />
                                 <ProgressRing
                                     Width="20"
@@ -63,7 +63,6 @@
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     IsActive="{x:Bind ViewModel.IsRefreshing, Mode=OneWay}"
-                                    Visibility="{x:Bind ViewModel.IsRefreshing, Mode=OneWay}"
                                 />
                             </Grid>
                         </Button>

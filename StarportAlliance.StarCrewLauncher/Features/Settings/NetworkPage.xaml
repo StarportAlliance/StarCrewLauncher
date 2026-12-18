@@ -41,7 +41,7 @@
                                     Text="{x:Bind i18n:Loc.Get('Network_TestCard')}"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    Visibility="{x:Bind ViewModel.IsNotTesting, Mode=OneWay}"
+                                    Opacity="{x:Bind ViewModel.TestLabelOpacity, Mode=OneWay}"
                                 />
                                 <ProgressRing
                                     Width="20"
