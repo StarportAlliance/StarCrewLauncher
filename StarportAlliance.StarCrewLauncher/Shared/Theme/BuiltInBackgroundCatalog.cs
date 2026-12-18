@@ -10,19 +10,9 @@ internal static class BuiltInBackgroundCatalog
             "ms-appx:///Assets/BuiltinBackground/FungleSunset.png"
         ),
         new(
-            "CrewmateDuo",
-            "Appearance_BackgroundImageCrewmateDuo",
-            "ms-appx:///Assets/BuiltinBackground/CrewmateDuo.jpg"
-        ),
-        new(
             "ImpostorMonth",
             "Appearance_BackgroundImageImpostorMonth",
             "ms-appx:///Assets/BuiltinBackground/ImpostorMonth.webp"
-        ),
-        new(
-            "CrewmateRoam",
-            "Appearance_BackgroundImageCrewmateRoam",
-            "ms-appx:///Assets/BuiltinBackground/CrewmateRoam.jpg"
         ),
     ];
 

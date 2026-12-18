@@ -201,12 +201,6 @@
   <data name="Appearance_BackgroundImageAdd" xml:space="preserve">
     <value>选择本地图片</value>
   </data>
-  <data name="Appearance_BackgroundImageCrewmateDuo" xml:space="preserve">
-    <value>Crewmate Duo</value>
-  </data>
-  <data name="Appearance_BackgroundImageCrewmateRoam" xml:space="preserve">
-    <value>Crewmate Roam</value>
-  </data>
   <data name="Appearance_BackgroundImageFungleSunset" xml:space="preserve">
     <value>The Fungle Sunset</value>
   </data>
