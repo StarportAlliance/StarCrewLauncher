@@ -15,6 +15,7 @@ internal sealed class NetworkSettings
     public const string ProxyModeKey = "NetworkProxyMode";
     public const string ProxyHostKey = "NetworkProxyHost";
     public const string ProxyPortKey = "NetworkProxyPort";
+    public const string DownloadBypassProxyKey = "NetworkDownloadBypassProxy";
     public const int DefaultProxyPort = 8080;
     public const int MinProxyPort = 1;
     public const int MaxProxyPort = 65535;
@@ -66,6 +67,12 @@ internal sealed class NetworkSettings
         set => Write(ProxyPortKey, value, MinProxyPort, MaxProxyPort);
     }
 
+    public bool DownloadBypassProxy
+    {
+        get => ReadBool(DownloadBypassProxyKey);
+        set => _store[DownloadBypassProxyKey] = value;
+    }
+
     public bool IsCustomProxyConfigured =>
         ProxyMode == NetworkProxyMode.Custom && ProxyHost.Length > 0;
 
@@ -80,6 +87,21 @@ internal sealed class NetworkSettings
             Enum.TryParse(text, ignoreCase: true, out NetworkProxyMode mode) && Enum.IsDefined(mode)
             ? mode
             : NetworkProxyMode.Off;
+    }
+
+    private bool ReadBool(string key)
+    {
+        if (!_store.TryGetValue(key, out object? raw))
+        {
+            return false;
+        }
+
+        return raw switch
+        {
+            bool value => value,
+            string text when bool.TryParse(text, out bool parsed) => parsed,
+            _ => false,
+        };
     }
 
     private int Read(string key, int fallback, int min, int max)

@@ -50,6 +50,8 @@ internal sealed partial class NetworkViewModel : ObservableObject
 
     public bool IsCustomProxy => _settings.ProxyMode == NetworkProxyMode.Custom;
 
+    public bool IsDownloadBypassProxyEnabled => _settings.ProxyMode != NetworkProxyMode.Off;
+
     public bool CanTest => !IsTesting && (!IsCustomProxy || _settings.IsCustomProxyConfigured);
 
     public double TestLabelOpacity => IsTesting ? 0 : 1;
@@ -88,6 +90,21 @@ internal sealed partial class NetworkViewModel : ObservableObject
         }
     }
 
+    public bool DownloadBypassProxy
+    {
+        get => _settings.DownloadBypassProxy;
+        set
+        {
+            if (_settings.DownloadBypassProxy == value)
+            {
+                return;
+            }
+
+            _settings.DownloadBypassProxy = value;
+            _logger.LogInformation("游戏下载不使用代理服务器已{State}", value ? "开启" : "关闭");
+        }
+    }
+
     public double NetworkTimeoutSeconds
     {
         get => _settings.TimeoutSeconds;
@@ -108,6 +125,7 @@ internal sealed partial class NetworkViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCustomProxy))]
+    [NotifyPropertyChangedFor(nameof(IsDownloadBypassProxyEnabled))]
     [NotifyPropertyChangedFor(nameof(CanTest))]
     public partial int SelectedProxyModeIndex { get; set; }
 

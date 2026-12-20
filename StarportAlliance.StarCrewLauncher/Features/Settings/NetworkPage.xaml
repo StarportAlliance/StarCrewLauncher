@@ -78,6 +78,18 @@
                                 Value="{x:Bind ViewModel.ProxyPort, Mode=TwoWay}"
                             />
                         </controls:SettingsCard>
+                        <controls:SettingsCard
+                            Header="{x:Bind i18n:Loc.Get('Network_DownloadBypassProxyCard')}"
+                            Description="{x:Bind i18n:Loc.Get('Network_DownloadBypassProxyCardDescription')}"
+                            IsEnabled="{x:Bind ViewModel.IsDownloadBypassProxyEnabled, Mode=OneWay}"
+                        >
+                            <ToggleSwitch
+                                AutomationProperties.Name="{x:Bind i18n:Loc.Get('Network_DownloadBypassProxyCard')}"
+                                OffContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOff')}"
+                                OnContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOn')}"
+                                IsOn="{x:Bind ViewModel.DownloadBypassProxy, Mode=TwoWay}"
+                            />
+                        </controls:SettingsCard>
                     </controls:SettingsExpander.Items>
                 </controls:SettingsExpander>
                 <controls:SettingsCard

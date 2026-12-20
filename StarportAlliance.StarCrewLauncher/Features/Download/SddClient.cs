@@ -292,7 +292,7 @@ internal sealed class SddClient
             "-remember-password",
         ];
 
-        AppendProxyArguments(arguments);
+        AppendProxyArguments(arguments, _network.DownloadBypassProxy);
 
         _logger.LogInformation(
             "调用 StarDepotDownloader 下载清单 {Manifest}（账号 {Account}）",
@@ -386,7 +386,7 @@ internal sealed class SddClient
         return new SddDownloadResult(true, totalBytes, 0, null, null);
     }
 
-    private void AppendProxyArguments(List<string> arguments)
+    private void AppendProxyArguments(List<string> arguments, bool bypassDownload = false)
     {
         string value = _network.ProxyMode switch
         {
@@ -402,6 +402,10 @@ internal sealed class SddClient
 
         arguments.Add("-proxy");
         arguments.Add(value);
+        if (bypassDownload)
+        {
+            arguments.Add("-proxy-bypass-download");
+        }
     }
 
     private static SddQrCode ReadQrCode(JsonElement payload)
