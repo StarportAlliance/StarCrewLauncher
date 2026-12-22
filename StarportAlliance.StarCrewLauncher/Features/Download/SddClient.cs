@@ -263,6 +263,7 @@ internal sealed class SddClient
     public async Task<SddDownloadResult> DownloadAsync(
         SddDownloadRequest request,
         IProgress<SddProgress>? progress,
+        IProgress<SddPrepareProgress>? prepareProgress = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -302,6 +303,24 @@ internal sealed class SddClient
 
         void ReportProgress(SddEvent item)
         {
+            if (item.Name == "prepare")
+            {
+                string? step = ReadString(item.Payload, "step");
+                if (prepareProgress is not null && !string.IsNullOrWhiteSpace(step))
+                {
+                    prepareProgress.Report(
+                        new SddPrepareProgress(
+                            step,
+                            ReadNullableUInt32(item.Payload, "depot"),
+                            ReadNullableInt32(item.Payload, "attempt"),
+                            ReadNullableInt32(item.Payload, "maxAttempts")
+                        )
+                    );
+                }
+
+                return;
+            }
+
             if (progress is null)
             {
                 return;
@@ -324,15 +343,16 @@ internal sealed class SddClient
             }
         }
 
-        IProgress<string>? lines = progress is null
-            ? null
-            : new Progress<string>(line =>
-            {
-                if (TryParseEvent(line) is { } item)
+        IProgress<string>? lines =
+            progress is null && prepareProgress is null
+                ? null
+                : new Progress<string>(line =>
                 {
-                    ReportProgress(item);
-                }
-            });
+                    if (TryParseEvent(line) is { } item)
+                    {
+                        ReportProgress(item);
+                    }
+                });
 
         ExecutableOutcome outcome = await _runner.RunAsync(
             new ExecutableCommand(toolPath, arguments, null),
@@ -516,6 +536,20 @@ internal sealed class SddClient
         && element.ValueKind == JsonValueKind.Number
             ? element.GetDouble()
             : 0;
+
+    private static int? ReadNullableInt32(JsonElement payload, string name) =>
+        payload.TryGetProperty(name, out JsonElement element)
+        && element.ValueKind == JsonValueKind.Number
+        && element.TryGetInt32(out int value)
+            ? value
+            : null;
+
+    private static uint? ReadNullableUInt32(JsonElement payload, string name) =>
+        payload.TryGetProperty(name, out JsonElement element)
+        && element.ValueKind == JsonValueKind.Number
+        && element.TryGetUInt32(out uint value)
+            ? value
+            : null;
 
     private static string? ReadString(JsonElement payload, string name) =>
         payload.TryGetProperty(name, out JsonElement element)

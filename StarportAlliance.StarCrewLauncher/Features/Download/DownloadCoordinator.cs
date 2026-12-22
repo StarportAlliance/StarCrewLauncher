@@ -75,7 +75,7 @@ internal sealed class DownloadCoordinator
 
         progress?.Report(
             new DownloadProgressInfo(
-                DownloadStage.PreparingTool,
+                DownloadStage.Preparing,
                 0,
                 _strings.GetString("Install_CheckingSize")
             )
@@ -99,6 +99,15 @@ internal sealed class DownloadCoordinator
             )
         );
 
+        IProgress<SddPrepareProgress> stageProgress = new Progress<SddPrepareProgress>(value =>
+        {
+            string? message = DescribePrepareStep(value);
+            if (message is not null)
+            {
+                progress?.Report(new DownloadProgressInfo(DownloadStage.Preparing, 0, message));
+            }
+        });
+
         try
         {
             TryDeleteDirectory(stagingDirectory);
@@ -112,6 +121,7 @@ internal sealed class DownloadCoordinator
                     metadataDirectory
                 ),
                 lineProgress,
+                stageProgress,
                 cancellationToken
             );
 
@@ -202,6 +212,32 @@ internal sealed class DownloadCoordinator
             return new GameInstallResult(false, message);
         }
     }
+
+    private string? DescribePrepareStep(SddPrepareProgress value) =>
+        value.Step switch
+        {
+            "connecting" when value.Attempt is > 0 => _strings.Format(
+                "Install_PrepareConnectingRetryFormat",
+                value.Attempt.Value
+            ),
+            "connecting" => _strings.GetString("Install_PrepareConnecting"),
+            "app_info" => _strings.GetString("Install_PrepareAppInfo"),
+            "server_list" => _strings.GetString("Install_PrepareServerList"),
+            "manifest" when value.Attempt is > 1 && value.MaxAttempts is > 0 => _strings.Format(
+                "Install_PrepareManifestRetryFormat",
+                value.Attempt.Value,
+                value.MaxAttempts.Value
+            ),
+            "manifest" when value.DepotId is not null => _strings.Format(
+                "Install_PrepareManifestFormat",
+                value.DepotId.Value
+            ),
+            "processing" when value.DepotId is not null => _strings.Format(
+                "Install_PrepareProcessingFormat",
+                value.DepotId.Value
+            ),
+            _ => null,
+        };
 
     private string ComposeFailureText(SddDownloadResult result)
     {

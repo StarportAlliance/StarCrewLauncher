@@ -6,6 +6,13 @@ internal sealed record SddStartInfo(IReadOnlyList<SddDepot> Depots, long TotalBy
 
 internal sealed record SddProgress(long Downloaded, long Total, double Percent);
 
+internal sealed record SddPrepareProgress(
+    string Step,
+    uint? DepotId,
+    int? Attempt,
+    int? MaxAttempts
+);
+
 internal sealed record SddQrCode(int Size, IReadOnlyList<string> Rows);
 
 internal sealed record SddAuthStatus(bool Checked, bool HasCredentials, string? AccountName);

@@ -205,7 +205,7 @@ internal sealed partial class DownloadInstallPage : Page
         progressDialog.Closing += (_, _) => cts.Cancel();
         IProgress<DownloadProgressInfo> reporter = new Progress<DownloadProgressInfo>(info =>
         {
-            bar.IsIndeterminate = info.Stage == DownloadStage.PreparingTool;
+            bar.IsIndeterminate = info.Stage == DownloadStage.Preparing;
             bar.Value = info.Percent;
             status.Text = info.Message;
             if (info.Stage == DownloadStage.DownloadingGame)
