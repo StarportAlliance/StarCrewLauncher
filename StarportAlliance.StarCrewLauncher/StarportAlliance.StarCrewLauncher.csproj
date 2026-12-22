@@ -82,15 +82,28 @@
         <PropertyGroup>
             <_StarDepotDownloaderDir>$([MSBuild]::NormalizeDirectory('$(BaseIntermediateOutputPath)', 'stardepotdownloader'))</_StarDepotDownloaderDir>
             <_StarDepotDownloaderZip>$(_StarDepotDownloaderDir)$(StarDepotDownloaderAssetName)</_StarDepotDownloaderZip>
-            <_StarDepotDownloaderExtractDir>$([MSBuild]::NormalizeDirectory('$(_StarDepotDownloaderDir)', 'extracted', '$(StarDepotDownloaderVersion)', '$(StarDepotDownloaderAssetName)'))</_StarDepotDownloaderExtractDir>
+            <_StarDepotDownloaderExtractDir Condition="'$(StarDepotDownloaderLocalDirectory)' == ''"
+                >$([MSBuild]::NormalizeDirectory('$(_StarDepotDownloaderDir)', 'extracted', '$(StarDepotDownloaderVersion)', '$(StarDepotDownloaderAssetName)'))</_StarDepotDownloaderExtractDir>
+            <_StarDepotDownloaderExtractDir Condition="'$(StarDepotDownloaderLocalDirectory)' != ''"
+                >$([MSBuild]::NormalizeDirectory('$(StarDepotDownloaderLocalDirectory)'))</_StarDepotDownloaderExtractDir>
+            <_StarDepotDownloaderCopyBehavior
+                Condition="'$(StarDepotDownloaderLocalDirectory)' == ''"
+                >PreserveNewest</_StarDepotDownloaderCopyBehavior>
+            <_StarDepotDownloaderCopyBehavior
+                Condition="'$(StarDepotDownloaderLocalDirectory)' != ''"
+                >Always</_StarDepotDownloaderCopyBehavior>
         </PropertyGroup>
+        <Error
+            Condition="'$(StarDepotDownloaderLocalDirectory)' != '' and !Exists('$(_StarDepotDownloaderExtractDir)StarDepotDownloader.exe')"
+            Text="指定的本地 StarDepotDownloader 目录缺少 StarDepotDownloader.exe：$(StarDepotDownloaderLocalDirectory)"
+        />
         <DownloadFile
-            Condition="!Exists('$(_StarDepotDownloaderZip)')"
+            Condition="!Exists('$(_StarDepotDownloaderZip)') and '$(StarDepotDownloaderLocalDirectory)' == ''"
             SourceUrl="$(StarDepotDownloaderDownloadBaseUrl)/$(StarDepotDownloaderVersion)/$(StarDepotDownloaderAssetName)"
             DestinationFolder="$(_StarDepotDownloaderDir)"
         />
         <GetFileHash
-            Condition="!Exists('$(_StarDepotDownloaderExtractDir)StarDepotDownloader.exe')"
+            Condition="!Exists('$(_StarDepotDownloaderExtractDir)StarDepotDownloader.exe') and '$(StarDepotDownloaderLocalDirectory)' == ''"
             Files="$(_StarDepotDownloaderZip)"
             Algorithm="SHA256"
             HashEncoding="hex"
@@ -105,7 +118,7 @@
             Text="StarDepotDownloader 校验失败：期望 $(StarDepotDownloaderAssetSha256)，实际 $(_StarDepotDownloaderZipHash)。删除 $(_StarDepotDownloaderZip) 后重试。"
         />
         <Unzip
-            Condition="!Exists('$(_StarDepotDownloaderExtractDir)StarDepotDownloader.exe')"
+            Condition="!Exists('$(_StarDepotDownloaderExtractDir)StarDepotDownloader.exe') and '$(StarDepotDownloaderLocalDirectory)' == ''"
             SourceFiles="$(_StarDepotDownloaderZip)"
             DestinationFolder="$(_StarDepotDownloaderExtractDir)"
         />
@@ -119,7 +132,7 @@
             <Content
                 Include="@(_StarDepotDownloaderFiles)"
                 Link="Tools\StarDepotDownloader\%(RecursiveDir)%(Filename)%(Extension)"
-                CopyToOutputDirectory="PreserveNewest"
+                CopyToOutputDirectory="$(_StarDepotDownloaderCopyBehavior)"
             />
         </ItemGroup>
     </Target>
