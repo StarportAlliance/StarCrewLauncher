@@ -21,8 +21,13 @@ internal sealed partial class MainWindow : Window
     private readonly InputUnfocusService _inputUnfocus;
     private readonly ToastPresenter _toastPresenter;
     private readonly RestartPromptPresenter _restartPromptPresenter;
+    private readonly SplashScreenPresenter _splashPresenter;
     private NavigationTarget _currentTarget = NavigationTarget.Home;
     private bool _initialNavigated;
+    private bool _startupFailed;
+    private bool _isClosed;
+
+    internal event Action<Exception>? StartupFailed;
 
     internal MainWindow(
         ThemeSettings themeSettings,
@@ -100,6 +105,19 @@ internal sealed partial class MainWindow : Window
         _navigation.AttachMainFrame(ContentFrame);
         _navigation.MainFrameNavigated += OnMainFrameNavigated;
         _windowShell.PlaceWindow();
+        _splashPresenter = new SplashScreenPresenter(
+            this,
+            root,
+            SplashOverlay,
+            SplashLogo,
+            SplashLogoScale,
+            SplashExitStoryboard,
+            SplashSkipExitStoryboard,
+            _backgroundApplier
+        );
+        _splashPresenter.Dismissed += OnSplashDismissed;
+        ContentFrame.NavigationFailed += OnInitialNavigationFailed;
+        _splashPresenter.Attach();
         Activated += OnFirstActivated;
         Closed += OnClosed;
     }
@@ -116,6 +134,10 @@ internal sealed partial class MainWindow : Window
     {
         _ = sender;
         _ = args;
+        _isClosed = true;
+        ContentFrame.NavigationFailed -= OnInitialNavigationFailed;
+        _splashPresenter.Dismissed -= OnSplashDismissed;
+        _splashPresenter.Detach();
         _navigation.MainFrameNavigated -= OnMainFrameNavigated;
         _toastPresenter.Detach();
         _restartPromptPresenter.Detach();
@@ -128,8 +150,6 @@ internal sealed partial class MainWindow : Window
     {
         _ = sender;
         _ = e;
-        _initialNavigated = true;
-        _navigation.NavigateTo(NavigationTarget.Home, new SuppressNavigationTransitionInfo());
         _backgroundApplier.AttachNavigationView();
     }
 
@@ -174,6 +194,8 @@ internal sealed partial class MainWindow : Window
 
     private void OnMainFrameNavigated(NavigationTarget target)
     {
+        _initialNavigated = true;
+        ContentFrame.NavigationFailed -= OnInitialNavigationFailed;
         _currentTarget = target;
         _backgroundApplier.SetCurrentTarget(target);
         SyncNavSelection(target);
@@ -214,6 +236,51 @@ internal sealed partial class MainWindow : Window
     }
 
     private void SyncBackButton() => NavView.IsBackEnabled = _navigation.CanGoBack;
+
+    private void OnSplashDismissed(bool animationsEnabled)
+    {
+        _splashPresenter.Dismissed -= OnSplashDismissed;
+        if (_startupFailed || _isClosed)
+        {
+            return;
+        }
+
+        NavigationTransitionInfo transition = animationsEnabled
+            ? new EntranceNavigationTransitionInfo()
+            : new SuppressNavigationTransitionInfo();
+        try
+        {
+            _navigation.NavigateTo(NavigationTarget.Home, transition);
+        }
+        catch (Exception exception)
+        {
+            ContentFrame.NavigationFailed -= OnInitialNavigationFailed;
+            if (!_startupFailed)
+            {
+                RaiseStartupFailed(exception);
+            }
+        }
+    }
+
+    private void OnInitialNavigationFailed(object sender, NavigationFailedEventArgs e)
+    {
+        _ = sender;
+        if (_initialNavigated || _isClosed || _startupFailed)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        ContentFrame.NavigationFailed -= OnInitialNavigationFailed;
+        RaiseStartupFailed(e.Exception);
+    }
+
+    private void RaiseStartupFailed(Exception exception)
+    {
+        _startupFailed = true;
+        ContentFrame.NavigationFailed -= OnInitialNavigationFailed;
+        StartupFailed?.Invoke(exception);
+    }
 
     internal void BringToForeground() => _windowShell.BringToForeground();
 }

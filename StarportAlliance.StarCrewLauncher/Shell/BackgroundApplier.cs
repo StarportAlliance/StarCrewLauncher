@@ -107,6 +107,10 @@ internal sealed class BackgroundApplier
     private int _backgroundApplyVersion;
     private NavigationTarget _currentTarget = NavigationTarget.Home;
 
+    internal bool IsCurrentBackgroundSettled { get; private set; }
+
+    internal event EventHandler? BackgroundSettled;
+
     internal BackgroundApplier(
         FrameworkElement root,
         ThemeSettings settings,
@@ -405,6 +409,7 @@ internal sealed class BackgroundApplier
         int version = ++_backgroundApplyVersion;
         BackgroundKind background = _settings.Background;
         _appliedBackground = background;
+        IsCurrentBackgroundSettled = false;
 
         bool solid = background == BackgroundKind.SolidColor;
         _solidBackgroundLayer.Visibility = solid ? Visibility.Visible : Visibility.Collapsed;
@@ -420,12 +425,14 @@ internal sealed class BackgroundApplier
             _customSolidBackgroundLayer.Visibility = Visibility.Collapsed;
         }
 
+        UpdateScrimLayer(animate: false);
         if (background == BackgroundKind.Image)
         {
             _ = ApplyBackgroundImageAsync(version);
+            return;
         }
 
-        UpdateScrimLayer(animate: false);
+        MarkBackgroundSettled(version);
     }
 
     private void ApplySolidBackgroundColor()
@@ -487,6 +494,21 @@ internal sealed class BackgroundApplier
                 _backgroundImage.Source = CreateBuiltInBackgroundSource();
             }
         }
+        finally
+        {
+            MarkBackgroundSettled(version);
+        }
+    }
+
+    private void MarkBackgroundSettled(int version)
+    {
+        if (version != _backgroundApplyVersion || IsCurrentBackgroundSettled)
+        {
+            return;
+        }
+
+        IsCurrentBackgroundSettled = true;
+        BackgroundSettled?.Invoke(this, EventArgs.Empty);
     }
 
     private BitmapImage CreateBuiltInBackgroundSource() =>

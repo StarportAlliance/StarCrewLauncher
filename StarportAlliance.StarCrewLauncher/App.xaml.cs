@@ -27,6 +27,7 @@ public sealed partial class App : Application
     private MainWindow? _window;
     private Exception? _startupFailure;
     private IDictionary<string, object>? _settingsStore;
+    private bool _startupFailureShown;
     private bool _xamlReady;
 
     internal static IServiceProvider Services { get; private set; } = null!;
@@ -56,7 +57,7 @@ public sealed partial class App : Application
     {
         if (_startupFailure is not null)
         {
-            ShowStartupFailure(_startupFailure);
+            ShowStartupFailureOnce(_startupFailure);
             return;
         }
 
@@ -76,8 +77,23 @@ public sealed partial class App : Application
 
         Services.GetRequiredService<InstanceCatalog>().CleanStaging();
 
-        _window = Services.GetRequiredService<MainWindow>();
-        _window.Activate();
+        try
+        {
+            _window = Services.GetRequiredService<MainWindow>();
+            _window.StartupFailed += OnMainWindowStartupFailed;
+            _window.Activate();
+        }
+        catch (Exception exception)
+        {
+            ShowStartupFailureOnce(exception);
+            return;
+        }
+
+        if (_startupFailureShown)
+        {
+            return;
+        }
+
         _ = PrewarmAmongUsLogoAsync();
     }
 
@@ -101,6 +117,28 @@ public sealed partial class App : Application
             Log.Warning(ex, "预热 Among Us Logo 失败，回退到 URI 加载");
             bitmap.UriSource = uri;
         }
+    }
+
+    private void OnMainWindowStartupFailed(Exception exception) =>
+        ShowStartupFailureOnce(exception);
+
+    private void ShowStartupFailureOnce(Exception exception)
+    {
+        if (_startupFailureShown)
+        {
+            return;
+        }
+
+        _startupFailureShown = true;
+        MainWindow? failedWindow = _window;
+        _window = null;
+        if (failedWindow is not null)
+        {
+            failedWindow.StartupFailed -= OnMainWindowStartupFailed;
+            failedWindow.Close();
+        }
+
+        ShowStartupFailure(exception);
     }
 
     private void ShowStartupFailure(Exception exception)

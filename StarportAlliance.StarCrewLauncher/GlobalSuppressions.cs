@@ -54,6 +54,20 @@ using StarportAlliance.StarCrewLauncher.Shell;
 [assembly: SuppressMessage(
     "Design",
     "CA1031:DoNotCatchGeneralExceptionTypes",
+    Justification = "主窗口创建或激活失败时必须转入启动失败窗口并退出，不能留下无窗口进程。",
+    Scope = "member",
+    Target = "~M:StarportAlliance.StarCrewLauncher.App.OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs)"
+)]
+[assembly: SuppressMessage(
+    "Design",
+    "CA1031:DoNotCatchGeneralExceptionTypes",
+    Justification = "首次页面导航异常必须转入启动失败窗口并退出，不能留下未初始化主界面的窗口。",
+    Scope = "member",
+    Target = "~M:StarportAlliance.StarCrewLauncher.Shell.MainWindow.OnSplashDismissed(System.Boolean)"
+)]
+[assembly: SuppressMessage(
+    "Design",
+    "CA1031:DoNotCatchGeneralExceptionTypes",
     Justification = "Logo 预热失败时回退到原 URI 异步加载，不影响启动与页面功能。",
     Scope = "member",
     Target = "~M:StarportAlliance.StarCrewLauncher.App.PrewarmAmongUsLogoAsync"

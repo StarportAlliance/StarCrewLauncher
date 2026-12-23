@@ -67,6 +67,50 @@
                     </DoubleAnimation.EasingFunction>
                 </DoubleAnimation>
             </Storyboard>
+            <Storyboard x:Name="SplashExitStoryboard">
+                <DoubleAnimation
+                    Storyboard.TargetName="SplashOverlay"
+                    Storyboard.TargetProperty="Opacity"
+                    To="0"
+                    Duration="0:0:0.3"
+                >
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseInOut" />
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation
+                    Storyboard.TargetName="SplashLogoScale"
+                    Storyboard.TargetProperty="ScaleX"
+                    To="0.98"
+                    Duration="0:0:0.3"
+                >
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseInOut" />
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation
+                    Storyboard.TargetName="SplashLogoScale"
+                    Storyboard.TargetProperty="ScaleY"
+                    To="0.98"
+                    Duration="0:0:0.3"
+                >
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseInOut" />
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+            </Storyboard>
+            <Storyboard x:Name="SplashSkipExitStoryboard">
+                <DoubleAnimation
+                    Storyboard.TargetName="SplashOverlay"
+                    Storyboard.TargetProperty="Opacity"
+                    To="0"
+                    Duration="0:0:0.15"
+                >
+                    <DoubleAnimation.EasingFunction>
+                        <CubicEase EasingMode="EaseInOut" />
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+            </Storyboard>
         </Grid.Resources>
         <Border x:Name="SolidBackgroundLayer" Background="Transparent" Visibility="Collapsed" />
         <Border
@@ -278,6 +322,32 @@
                 </InfoBar>
             </Grid>
         </NavigationView>
+
+        <Grid
+            x:Name="SplashOverlay"
+            Background="{ThemeResource LauncherSolidBackgroundBrush}"
+            Opacity="1"
+            IsTabStop="True"
+        >
+            <Grid Width="96" Height="96" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Image
+                    x:Name="SplashLogo"
+                    Width="96"
+                    Height="96"
+                    Opacity="1"
+                    RenderTransformOrigin="0.5,0.5"
+                    Stretch="Uniform"
+                    Translation="0,0,8"
+                >
+                    <Image.Shadow>
+                        <ThemeShadow />
+                    </Image.Shadow>
+                    <Image.RenderTransform>
+                        <ScaleTransform x:Name="SplashLogoScale" ScaleX="1" ScaleY="1" />
+                    </Image.RenderTransform>
+                </Image>
+            </Grid>
+        </Grid>
 
         <Grid
             x:Name="AppTitleBar"
