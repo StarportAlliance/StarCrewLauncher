@@ -37,6 +37,7 @@
                 TintLuminosityOpacity="0.5"
                 TintOpacity="0"
             />
+            <BitmapImage x:Key="AmongUsLogoImage" />
             <FontFamily x:Key="AppDisplayFontFamily">XamlAutoFontFamily</FontFamily>
             <x:Double x:Key="AppCaptionFontSize">12</x:Double>
             <x:Double x:Key="AppBodyFontSize">14</x:Double>

@@ -89,7 +89,7 @@
                                                 CornerRadius="{StaticResource ControlCornerRadius}"
                                             >
                                                 <Border.Background>
-                                                    <ImageBrush ImageSource="ms-appx:///Assets/AmongUs.png" />
+                                                    <ImageBrush ImageSource="{StaticResource AmongUsLogoImage}" />
                                                 </Border.Background>
                                             </Border>
                                             <StackPanel Grid.Column="2" VerticalAlignment="Center">

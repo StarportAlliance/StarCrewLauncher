@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.Windows.AppLifecycle;
 using Microsoft.Windows.Storage;
 using Serilog;
@@ -77,6 +78,29 @@ public sealed partial class App : Application
 
         _window = Services.GetRequiredService<MainWindow>();
         _window.Activate();
+        _ = PrewarmAmongUsLogoAsync();
+    }
+
+    private async Task PrewarmAmongUsLogoAsync()
+    {
+        if (Resources["AmongUsLogoImage"] is not BitmapImage bitmap)
+        {
+            return;
+        }
+
+        Uri uri = new("ms-appx:///Assets/AmongUs.png");
+        try
+        {
+            Windows.Storage.StorageFile file =
+                await Windows.Storage.StorageFile.GetFileFromApplicationUriAsync(uri);
+            using Windows.Storage.Streams.IRandomAccessStream stream = await file.OpenReadAsync();
+            await bitmap.SetSourceAsync(stream);
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "预热 Among Us Logo 失败，回退到 URI 加载");
+            bitmap.UriSource = uri;
+        }
     }
 
     private void ShowStartupFailure(Exception exception)

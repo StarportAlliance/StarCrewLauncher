@@ -52,6 +52,13 @@ using StarportAlliance.StarCrewLauncher.Shell;
     Target = "~M:StarportAlliance.StarCrewLauncher.App.#ctor"
 )]
 [assembly: SuppressMessage(
+    "Design",
+    "CA1031:DoNotCatchGeneralExceptionTypes",
+    Justification = "Logo 预热失败时回退到原 URI 异步加载，不影响启动与页面功能。",
+    Scope = "member",
+    Target = "~M:StarportAlliance.StarCrewLauncher.App.PrewarmAmongUsLogoAsync"
+)]
+[assembly: SuppressMessage(
     "Security",
     "CA5392:UseDefaultDllImportSearchPathsAttributeForPInvokes",
     Justification = "第三方包自带文件，无权修改；自有 P/Invoke 已全加 DefaultDllImportSearchPaths。",
