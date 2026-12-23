@@ -66,7 +66,7 @@ internal sealed class SplashScreenPresenter
         _minimumTimer = new DispatcherTimer { Interval = MinimumDisplayDuration };
     }
 
-    internal event Action<bool>? Dismissed;
+    internal event Action<bool>? ExitStarted;
 
     internal void Attach()
     {
@@ -177,13 +177,7 @@ internal sealed class SplashScreenPresenter
 
         _phase = SplashPhase.Exiting;
         StopWaiting();
-        if (_animationsEnabled)
-        {
-            _exitStoryboard.Begin();
-            return;
-        }
-
-        CompleteRemoval();
+        BeginExit(_animationsEnabled ? _exitStoryboard : null);
     }
 
     private void RequestSkip()
@@ -196,9 +190,22 @@ internal sealed class SplashScreenPresenter
         _skipRequested = true;
         _phase = SplashPhase.Exiting;
         StopWaiting();
-        if (_animationsEnabled)
+        BeginExit(_animationsEnabled ? _skipExitStoryboard : null);
+    }
+
+    private void BeginExit(Storyboard? storyboard)
+    {
+        Action<bool>? exitStarted = ExitStarted;
+        ExitStarted = null;
+        exitStarted?.Invoke(_animationsEnabled);
+        if (_closed || _removed)
         {
-            _skipExitStoryboard.Begin();
+            return;
+        }
+
+        if (storyboard is not null)
+        {
+            storyboard.Begin();
             return;
         }
 
@@ -230,10 +237,7 @@ internal sealed class SplashScreenPresenter
         _removed = true;
         _overlay.Visibility = Visibility.Collapsed;
         _overlay.IsHitTestVisible = false;
-        Action<bool>? dismissed = Dismissed;
-        Dismissed = null;
         Teardown();
-        dismissed?.Invoke(_animationsEnabled);
     }
 
     private void Teardown()

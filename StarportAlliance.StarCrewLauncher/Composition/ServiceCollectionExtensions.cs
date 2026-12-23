@@ -13,6 +13,7 @@ using StarportAlliance.StarCrewLauncher.Shared.Services;
 using StarportAlliance.StarCrewLauncher.Shared.Settings;
 using StarportAlliance.StarCrewLauncher.Shared.Theme;
 using StarportAlliance.StarCrewLauncher.Shell;
+using WinRT.Interop;
 
 namespace StarportAlliance.StarCrewLauncher.Composition;
 
@@ -78,6 +79,10 @@ internal static class ServiceCollectionExtensions
         services.AddSingleton<IBackdropSupport>(sp => sp.GetRequiredService<BackdropSupport>());
         services.AddSingleton<ProcessRunner>();
         services.AddSingleton<StarDepotDownloaderLocator>();
+        services.AddSingleton(sp => new TaskbarProgressService(
+            WindowNative.GetWindowHandle(sp.GetRequiredService<MainWindow>()),
+            sp.GetRequiredService<ILogger<TaskbarProgressService>>()
+        ));
         return services;
     }
 

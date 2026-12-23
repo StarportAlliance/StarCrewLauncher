@@ -4,3 +4,6 @@ IDWriteFontCollection
 IDWriteFontFamily
 IDWriteFont
 IDWriteLocalizedStrings
+ITaskbarList3
+TaskbarList
+TBPFLAG

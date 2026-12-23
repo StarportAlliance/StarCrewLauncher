@@ -63,7 +63,7 @@ using StarportAlliance.StarCrewLauncher.Shell;
     "CA1031:DoNotCatchGeneralExceptionTypes",
     Justification = "首次页面导航异常必须转入启动失败窗口并退出，不能留下未初始化主界面的窗口。",
     Scope = "member",
-    Target = "~M:StarportAlliance.StarCrewLauncher.Shell.MainWindow.OnSplashDismissed(System.Boolean)"
+    Target = "~M:StarportAlliance.StarCrewLauncher.Shell.MainWindow.OnSplashExitStarted(System.Boolean)"
 )]
 [assembly: SuppressMessage(
     "Design",

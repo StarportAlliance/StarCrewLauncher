@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Navigation;
 using StarportAlliance.StarCrewLauncher;
 using StarportAlliance.StarCrewLauncher.Features.Download.Controls;
 using StarportAlliance.StarCrewLauncher.Features.Download.Models;
+using StarportAlliance.StarCrewLauncher.Platform;
 using StarportAlliance.StarCrewLauncher.Shared.Services;
 using StarportAlliance.StarCrewLauncher.Shell;
 using StarportAlliance.StarCrewLauncher.Shell.Dialogs;
@@ -20,6 +21,8 @@ internal sealed partial class DownloadInstallPage : Page
         App.Services.GetRequiredService<ByteFormatter>();
     private readonly FrameNavigationService _navigation =
         App.Services.GetRequiredService<FrameNavigationService>();
+    private readonly TaskbarProgressService _taskbarProgress =
+        App.Services.GetRequiredService<TaskbarProgressService>();
 
     public DownloadInstallPage()
     {
@@ -202,12 +205,36 @@ internal sealed partial class DownloadInstallPage : Page
         );
 
         using CancellationTokenSource cts = new();
-        progressDialog.Closing += (_, _) => cts.Cancel();
+        bool progressActive = true;
+        progressDialog.Closing += (_, _) =>
+        {
+            progressActive = false;
+            cts.Cancel();
+            _taskbarProgress.Clear();
+        };
         IProgress<DownloadProgressInfo> reporter = new Progress<DownloadProgressInfo>(info =>
         {
+            if (!progressActive)
+            {
+                return;
+            }
+
             bar.IsIndeterminate = info.Stage == DownloadStage.Preparing;
             bar.Value = info.Percent;
             status.Text = info.Message;
+            switch (info.Stage)
+            {
+                case DownloadStage.Preparing:
+                    _taskbarProgress.SetIndeterminate();
+                    break;
+                case DownloadStage.DownloadingGame:
+                    _taskbarProgress.SetDeterminate(info.Percent);
+                    break;
+                default:
+                    _taskbarProgress.Clear();
+                    break;
+            }
+
             if (info.Stage == DownloadStage.DownloadingGame)
             {
                 footer.Root.Opacity = 1;
@@ -221,6 +248,7 @@ internal sealed partial class DownloadInstallPage : Page
         bool needsLogin = false;
         try
         {
+            _taskbarProgress.SetIndeterminate();
             needsLogin = await viewModel.ValidateSessionAsync(cts.Token);
             if (!needsLogin && !cts.IsCancellationRequested)
             {
@@ -234,7 +262,9 @@ internal sealed partial class DownloadInstallPage : Page
         }
         finally
         {
+            progressActive = false;
             progressDialog.Hide();
+            _taskbarProgress.Clear();
         }
 
         await showing;

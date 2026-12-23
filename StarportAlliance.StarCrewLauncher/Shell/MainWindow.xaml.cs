@@ -115,7 +115,7 @@ internal sealed partial class MainWindow : Window
             SplashSkipExitStoryboard,
             _backgroundApplier
         );
-        _splashPresenter.Dismissed += OnSplashDismissed;
+        _splashPresenter.ExitStarted += OnSplashExitStarted;
         ContentFrame.NavigationFailed += OnInitialNavigationFailed;
         _splashPresenter.Attach();
         Activated += OnFirstActivated;
@@ -136,7 +136,7 @@ internal sealed partial class MainWindow : Window
         _ = args;
         _isClosed = true;
         ContentFrame.NavigationFailed -= OnInitialNavigationFailed;
-        _splashPresenter.Dismissed -= OnSplashDismissed;
+        _splashPresenter.ExitStarted -= OnSplashExitStarted;
         _splashPresenter.Detach();
         _navigation.MainFrameNavigated -= OnMainFrameNavigated;
         _toastPresenter.Detach();
@@ -237,9 +237,9 @@ internal sealed partial class MainWindow : Window
 
     private void SyncBackButton() => NavView.IsBackEnabled = _navigation.CanGoBack;
 
-    private void OnSplashDismissed(bool animationsEnabled)
+    private void OnSplashExitStarted(bool animationsEnabled)
     {
-        _splashPresenter.Dismissed -= OnSplashDismissed;
+        _splashPresenter.ExitStarted -= OnSplashExitStarted;
         if (_startupFailed || _isClosed)
         {
             return;
