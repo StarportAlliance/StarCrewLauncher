@@ -1,8 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
 using StarportAlliance.StarCrewLauncher;
+using StarportAlliance.StarCrewLauncher.Shared.Abstractions;
+using StarportAlliance.StarCrewLauncher.Shared.Models;
 using StarportAlliance.StarCrewLauncher.Shared.Services;
 using StarportAlliance.StarCrewLauncher.Shell;
 using StarportAlliance.StarCrewLauncher.Shell.Dialogs;
@@ -14,10 +18,16 @@ internal sealed partial class InstanceDetailPage : Page
     private readonly AppStrings _strings = App.Services.GetRequiredService<AppStrings>();
     private readonly FrameNavigationService _navigation =
         App.Services.GetRequiredService<FrameNavigationService>();
+    private readonly INotificationService _notifications =
+        App.Services.GetRequiredService<INotificationService>();
+    private readonly ILogger<InstanceDetailPage> _logger = App.Services.GetRequiredService<
+        ILogger<InstanceDetailPage>
+    >();
 
     public InstanceDetailPage()
     {
         InitializeComponent();
+        Loaded += OnLoaded;
     }
 
     internal InstancesViewModel? ViewModel { get; private set; }
@@ -28,6 +38,20 @@ internal sealed partial class InstanceDetailPage : Page
         ViewModel = e.Parameter as InstancesViewModel;
         UpdateBreadcrumb();
         Bindings.Update();
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        if (SectionFrame.Content is not InstanceOverviewPage)
+        {
+            SectionFrame.Navigate(
+                typeof(InstanceOverviewPage),
+                ViewModel,
+                new SuppressNavigationTransitionInfo()
+            );
+        }
     }
 
     private void UpdateBreadcrumb() =>
@@ -49,18 +73,46 @@ internal sealed partial class InstanceDetailPage : Page
         }
     }
 
-    private void OpenFolderCard_Click(object sender, RoutedEventArgs e)
+    private async void SectionNav_ItemInvoked(
+        NavigationView sender,
+        NavigationViewItemInvokedEventArgs args
+    )
     {
         _ = sender;
-        _ = e;
-        ViewModel?.OpenFolderCommand.Execute(null);
+        if (args.InvokedItemContainer is not NavigationViewItem { Tag: string tag })
+        {
+            return;
+        }
+
+        try
+        {
+            switch (tag)
+            {
+                case "OpenFolder":
+                    ViewModel?.OpenFolderCommand.Execute(null);
+                    break;
+                case "Rename":
+                    await RenameAsync();
+                    break;
+                case "Delete":
+                    await DeleteAsync();
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "实例详情页侧栏操作失败（{Tag}）", tag);
+            _notifications.Notify(
+                _strings.GetString("Instances_DetailActionFailed"),
+                null,
+                NotificationSeverity.Error
+            );
+        }
     }
 
-    private async void RenameCard_Click(object sender, RoutedEventArgs e)
+    private async Task RenameAsync()
     {
-        _ = sender;
-        _ = e;
-        if (ViewModel?.SelectedInstance is not { } instance)
+        if (ContentDialogFactory.IsOpen || ViewModel?.SelectedInstance is not { } instance)
         {
             return;
         }
@@ -86,11 +138,9 @@ internal sealed partial class InstanceDetailPage : Page
         UpdateBreadcrumb();
     }
 
-    private async void DeleteCard_Click(object sender, RoutedEventArgs e)
+    private async Task DeleteAsync()
     {
-        _ = sender;
-        _ = e;
-        if (ViewModel?.SelectedInstance is not { } instance)
+        if (ContentDialogFactory.IsOpen || ViewModel?.SelectedInstance is not { } instance)
         {
             return;
         }

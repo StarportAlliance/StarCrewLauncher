@@ -205,3 +205,10 @@ using StarportAlliance.StarCrewLauncher.Shell;
     Scope = "member",
     Target = "~M:StarportAlliance.StarCrewLauncher.Shared.Services.NetworkHttpClientFactory.CreateClient"
 )]
+[assembly: SuppressMessage(
+    "Design",
+    "CA1031:DoNotCatchGeneralExceptionTypes",
+    Justification = "XAML 事件回调的未处理异常会被 WinUI 转为 Stowed Exception 直接终止进程，记录日志并提示失败以保持应用可用。",
+    Scope = "member",
+    Target = "~M:StarportAlliance.StarCrewLauncher.Features.Instances.InstanceDetailPage.SectionNav_ItemInvoked(Microsoft.UI.Xaml.Controls.NavigationView,Microsoft.UI.Xaml.Controls.NavigationViewItemInvokedEventArgs)"
+)]

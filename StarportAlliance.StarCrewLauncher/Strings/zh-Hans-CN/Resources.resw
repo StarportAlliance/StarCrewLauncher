@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
-  <!-- 
-    Microsoft ResX Schema 
-    
+  <!--
+    Microsoft ResX Schema
+
     Version 2.0
-    
-    The primary goals of this format is to allow a simple XML format 
-    that is mostly human readable. The generation and parsing of the 
-    various data types are done through the TypeConverter classes 
+
+    The primary goals of this format is to allow a simple XML format
+    that is mostly human readable. The generation and parsing of the
+    various data types are done through the TypeConverter classes
     associated with the data types.
-    
+
     Example:
-    
+
     ... ado.net/XML headers & schema ...
     <resheader name="resmimetype">text/microsoft-resx</resheader>
     <resheader name="version">2.0</resheader>
@@ -26,36 +26,36 @@
         <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
         <comment>This is a comment</comment>
     </data>
-                
-    There are any number of "resheader" rows that contain simple 
+
+    There are any number of "resheader" rows that contain simple
     name/value pairs.
-    
-    Each data row contains a name, and value. The row also contains a 
-    type or mimetype. Type corresponds to a .NET class that support 
-    text/value conversion through the TypeConverter architecture. 
-    Classes that don't support this are serialized and stored with the 
+
+    Each data row contains a name, and value. The row also contains a
+    type or mimetype. Type corresponds to a .NET class that support
+    text/value conversion through the TypeConverter architecture.
+    Classes that don't support this are serialized and stored with the
     mimetype set.
-    
-    The mimetype is used for serialized objects, and tells the 
-    ResXResourceReader how to depersist the object. This is currently not 
+
+    The mimetype is used for serialized objects, and tells the
+    ResXResourceReader how to depersist the object. This is currently not
     extensible. For a given mimetype the value must be set accordingly:
-    
-    Note - application/x-microsoft.net.object.binary.base64 is the format 
-    that the ResXResourceWriter will generate, however the reader can 
+
+    Note - application/x-microsoft.net.object.binary.base64 is the format
+    that the ResXResourceWriter will generate, however the reader can
     read any of the formats listed below.
-    
+
     mimetype: application/x-microsoft.net.object.binary.base64
-    value   : The object must be serialized with 
+    value   : The object must be serialized with
             : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
             : and then encoded with base64 encoding.
-    
+
     mimetype: application/x-microsoft.net.object.soap.base64
-    value   : The object must be serialized with 
+    value   : The object must be serialized with
             : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
             : and then encoded with base64 encoding.
 
     mimetype: application/x-microsoft.net.object.bytearray.base64
-    value   : The object must be serialized into a byte array 
+    value   : The object must be serialized into a byte array
             : using a System.ComponentModel.TypeConverter
             : and then encoded with base64 encoding.
     -->
@@ -248,7 +248,7 @@
     <value>图片背景</value>
   </data>
   <data name="Appearance_MicaOptionDescription" xml:space="preserve">
-    <value>Mica (云母)是一种不透明的动态材料。</value>
+    <value>Mica (云母)是一种不透明的动态材料</value>
   </data>
   <data name="Appearance_MicaOptionTitle" xml:space="preserve">
     <value>Mica</value>
@@ -281,7 +281,7 @@
     <value>恢复为跟随主题背景色</value>
   </data>
   <data name="Appearance_SolidOptionDescription" xml:space="preserve">
-    <value>使用单一颜色填充背景。</value>
+    <value>使用单一颜色填充背景</value>
   </data>
   <data name="Appearance_SolidOptionTitle" xml:space="preserve">
     <value>纯色背景</value>
@@ -453,7 +453,7 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
     <value>代理模式</value>
   </data>
   <data name="Network_ProxyExpanderDescription" xml:space="preserve">
-    <value>启动器使用的网络代理。</value>
+    <value>启动器使用的网络代理</value>
   </data>
   <data name="Network_ProxyModeOff" xml:space="preserve">
     <value>关闭</value>
@@ -606,7 +606,7 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
     <value>官方网站</value>
   </data>
   <data name="About_WebsiteCardDescription" xml:space="preserve">
-    <value>查看使用文档、疑难解答。</value>
+    <value>查看使用文档、疑难解答</value>
   </data>
   <data name="Instances_DeleteConfirmFormat" xml:space="preserve">
     <value>确定要删除实例「{0}」及其全部游戏文件吗？此操作不可恢复。</value>
@@ -617,8 +617,11 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
   <data name="Instances_DeleteTitle" xml:space="preserve">
     <value>删除实例</value>
   </data>
-  <data name="Instances_DetailBasicSection" xml:space="preserve">
-    <value>基本配置</value>
+  <data name="Instances_DetailActionFailed" xml:space="preserve">
+    <value>操作失败，详情已写入日志。</value>
+  </data>
+  <data name="Instances_DetailOverview" xml:space="preserve">
+    <value>概览</value>
   </data>
   <data name="Instances_DetailDelete" xml:space="preserve">
     <value>删除实例</value>
@@ -627,7 +630,7 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
     <value>最后启动时间</value>
   </data>
   <data name="Instances_DetailOpenFolder" xml:space="preserve">
-    <value>打开文件夹</value>
+    <value>打开实例文件夹</value>
   </data>
   <data name="Instances_DetailRename" xml:space="preserve">
     <value>重命名实例</value>
