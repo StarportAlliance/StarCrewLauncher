@@ -72,13 +72,12 @@ $appInstallerBase = "https://asset.stcrew.app/launcher/msix"
 $packageBase = "https://github.com/StarportAlliance/StarCrewLauncher/releases/latest/download"
 $appInstaller = @"
 <?xml version="1.0" encoding="utf-8"?>
-<AppInstaller Uri="$appInstallerBase/$archName.appinstaller" Version="$appxVersion" xmlns="http://schemas.microsoft.com/appx/appinstaller/2017/2">
-  <MainPackage Name="StarportAlliance.StarCrewLauncher" Version="$appxVersion" Publisher="CN=Starport Alliance" ProcessorArchitecture="$archName" Uri="$packageBase/StarCrewLauncher-$Rid.msix" />
-  <UpdateSettings>
-    <OnLaunch HoursBetweenUpdateChecks="0" />
-    <AutomaticBackgroundTask />
-  </UpdateSettings>
-</AppInstaller>
+<s3:AppInstaller Uri="$appInstallerBase/$archName.appinstaller" Version="$appxVersion" xmlns="http://schemas.microsoft.com/appx/appinstaller/2018">
+  <s3:MainPackage Name="StarportAlliance.StarCrewLauncher" Version="$appxVersion" Publisher="CN=Starport Alliance" ProcessorArchitecture="$archName" Uri="$packageBase/StarCrewLauncher-$Rid.msix" />
+  <s3:UpdateSettings>
+    <s3:OnLaunch ShowPrompt="true" HoursBetweenUpdateChecks="12" />
+  </s3:UpdateSettings>
+</s3:AppInstaller>
 "@
 Set-Content -Path (Join-Path $releaseDir "$archName.appinstaller") -Value $appInstaller -Encoding utf8
 
