@@ -29,12 +29,6 @@ if (-not (Test-Path $certPath)) {
     throw "找不到签名证书：$certPath"
 }
 
-$password = $env:SCL_CERT_PASSWORD
-if (-not $password) {
-    $secure = Read-Host "PFX 密码" -AsSecureString
-    $password = [System.Net.NetworkCredential]::new("", $secure).Password
-}
-
 $manifestDir = Join-Path $PSScriptRoot "obj\packaging\$archName"
 New-Item -ItemType Directory -Force -Path $manifestDir | Out-Null
 $manifestPath = Join-Path $manifestDir "Package.appxmanifest"
@@ -56,7 +50,7 @@ dotnet publish "StarportAlliance.StarCrewLauncher\StarportAlliance.StarCrewLaunc
     -p:SclAppxManifestPath="$manifestPath" `
     -p:PublishAppxPackage=true -p:AppxBundle=Never `
     -p:AppxPackageSigningEnabled=true -p:PackageCertificateKeyFile="$certPath" `
-    -p:PackageCertificatePassword="$password" -p:AppxPackageDir="$appPackagesDir"
+    -p:AppxPackageDir="$appPackagesDir"
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish 失败。" }
 
 $msix = Get-ChildItem $appPackagesDir -Recurse -Filter "*.msix" |

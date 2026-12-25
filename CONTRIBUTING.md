@@ -27,15 +27,15 @@ MSIX 包需要签名，否则 App Installer 会阻止安装。但很遗憾，我
 首先 `cd` 到项目根目录，然后使用以下命令生成自签证书：
 
 ```powershell
-$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Starport Alliance" -FriendlyName "StarCrewLauncher" -CertStoreLocation Cert:\CurrentUser\My -KeyExportPolicy Exportable -NotAfter (Get-Date).AddYears(3)
+$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Starport Alliance" -FriendlyName "StarCrewLauncher" -CertStoreLocation Cert:\CurrentUser\My -KeyExportPolicy Exportable -NotAfter (Get-Date).AddYears(5)
 New-Item -ItemType Directory -Force .certs | Out-Null
-Export-PfxCertificate -Cert $cert -FilePath .certs\StarCrewLauncher.pfx -Password (Read-Host -AsSecureString "PFX 密码")
+Export-PfxCertificate -Cert $cert -FilePath .certs\StarCrewLauncher.pfx -Password ([System.Security.SecureString]::new())
 Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)"
 ```
 
-该命令将会要求你输入 PFX 密码，用于加密导出的证书文件，这是您自行输入的，通常使用随机生成的至少 10 位密码以保证安全性。请保管好此密码，在打包时脚本会要求您输入以解密证书文件。\
-完成后，脚本会在 `.certs` 目录下生成一个有效期为 3 年的自签证书文件 `StarCrewLauncher.pfx`，打包脚本会自动使用 `.certs` 目录下的该证书文件进行签名。\
-3 年有效期是为了保障安全性同时降低了用户手动更新证书的频率的平衡之选，如果您希望更长或更短调整上述命令中 `.AddYears(3)` 为您需要的值即可。
+完成后，命令会在 `.certs` 目录下生成一个有效期为 5 年的无密码自签证书文件 `StarCrewLauncher.pfx`（若同名文件已存在会直接覆盖），打包脚本会自动使用该证书文件进行签名。\
+5 年有效期用于减少手动更换证书及让用户重新信任证书的频率，如果您希望更长或更短，可调整上述命令中的 `.AddYears(5)` 为您需要的值。\
+请注意，此证书未设密码保护。
 
 自签名的 MSIX 仍需用户手动信任证书，否则 App Installer 仍会阻止安装。\
 您可以选择在分发 MSIX 时指引用户手动信任证书：
