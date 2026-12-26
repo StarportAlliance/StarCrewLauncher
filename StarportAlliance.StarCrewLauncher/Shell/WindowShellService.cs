@@ -10,8 +10,8 @@ namespace StarportAlliance.StarCrewLauncher.Shell;
 
 internal sealed partial class WindowShellService
 {
-    private const int MinWidthPx = 1280;
-    private const int MinHeightPx = 720;
+    private const int MinWidthDip = 1280;
+    private const int MinHeightDip = 720;
     private const uint WM_GETMINMAXINFO = 0x24;
     private const uint WM_THEMECHANGED = 0x031A;
 
@@ -63,8 +63,8 @@ internal sealed partial class WindowShellService
         double workW = work.Width / scale;
         double workH = work.Height / scale;
 
-        double minW = MinWidthPx / scale;
-        double minH = MinHeightPx / scale;
+        double minW = MinWidthDip;
+        double minH = MinHeightDip;
 
         double defaultW = workW - 240;
         double defaultH = defaultW * 9.0 / 16.0;
@@ -120,7 +120,12 @@ internal sealed partial class WindowShellService
         if (uMsg == WM_GETMINMAXINFO)
         {
             MinMaxInfo mmi = Marshal.PtrToStructure<MinMaxInfo>(lParam);
-            mmi.MinTrackSize = new NativePoint { X = MinWidthPx, Y = MinHeightPx };
+            double scale = GetDpiForWindow(hWnd) / 96.0;
+            mmi.MinTrackSize = new NativePoint
+            {
+                X = (int)Math.Round(MinWidthDip * scale),
+                Y = (int)Math.Round(MinHeightDip * scale),
+            };
             Marshal.StructureToPtr(mmi, lParam, false);
             return nint.Zero;
         }

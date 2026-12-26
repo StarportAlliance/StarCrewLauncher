@@ -18,7 +18,6 @@
 
 ## 窗口与输入
 
-- 最小窗口尺寸是物理像素，不随 DPI 缩放。
 - 首屏要等 `Frame` 进视觉树再 `Navigate`，构造器里导航会被静默丢弃。
 - `FocusState.Programmatic` 会在键盘输入后被强制改写成 `Keyboard`，所以用 `Pointer`。
 - 输入框失焦只在窗口根节点统一处理，并要 `handledEventsToo`；鼠标松开时 `TextBox` 会经 TSF/RichEdit 把焦点抢回去，需要再兜一次；点击位置仍属于该控件自身时不抢焦点。
