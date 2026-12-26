@@ -10,8 +10,8 @@ namespace StarportAlliance.StarCrewLauncher.Shell;
 
 internal sealed partial class WindowShellService
 {
-    private const int MinWidthDip = 1280;
-    private const int MinHeightDip = 720;
+    private const double MinWidthDip = 1280.0 / 1.5;
+    private const double MinHeightDip = 720.0 / 1.5;
     private const uint WM_GETMINMAXINFO = 0x24;
     private const uint WM_THEMECHANGED = 0x031A;
 
