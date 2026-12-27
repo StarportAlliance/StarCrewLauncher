@@ -230,14 +230,13 @@
                         </controls:SettingsCard>
                     </controls:SettingsExpander.Items>
                 </controls:SettingsExpander>
-                <controls:SettingsExpander
+                <controls:SettingsCard
                     Header="{x:Bind i18n:Loc.Get('Appearance_FontCard')}"
                     Description="{x:Bind i18n:Loc.Get('Appearance_FontCardDescription')}"
-                    IsExpanded="False"
                 >
-                    <controls:SettingsExpander.HeaderIcon>
+                    <controls:SettingsCard.HeaderIcon>
                         <SymbolIcon Symbol="Font" />
-                    </controls:SettingsExpander.HeaderIcon>
+                    </controls:SettingsCard.HeaderIcon>
                     <ComboBox
                         x:Name="FontCombo"
                         AutomationProperties.Name="{x:Bind i18n:Loc.Get('Appearance_FontCard')}"
@@ -268,24 +267,7 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <controls:SettingsExpander.Items>
-                        <controls:SettingsCard Header="{x:Bind i18n:Loc.Get('Appearance_FontHighDpiOptimizeCard')}">
-                            <controls:SettingsCard.Description>
-                                <TextBlock>
-                                    <Run Text="{x:Bind i18n:Loc.Get('Appearance_FontHighDpiOptimizeCardDescription')}" />
-                                    <Hyperlink NavigateUri="https://github.com/microsoft/microsoft-ui-xaml/issues/768">
-                                        <Run Text="{x:Bind i18n:Loc.Get('Appearance_FontHighDpiOptimizeCardIssueLink')}" />
-                                    </Hyperlink>
-                                </TextBlock>
-                            </controls:SettingsCard.Description>
-                            <ToggleSwitch
-                                IsOn="{x:Bind ViewModel.OptimizeHighDpiText, Mode=TwoWay}"
-                                OffContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOff')}"
-                                OnContent="{x:Bind i18n:Loc.Get('Logging_EnableToggleOn')}"
-                            />
-                        </controls:SettingsCard>
-                    </controls:SettingsExpander.Items>
-                </controls:SettingsExpander>
+                </controls:SettingsCard>
 
                 <StackPanel Margin="1,12,0,6" Orientation="Horizontal" Spacing="8">
                     <TextBlock

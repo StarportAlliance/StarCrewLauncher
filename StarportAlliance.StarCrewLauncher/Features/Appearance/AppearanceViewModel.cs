@@ -170,21 +170,6 @@ internal sealed partial class AppearanceViewModel : ObservableObject
         }
     }
 
-    public bool OptimizeHighDpiText
-    {
-        get => _themeSettings.OptimizeHighDpiText;
-        set
-        {
-            if (value == _themeSettings.OptimizeHighDpiText)
-            {
-                return;
-            }
-
-            _themeSettings.OptimizeHighDpiText = value;
-            OnPropertyChanged(nameof(OptimizeHighDpiText));
-        }
-    }
-
     [RelayCommand]
     private void ResetLightAccent()
     {

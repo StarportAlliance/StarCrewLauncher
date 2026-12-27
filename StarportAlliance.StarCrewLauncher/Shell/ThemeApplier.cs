@@ -19,20 +19,6 @@ internal sealed class ThemeApplier
         "SystemAccentColorDark3",
     ];
 
-    private static readonly (
-        string Key,
-        double DefaultSize,
-        double OptimizedSize
-    )[] FontSizeResources =
-    [
-        ("AppCaptionFontSize", 12, 13),
-        ("AppBodyFontSize", 14, 15),
-        ("AppSubtitleFontSize", 20, 21),
-        ("AppTitleFontSize", 28, 30),
-        ("ControlContentThemeFontSize", 14, 15),
-        ("SettingsCardDescriptionFontSize", 12, 13),
-    ];
-
     private readonly FrameworkElement _root;
     private readonly ThemeSettings _themeSettings;
     private readonly HighContrastWatcher _highContrast;
@@ -69,7 +55,6 @@ internal sealed class ThemeApplier
         _themeSettings.ThemeChanged += OnThemeChanged;
         _themeSettings.AccentColorsChanged += OnAccentColorsChanged;
         _themeSettings.DisplayFontChanged += OnDisplayFontChanged;
-        _themeSettings.OptimizeHighDpiTextChanged += OnOptimizeHighDpiTextChanged;
         _root.ActualThemeChanged += OnActualThemeChanged;
         _highContrast.Changed += OnHighContrastChanged;
     }
@@ -77,7 +62,6 @@ internal sealed class ThemeApplier
     internal void Apply()
     {
         ApplyTheme(_themeSettings.Theme);
-        ApplyTextSizes();
         ApplyDisplayFont();
         ApplyAccentColors(refreshThemeResources: false);
         RefreshThemeResources();
@@ -88,7 +72,6 @@ internal sealed class ThemeApplier
         _themeSettings.ThemeChanged -= OnThemeChanged;
         _themeSettings.AccentColorsChanged -= OnAccentColorsChanged;
         _themeSettings.DisplayFontChanged -= OnDisplayFontChanged;
-        _themeSettings.OptimizeHighDpiTextChanged -= OnOptimizeHighDpiTextChanged;
         _root.ActualThemeChanged -= OnActualThemeChanged;
         _highContrast.Changed -= OnHighContrastChanged;
     }
@@ -112,14 +95,6 @@ internal sealed class ThemeApplier
         _ = sender;
         _ = e;
         ApplyDisplayFont();
-        RefreshThemeResources();
-    }
-
-    private void OnOptimizeHighDpiTextChanged(object? sender, EventArgs e)
-    {
-        _ = sender;
-        _ = e;
-        ApplyTextSizes();
         RefreshThemeResources();
     }
 
@@ -150,15 +125,6 @@ internal sealed class ThemeApplier
             AppTheme.Dark => ElementTheme.Dark,
             _ => ElementTheme.Default,
         };
-    }
-
-    private void ApplyTextSizes()
-    {
-        bool optimize = _themeSettings.OptimizeHighDpiText;
-        foreach ((string key, double defaultSize, double optimizedSize) in FontSizeResources)
-        {
-            Application.Current.Resources[key] = optimize ? optimizedSize : defaultSize;
-        }
     }
 
     private void ApplyDisplayFont()
