@@ -8,8 +8,8 @@ internal static class AppInfo
     {
         get
         {
-            Version version = typeof(App).Assembly.GetName().Version ?? new(0, 0, 0);
-            return $"{version.Major}.{version.Minor}.{version.Build}";
+            Version version = typeof(App).Assembly.GetName().Version ?? new(0, 0, 0, 0);
+            return $"{version.Major}.{version.Minor}.{version.Build}.{Math.Max(version.Revision, 0)}";
         }
     }
 }
