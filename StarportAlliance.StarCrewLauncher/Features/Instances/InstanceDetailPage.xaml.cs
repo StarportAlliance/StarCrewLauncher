@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
 using StarportAlliance.StarCrewLauncher;
+using StarportAlliance.StarCrewLauncher.Features.Instances.Controls;
 using StarportAlliance.StarCrewLauncher.Shared.Abstractions;
 using StarportAlliance.StarCrewLauncher.Shared.Models;
 using StarportAlliance.StarCrewLauncher.Shared.Services;
@@ -117,16 +118,19 @@ internal sealed partial class InstanceDetailPage : Page
             return;
         }
 
-        TextBox input = new() { Text = instance.Name };
+        RenameInstanceDialogContent content = new(instance.Name, ViewModel.ValidateRename);
         ContentDialog dialog = ContentDialogFactory.Create(
             XamlRoot,
             d =>
             {
                 d.Title = _strings.GetString("Instances_RenameTitle");
-                d.Content = input;
+                d.Content = content;
                 d.PrimaryButtonText = _strings.GetString("Common_Save");
                 d.CloseButtonText = _strings.GetString("Common_Cancel");
                 d.DefaultButton = ContentDialogButton.Primary;
+                d.IsPrimaryButtonEnabled = content.CanSubmit;
+                content.SaveAvailabilityChanged += (_, canSubmit) =>
+                    d.IsPrimaryButtonEnabled = canSubmit;
             }
         );
         if (await dialog.ShowAsync() != ContentDialogResult.Primary)
@@ -134,8 +138,10 @@ internal sealed partial class InstanceDetailPage : Page
             return;
         }
 
-        ViewModel.ConfirmRename(input.Text);
-        UpdateBreadcrumb();
+        if (ViewModel.ConfirmRename(content.InputText))
+        {
+            UpdateBreadcrumb();
+        }
     }
 
     private async Task DeleteAsync()

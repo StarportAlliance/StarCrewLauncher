@@ -652,26 +652,11 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
   <data name="Instances_RenamedFormat" xml:space="preserve">
     <value>实例已重命名为「{0}」。</value>
   </data>
-  <data name="Instances_RenameDuplicate" xml:space="preserve">
-    <value>重命名失败：已存在同名的实例。</value>
-  </data>
-  <data name="Instances_RenameEmpty" xml:space="preserve">
-    <value>重命名失败：实例名不能为空。</value>
-  </data>
   <data name="Instances_RenameFailedFormat" xml:space="preserve">
     <value>重命名失败：{0}</value>
   </data>
-  <data name="Instances_RenameInvalid" xml:space="preserve">
-    <value>重命名失败：实例名包含非法字符或以点结尾。</value>
-  </data>
-  <data name="Instances_RenameReserved" xml:space="preserve">
-    <value>重命名失败：该名称为系统保留名称。</value>
-  </data>
   <data name="Instances_RenameTitle" xml:space="preserve">
     <value>重命名实例</value>
-  </data>
-  <data name="Instances_RenameTooLong" xml:space="preserve">
-    <value>重命名失败：实例名不能超过 64 个字符。</value>
   </data>
   <data name="Instances_StateInvalidMetadata" xml:space="preserve">
     <value>元数据损坏</value>

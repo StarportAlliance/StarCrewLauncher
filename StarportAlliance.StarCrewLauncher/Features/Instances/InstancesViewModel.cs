@@ -231,36 +231,40 @@ internal sealed partial class InstancesViewModel : ObservableObject
         return true;
     }
 
-    public void ConfirmRename(string newName)
+    public InstanceNameValidationResult ValidateRename(string? newName)
     {
         if (SelectedInstance is not { } instance)
         {
-            return;
+            return new InstanceNameValidationResult(null, true);
+        }
+
+        return InstanceNameValidator.Validate(
+            _strings,
+            _instances,
+            newName,
+            instance.Name,
+            instance.InstallDirectory
+        );
+    }
+
+    public bool ConfirmRename(string newName)
+    {
+        if (SelectedInstance is not { } instance)
+        {
+            return false;
+        }
+
+        InstanceNameValidationResult validation = ValidateRename(newName);
+        if (!validation.CanSubmit)
+        {
+            if (validation.ErrorMessage is { } error)
+            {
+                _notifications.Notify(error, null, NotificationSeverity.Error);
+            }
+            return false;
         }
 
         string candidate = InstanceNaming.Normalize(newName);
-        InstanceNameIssue issue = InstanceNaming.Validate(candidate);
-        if (issue != InstanceNameIssue.None)
-        {
-            _notifications.Notify(DescribeRenameIssue(issue), null, NotificationSeverity.Error);
-            return;
-        }
-
-        if (string.Equals(instance.Name, candidate, StringComparison.OrdinalIgnoreCase))
-        {
-            return;
-        }
-
-        if (_instances.IsNameTaken(candidate))
-        {
-            _notifications.Notify(
-                _strings.GetString("Instances_RenameDuplicate"),
-                null,
-                NotificationSeverity.Error
-            );
-            return;
-        }
-
         try
         {
             _instances.Rename(instance, candidate);
@@ -272,7 +276,7 @@ internal sealed partial class InstancesViewModel : ObservableObject
                 null,
                 NotificationSeverity.Error
             );
-            return;
+            return false;
         }
 
         LauncherSettings settings = _settings.Load();
@@ -310,15 +314,6 @@ internal sealed partial class InstancesViewModel : ObservableObject
             null,
             NotificationSeverity.Success
         );
+        return true;
     }
-
-    private string DescribeRenameIssue(InstanceNameIssue issue) =>
-        issue switch
-        {
-            InstanceNameIssue.Empty => _strings.GetString("Instances_RenameEmpty"),
-            InstanceNameIssue.InvalidCharacters => _strings.GetString("Instances_RenameInvalid"),
-            InstanceNameIssue.ReservedName => _strings.GetString("Instances_RenameReserved"),
-            InstanceNameIssue.TooLong => _strings.GetString("Instances_RenameTooLong"),
-            _ => _strings.GetString("Launch_Failed"),
-        };
 }

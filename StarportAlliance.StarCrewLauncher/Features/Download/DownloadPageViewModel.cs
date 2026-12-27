@@ -157,19 +157,8 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
     partial void OnInstanceNameChanged(string value) =>
         InstanceNameError = ValidateInstanceName(value);
 
-    private string? ValidateInstanceName(string value)
-    {
-        string candidate = InstanceNaming.Normalize(value);
-        InstanceNameIssue issue = InstanceNaming.Validate(candidate);
-        if (issue != InstanceNameIssue.None)
-        {
-            return InstanceNameText.Describe(_strings, issue);
-        }
-
-        return _instances.IsNameTaken(candidate)
-            ? _strings.GetString("Install_InstanceNameDuplicate")
-            : null;
-    }
+    private string? ValidateInstanceName(string value) =>
+        InstanceNameValidator.Validate(_strings, _instances, value).ErrorMessage;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RefreshLabelOpacity))]

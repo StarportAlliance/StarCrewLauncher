@@ -91,10 +91,30 @@ internal sealed class InstanceCatalog
         return instances;
     }
 
-    public bool IsNameTaken(string name)
+    public bool IsNameTaken(string name, string? excludeDirectory = null)
     {
         string candidate = InstanceNaming.Normalize(name);
-        return candidate.Length > 0 && Directory.Exists(Path.Combine(_instancesRoot, candidate));
+        if (candidate.Length == 0)
+        {
+            return false;
+        }
+
+        string target = Path.TrimEndingDirectorySeparator(
+            Path.GetFullPath(Path.Combine(_instancesRoot, candidate))
+        );
+        if (
+            excludeDirectory is not null
+            && string.Equals(
+                Path.TrimEndingDirectorySeparator(Path.GetFullPath(excludeDirectory)),
+                target,
+                StringComparison.OrdinalIgnoreCase
+            )
+        )
+        {
+            return false;
+        }
+
+        return Directory.Exists(target);
     }
 
     public void Rename(GameInstance instance, string newName)
