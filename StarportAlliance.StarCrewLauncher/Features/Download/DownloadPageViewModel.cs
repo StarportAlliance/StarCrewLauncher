@@ -12,7 +12,7 @@ namespace StarportAlliance.StarCrewLauncher.Features.Download;
 
 internal sealed partial class DownloadPageViewModel : ObservableObject
 {
-    private readonly LauncherSettingsStore _settings;
+    private readonly LauncherSettings _settings;
     private readonly InstanceCatalog _instances;
     private readonly GameVersionCatalog _catalog;
     private readonly SteamLoginManager _loginManager;
@@ -26,7 +26,7 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
     private bool _loginExpired;
 
     public DownloadPageViewModel(
-        LauncherSettingsStore settings,
+        LauncherSettings settings,
         InstanceCatalog instances,
         GameVersionCatalog catalog,
         SteamLoginManager loginManager,
@@ -56,7 +56,7 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         _strings = strings;
         _byteFormatter = byteFormatter;
 
-        AccountName = _settings.Load().SteamAccountName;
+        AccountName = _settings.SteamAccountName;
         Items = [];
         _ = LoadVersionsAsync(forceRefresh: false);
     }
@@ -367,22 +367,21 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
         AccountName = accountName;
         if (changed)
         {
-            _settings.Save(_settings.Load() with { SteamAccountName = accountName });
+            _settings.SteamAccountName = accountName;
         }
     }
 
     private void ClearAccount()
     {
         AccountName = null;
-        _settings.Save(_settings.Load() with { SteamAccountName = null });
+        _settings.SteamAccountName = null;
     }
 
     public async Task LogoutAsync()
     {
         ResetSessionCheck();
         await _sdd.LogoutAsync();
-        LauncherSettings settings = _settings.Load();
-        _settings.Save(settings with { SteamAccountName = null });
+        _settings.SteamAccountName = null;
         AccountName = null;
         _notifications.Notify(
             _strings.GetString("Download_LoggedOutToast"),

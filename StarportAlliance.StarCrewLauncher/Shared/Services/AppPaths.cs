@@ -18,8 +18,6 @@ internal static class AppPaths
 
     public static string LocalCacheDirectory { get; } = Default.LocalCachePath;
 
-    public static string SettingsFile { get; } = Path.Combine(LocalStateDirectory, "settings.json");
-
     public static string CacheDirectory { get; } = Path.Combine(LocalCacheDirectory, "Catalog");
 
     public static string BackgroundDirectory { get; } =

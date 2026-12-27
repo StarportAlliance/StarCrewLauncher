@@ -9,14 +9,14 @@ namespace StarportAlliance.StarCrewLauncher.Features.Download;
 
 internal sealed class DownloadCoordinator
 {
-    private readonly LauncherSettingsStore _settings;
+    private readonly LauncherSettings _settings;
     private readonly SddClient _sdd;
     private readonly string _instancesRoot;
     private readonly AppStrings _strings;
     private readonly ILogger<DownloadCoordinator> _logger;
 
     public DownloadCoordinator(
-        LauncherSettingsStore settings,
+        LauncherSettings settings,
         SddClient sdd,
         AppStrings strings,
         ILogger<DownloadCoordinator> logger
@@ -50,7 +50,7 @@ internal sealed class DownloadCoordinator
             return new GameInstallResult(false, message ?? _strings.GetString("Launch_Failed"));
         }
 
-        string? accountName = _settings.Load().SteamAccountName;
+        string? accountName = _settings.SteamAccountName;
         if (string.IsNullOrWhiteSpace(accountName))
         {
             _logger.LogWarning("下载 {Version} 失败：未登录 Steam", version.VersionLabel);

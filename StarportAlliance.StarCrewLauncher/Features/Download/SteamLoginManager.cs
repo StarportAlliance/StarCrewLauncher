@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Logging;
 using StarportAlliance.StarCrewLauncher.Features.Download.Models;
-using StarportAlliance.StarCrewLauncher.Shared.Models;
 using StarportAlliance.StarCrewLauncher.Shared.Services;
 using StarportAlliance.StarCrewLauncher.Shared.Settings;
 
@@ -9,13 +8,13 @@ namespace StarportAlliance.StarCrewLauncher.Features.Download;
 internal sealed class SteamLoginManager
 {
     private readonly SddClient _sdd;
-    private readonly LauncherSettingsStore _settings;
+    private readonly LauncherSettings _settings;
     private readonly AppStrings _strings;
     private readonly ILogger<SteamLoginManager> _logger;
 
     public SteamLoginManager(
         SddClient sdd,
-        LauncherSettingsStore settings,
+        LauncherSettings settings,
         AppStrings strings,
         ILogger<SteamLoginManager> logger
     )
@@ -47,8 +46,7 @@ internal sealed class SteamLoginManager
                 return new SteamLoginOutcome(false, null, message);
             }
 
-            LauncherSettings settings = _settings.Load();
-            _settings.Save(settings with { SteamAccountName = result.AccountName });
+            _settings.SteamAccountName = result.AccountName;
             _logger.LogInformation(
                 "二维码登录成功 {Account}",
                 LogRedaction.MaskAccountName(result.AccountName!)

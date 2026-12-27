@@ -13,7 +13,7 @@ namespace StarportAlliance.StarCrewLauncher.Features.Instances;
 internal sealed partial class InstancesViewModel : ObservableObject
 {
     private readonly InstanceCatalog _instances;
-    private readonly LauncherSettingsStore _settings;
+    private readonly LauncherSettings _settings;
     private readonly ExternalLauncher _externalLauncher;
     private readonly INotificationService _notifications;
     private readonly INavigationService _navigation;
@@ -22,7 +22,7 @@ internal sealed partial class InstancesViewModel : ObservableObject
 
     public InstancesViewModel(
         InstanceCatalog instances,
-        LauncherSettingsStore settings,
+        LauncherSettings settings,
         ExternalLauncher externalLauncher,
         INotificationService notifications,
         INavigationService navigation,
@@ -209,16 +209,15 @@ internal sealed partial class InstancesViewModel : ObservableObject
             return false;
         }
 
-        LauncherSettings settings = _settings.Load();
         if (
             string.Equals(
-                settings.LastInstanceName,
+                _settings.LastInstanceName,
                 instance.Name,
                 StringComparison.OrdinalIgnoreCase
             )
         )
         {
-            _settings.Save(settings with { LastInstanceName = null });
+            _settings.LastInstanceName = null;
         }
 
         Reload();
@@ -279,16 +278,15 @@ internal sealed partial class InstancesViewModel : ObservableObject
             return false;
         }
 
-        LauncherSettings settings = _settings.Load();
         if (
             string.Equals(
-                settings.LastInstanceName,
+                _settings.LastInstanceName,
                 instance.Name,
                 StringComparison.OrdinalIgnoreCase
             )
         )
         {
-            _settings.Save(settings with { LastInstanceName = candidate });
+            _settings.LastInstanceName = candidate;
         }
 
         Reload();

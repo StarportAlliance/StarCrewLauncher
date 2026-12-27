@@ -13,7 +13,7 @@ namespace StarportAlliance.StarCrewLauncher.Features.Home;
 internal sealed partial class HomeViewModel : ObservableObject
 {
     private readonly InstanceCatalog _instances;
-    private readonly LauncherSettingsStore _settings;
+    private readonly LauncherSettings _settings;
     private readonly InstanceLauncher _launcher;
     private readonly INavigationService _navigation;
     private readonly INotificationService _notifications;
@@ -22,7 +22,7 @@ internal sealed partial class HomeViewModel : ObservableObject
 
     public HomeViewModel(
         InstanceCatalog instances,
-        LauncherSettingsStore settings,
+        LauncherSettings settings,
         InstanceLauncher launcher,
         INavigationService navigation,
         INotificationService notifications,
@@ -45,13 +45,12 @@ internal sealed partial class HomeViewModel : ObservableObject
         _strings = strings;
         _themeSettings = themeSettings;
 
-        LauncherSettings launcherSettings = _settings.Load();
         Instances = _instances.Load();
         SelectedInstance =
             Instances.FirstOrDefault(i =>
                 string.Equals(
                     i.Name,
-                    launcherSettings.LastInstanceName,
+                    _settings.LastInstanceName,
                     StringComparison.OrdinalIgnoreCase
                 )
             ) ?? (Instances.Count > 0 ? Instances[0] : null);
@@ -128,10 +127,9 @@ internal sealed partial class HomeViewModel : ObservableObject
             return;
         }
 
-        LauncherSettings launcherSettings = _settings.Load();
-        if (!string.Equals(launcherSettings.LastInstanceName, value.Name, StringComparison.Ordinal))
+        if (!string.Equals(_settings.LastInstanceName, value.Name, StringComparison.Ordinal))
         {
-            _settings.Save(launcherSettings with { LastInstanceName = value.Name });
+            _settings.LastInstanceName = value.Name;
         }
     }
 
@@ -151,16 +149,9 @@ internal sealed partial class HomeViewModel : ObservableObject
 
     private void PersistLaunch(GameInstance instance)
     {
-        LauncherSettings launcherSettings = _settings.Load();
-        if (
-            !string.Equals(
-                launcherSettings.LastInstanceName,
-                instance.Name,
-                StringComparison.Ordinal
-            )
-        )
+        if (!string.Equals(_settings.LastInstanceName, instance.Name, StringComparison.Ordinal))
         {
-            _settings.Save(launcherSettings with { LastInstanceName = instance.Name });
+            _settings.LastInstanceName = instance.Name;
         }
 
         GameInstance updated = instance with { LastLaunchedAt = DateTimeOffset.UtcNow };
