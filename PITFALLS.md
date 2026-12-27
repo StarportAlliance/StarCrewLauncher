@@ -10,7 +10,7 @@
 
 ## WinUI / XAML
 
-- `ThemeResource` 不会刷新已创建的元素：改字体、改强调色都要自己遍历视觉树改本地值，或强制切一次 `RequestedTheme` 让子树重新解析。同一轮内切回不产生中间渲染，按帧合并，否则拖拽取色会反复全树重解析。强调色写在 `Application.Resources` 顶层键覆盖主题字典，且只对当前生效主题写，切换主题时要重算。
+- `ThemeResource` 不会刷新已创建的元素：改字体、改强调色都要自己遍历视觉树改本地值，或强制切一次 `RequestedTheme` 让子树重新解析。同一轮内切回不产生中间渲染，按帧合并，否则拖拽取色会反复全树重解析。强调色直接维护 `ThemeDictionaries` 的 Light/Dark 字典，不要写到 `Application.Resources` 顶层键覆盖；强刷时先切到与 `ActualTheme` 相反的显式主题再切回。
 - `Message` 与 `IsOpen` 绑同一校验结果时，退场先更新 `Message` 再切 `IsOpen`：`Closing` 里 `Message` 已被清空，退场动画要用缓存的上一条文案回填，否则文字会比动画先消失。
 - `InfoBadge.Value` 只接受 `Int32`；文本标签走 `FrameworkElement.Tag`，默认模板只渲染 Value，因此要换成 `ContentPresenter`。
 - `Frame` 会复用旧 ViewModel 参数，从其他页返回后 `OnNavigatedTo` 里的 `Bindings.Update()` 必须保留，否则绑定与开关状态不生效。

@@ -22,7 +22,8 @@ internal sealed class ThemeApplier
     private readonly FrameworkElement _root;
     private readonly ThemeSettings _themeSettings;
     private readonly HighContrastWatcher _highContrast;
-    private bool _refreshingAccent;
+    private readonly Dictionary<string, Windows.UI.Color> _defaultLightAccents;
+    private readonly Dictionary<string, Windows.UI.Color> _defaultDarkAccents;
     private bool _accentRefreshPending;
 
     internal ThemeApplier(
@@ -39,6 +40,8 @@ internal sealed class ThemeApplier
         _root = root;
         _themeSettings = themeSettings;
         _highContrast = highContrast;
+        _defaultLightAccents = CaptureDefaultAccents("Light");
+        _defaultDarkAccents = CaptureDefaultAccents("Dark");
 
         if (
             themeSettings.DisplayFont is { } displayFont
@@ -55,7 +58,6 @@ internal sealed class ThemeApplier
         _themeSettings.ThemeChanged += OnThemeChanged;
         _themeSettings.AccentColorsChanged += OnAccentColorsChanged;
         _themeSettings.DisplayFontChanged += OnDisplayFontChanged;
-        _root.ActualThemeChanged += OnActualThemeChanged;
         _highContrast.Changed += OnHighContrastChanged;
     }
 
@@ -72,7 +74,6 @@ internal sealed class ThemeApplier
         _themeSettings.ThemeChanged -= OnThemeChanged;
         _themeSettings.AccentColorsChanged -= OnAccentColorsChanged;
         _themeSettings.DisplayFontChanged -= OnDisplayFontChanged;
-        _root.ActualThemeChanged -= OnActualThemeChanged;
         _highContrast.Changed -= OnHighContrastChanged;
     }
 
@@ -98,23 +99,11 @@ internal sealed class ThemeApplier
         RefreshThemeResources();
     }
 
-    private void OnActualThemeChanged(FrameworkElement sender, object args)
-    {
-        _ = sender;
-        _ = args;
-        if (_refreshingAccent)
-        {
-            return;
-        }
-
-        ApplyAccentColors(refreshThemeResources: false);
-    }
-
     private void OnHighContrastChanged(object? sender, EventArgs e)
     {
         _ = sender;
         _ = e;
-        ApplyAccentColors(refreshThemeResources: false);
+        ApplyAccentColors(refreshThemeResources: true);
     }
 
     private void ApplyTheme(AppTheme theme)
@@ -197,60 +186,90 @@ internal sealed class ThemeApplier
             || source.Contains("Segoe MDL2 Assets", StringComparison.OrdinalIgnoreCase)
         );
 
+    private static Dictionary<string, Windows.UI.Color> CaptureDefaultAccents(string themeKey)
+    {
+        Dictionary<string, Windows.UI.Color> defaults = new(StringComparer.Ordinal);
+        if (
+            Application.Current.Resources.ThemeDictionaries.TryGetValue(
+                themeKey,
+                out object? dictionaryObject
+            ) && dictionaryObject is ResourceDictionary themeDictionary
+        )
+        {
+            foreach (string key in AccentResourceKeys)
+            {
+                if (
+                    themeDictionary.TryGetValue(key, out object? value)
+                    && value is Windows.UI.Color color
+                )
+                {
+                    defaults[key] = color;
+                }
+            }
+        }
+
+        return defaults;
+    }
+
     private void ApplyAccentColors(bool refreshThemeResources)
     {
         ResourceDictionary resources = Application.Current.Resources;
-        string? custom = null;
-        if (!_highContrast.IsEnabled)
+        foreach (string key in AccentResourceKeys)
         {
-            custom =
-                _root.ActualTheme == ElementTheme.Dark
-                    ? _themeSettings.DarkAccentColor
-                    : _themeSettings.LightAccentColor;
+            resources.Remove(key);
         }
 
-        if (_highContrast.IsEnabled)
-        {
-            foreach (string key in AccentResourceKeys)
-            {
-                resources.Remove(key);
-            }
-        }
-        else if (custom is null)
-        {
-            resources.ThemeDictionaries.TryGetValue(
-                _root.ActualTheme == ElementTheme.Dark ? "Dark" : "Light",
-                out object? themeDictionary
-            );
-            ResourceDictionary? defaults = themeDictionary as ResourceDictionary;
-            foreach (string key in AccentResourceKeys)
-            {
-                if (defaults is not null && defaults.TryGetValue(key, out object? color))
-                {
-                    resources[key] = color;
-                }
-                else
-                {
-                    resources.Remove(key);
-                }
-            }
-        }
-        else
-        {
-            AccentShades shades = AccentPalette.Derive(custom);
-            resources["SystemAccentColor"] = ToColor(shades.Base);
-            resources["SystemAccentColorLight1"] = ToColor(shades.Light1);
-            resources["SystemAccentColorLight2"] = ToColor(shades.Light2);
-            resources["SystemAccentColorLight3"] = ToColor(shades.Light3);
-            resources["SystemAccentColorDark1"] = ToColor(shades.Dark1);
-            resources["SystemAccentColorDark2"] = ToColor(shades.Dark2);
-            resources["SystemAccentColorDark3"] = ToColor(shades.Dark3);
-        }
+        WriteAccentColors(
+            "Light",
+            _highContrast.IsEnabled ? null : _themeSettings.LightAccentColor,
+            _defaultLightAccents
+        );
+        WriteAccentColors(
+            "Dark",
+            _highContrast.IsEnabled ? null : _themeSettings.DarkAccentColor,
+            _defaultDarkAccents
+        );
 
         if (refreshThemeResources)
         {
             QueueAccentRefresh();
         }
+    }
+
+    private static void WriteAccentColors(
+        string themeKey,
+        string? custom,
+        IReadOnlyDictionary<string, Windows.UI.Color> defaults
+    )
+    {
+        if (
+            !Application.Current.Resources.ThemeDictionaries.TryGetValue(
+                themeKey,
+                out object? dictionaryObject
+            ) || dictionaryObject is not ResourceDictionary themeDictionary
+        )
+        {
+            return;
+        }
+
+        if (custom is null)
+        {
+            foreach ((string key, Windows.UI.Color color) in defaults)
+            {
+                themeDictionary[key] = color;
+            }
+
+            return;
+        }
+
+        AccentShades shades = AccentPalette.Derive(custom);
+        themeDictionary["SystemAccentColor"] = ToColor(shades.Base);
+        themeDictionary["SystemAccentColorLight1"] = ToColor(shades.Light1);
+        themeDictionary["SystemAccentColorLight2"] = ToColor(shades.Light2);
+        themeDictionary["SystemAccentColorLight3"] = ToColor(shades.Light3);
+        themeDictionary["SystemAccentColorDark1"] = ToColor(shades.Dark1);
+        themeDictionary["SystemAccentColorDark2"] = ToColor(shades.Dark2);
+        themeDictionary["SystemAccentColorDark3"] = ToColor(shades.Dark3);
     }
 
     private void QueueAccentRefresh()
@@ -271,17 +290,9 @@ internal sealed class ThemeApplier
     private void RefreshThemeResources()
     {
         ElementTheme requested = _root.RequestedTheme;
-        _refreshingAccent = true;
-        try
-        {
-            _root.RequestedTheme =
-                requested == ElementTheme.Light ? ElementTheme.Dark : ElementTheme.Light;
-            _root.RequestedTheme = requested;
-        }
-        finally
-        {
-            _refreshingAccent = false;
-        }
+        _root.RequestedTheme =
+            _root.ActualTheme == ElementTheme.Light ? ElementTheme.Dark : ElementTheme.Light;
+        _root.RequestedTheme = requested;
     }
 
     private static Windows.UI.Color ToColor(AccentRgb rgb) =>
