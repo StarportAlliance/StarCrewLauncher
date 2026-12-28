@@ -40,6 +40,30 @@
                             </StackPanel>
                         </StackPanel>
                     </controls:SettingsCard.Header>
+                    <controls:SettingsCard.Content>
+                        <Button
+                            Width="40"
+                            Height="40"
+                            MinWidth="0"
+                            Padding="0"
+                            Style="{StaticResource SubtleButtonStyle}"
+                            AutomationProperties.Name="{x:Bind ViewModel.SelectedItem.FavoriteToolTip, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.ToggleSelectedFavoriteCommand, Mode=OneWay}"
+                            ToolTipService.ToolTip="{x:Bind ViewModel.SelectedItem.FavoriteToolTip, Mode=OneWay}"
+                        >
+                            <Grid>
+                                <FontIcon
+                                    Glyph="&#xE734;"
+                                    Visibility="{x:Bind ViewModel.SelectedItem.IsNotFavorite, Mode=OneWay}"
+                                />
+                                <FontIcon
+                                    Glyph="&#xE735;"
+                                    Foreground="{ThemeResource AccentFillColorDefaultBrush}"
+                                    Visibility="{x:Bind ViewModel.SelectedItem.IsFavorite, Mode=OneWay}"
+                                />
+                            </Grid>
+                        </Button>
+                    </controls:SettingsCard.Content>
                 </controls:SettingsCard>
 
                 <TextBlock

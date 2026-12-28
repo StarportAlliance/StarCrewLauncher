@@ -62,7 +62,7 @@ internal sealed class InstanceCatalog
                 ExecuteNonQuery(
                     connection,
                     transaction,
-                    "CREATE TABLE IF NOT EXISTS instances (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, manifest_id INTEGER NOT NULL, game_version_label TEXT NOT NULL, created_at TEXT NOT NULL, last_launched_at TEXT NULL);"
+                    "CREATE TABLE IF NOT EXISTS instances (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, manifest_id INTEGER NOT NULL, game_version_label TEXT NOT NULL, created_at TEXT NOT NULL, last_launched_at TEXT NULL, is_favorite INTEGER NOT NULL DEFAULT 0);"
                 );
                 ExecuteNonQuery(
                     connection,
@@ -84,6 +84,8 @@ internal sealed class InstanceCatalog
                     "SELECT id, name, manifest_id, game_version_label, created_at, last_launched_at FROM instances LIMIT 0;"
                 );
             }
+
+            EnsureFavoriteColumn(connection);
         }
         catch (SqliteException ex)
         {
@@ -103,7 +105,7 @@ internal sealed class InstanceCatalog
         using SqliteConnection connection = OpenConnection();
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
-            "SELECT id, name, manifest_id, game_version_label, created_at, last_launched_at FROM instances;";
+            "SELECT id, name, manifest_id, game_version_label, created_at, last_launched_at, is_favorite FROM instances;";
         using SqliteDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
@@ -150,6 +152,8 @@ internal sealed class InstanceCatalog
                 && createdAt != default
                 && InstanceNaming.Validate(name) == InstanceNameIssue.None;
 
+            bool isFavorite = reader.GetInt64(6) != 0;
+
             string directory = GetInstallDirectory(id);
             InstanceState state;
             if (!metadataValid)
@@ -178,13 +182,17 @@ internal sealed class InstanceCatalog
                     metadataValid ? manifestId : null,
                     metadataValid ? versionLabel : null,
                     metadataValid ? createdAt : null,
-                    lastLaunchedAt
+                    lastLaunchedAt,
+                    isFavorite
                 )
             );
         }
 
         instances.Sort(
-            (left, right) => StringComparer.OrdinalIgnoreCase.Compare(left.Name, right.Name)
+            (left, right) =>
+                left.IsFavorite != right.IsFavorite
+                    ? right.IsFavorite.CompareTo(left.IsFavorite)
+                    : StringComparer.OrdinalIgnoreCase.Compare(left.Name, right.Name)
         );
         return instances;
     }
@@ -225,7 +233,7 @@ internal sealed class InstanceCatalog
         using SqliteConnection connection = OpenConnection();
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
-            "INSERT INTO instances (id, name, manifest_id, game_version_label, created_at, last_launched_at) VALUES ($id, $name, $manifestId, $versionLabel, $createdAt, $lastLaunchedAt);";
+            "INSERT INTO instances (id, name, manifest_id, game_version_label, created_at, last_launched_at, is_favorite) VALUES ($id, $name, $manifestId, $versionLabel, $createdAt, $lastLaunchedAt, $isFavorite);";
         command.Parameters.AddWithValue("$id", InstanceLayout.FormatId(instance.Id));
         command.Parameters.AddWithValue("$name", instance.Name);
         command.Parameters.AddWithValue("$manifestId", instance.ManifestId ?? 0);
@@ -242,6 +250,7 @@ internal sealed class InstanceCatalog
                 ? launched.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)
                 : DBNull.Value
         );
+        command.Parameters.AddWithValue("$isFavorite", instance.IsFavorite ? 1 : 0);
         command.ExecuteNonQuery();
     }
 
@@ -257,6 +266,23 @@ internal sealed class InstanceCatalog
         command.Parameters.AddWithValue("$id", InstanceLayout.FormatId(instance.Id));
         command.ExecuteNonQuery();
         _logger.LogInformation("实例 {OldName} 已重命名为 {NewName}", instance.Name, candidate);
+    }
+
+    public void SetFavorite(GameInstance instance, bool isFavorite)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "UPDATE instances SET is_favorite = $isFavorite WHERE id = $id;";
+        command.Parameters.AddWithValue("$isFavorite", isFavorite ? 1 : 0);
+        command.Parameters.AddWithValue("$id", InstanceLayout.FormatId(instance.Id));
+        command.ExecuteNonQuery();
+        _logger.LogInformation(
+            "实例 {Name} 收藏状态已更新为 {IsFavorite}",
+            instance.Name,
+            isFavorite
+        );
     }
 
     public void Delete(GameInstance instance)
@@ -317,6 +343,39 @@ internal sealed class InstanceCatalog
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _logger.LogWarning(ex, "清理安装暂存目录失败");
+        }
+    }
+
+    private static void EnsureFavoriteColumn(SqliteConnection connection)
+    {
+        bool exists = false;
+        using (SqliteCommand command = connection.CreateCommand())
+        {
+            command.CommandText = "PRAGMA table_info(instances);";
+            using SqliteDataReader reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                if (
+                    string.Equals(
+                        reader.GetString(1),
+                        "is_favorite",
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                )
+                {
+                    exists = true;
+                    break;
+                }
+            }
+        }
+
+        if (!exists)
+        {
+            ExecuteNonQuery(
+                connection,
+                null,
+                "ALTER TABLE instances ADD COLUMN is_favorite INTEGER NOT NULL DEFAULT 0;"
+            );
         }
     }
 

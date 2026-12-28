@@ -637,6 +637,12 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
   <data name="Instances_EmptyHint" xml:space="preserve">
     <value>还没有任何实例...去下载一个？</value>
   </data>
+  <data name="Instances_Favorite" xml:space="preserve">
+    <value>收藏</value>
+  </data>
+  <data name="Instances_FavoriteFailedFormat" xml:space="preserve">
+    <value>设置收藏状态失败：{0}</value>
+  </data>
   <data name="Instances_GoDownloadButton" xml:space="preserve">
     <value>前往下载</value>
   </data>
@@ -675,6 +681,9 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
   </data>
   <data name="Instances_Title" xml:space="preserve">
     <value>实例管理</value>
+  </data>
+  <data name="Instances_Unfavorite" xml:space="preserve">
+    <value>取消收藏</value>
   </data>
   <data name="Instances_UnknownVersion" xml:space="preserve">
     <value>未知版本</value>

@@ -182,6 +182,53 @@ internal sealed partial class InstancesViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void ToggleSelectedFavorite()
+    {
+        if (SelectedItem is { } item)
+        {
+            ToggleFavorite(item);
+        }
+    }
+
+    public void ToggleFavorite(InstanceItemViewModel item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        bool target = !item.IsFavorite;
+        try
+        {
+            _instances.SetFavorite(item.Instance, target);
+        }
+        catch (Exception ex)
+            when (ex is IOException or UnauthorizedAccessException or SqliteException)
+        {
+            _notifications.Notify(
+                _strings.Format("Instances_FavoriteFailedFormat", ex.Message),
+                null,
+                NotificationSeverity.Error
+            );
+            return;
+        }
+
+        List<InstanceItemViewModel> updated = [];
+        foreach (InstanceItemViewModel existing in Items)
+        {
+            if (existing.Instance.Id == item.Instance.Id)
+            {
+                existing.IsFavorite = target;
+            }
+            updated.Add(existing);
+        }
+        item.IsFavorite = target;
+        updated.Sort(
+            (left, right) =>
+                left.IsFavorite != right.IsFavorite
+                    ? right.IsFavorite.CompareTo(left.IsFavorite)
+                    : StringComparer.OrdinalIgnoreCase.Compare(left.Name, right.Name)
+        );
+        Items = updated;
+    }
+
+    [RelayCommand]
     private void GoDownload() => _navigation.NavigateTo(NavigationTarget.Download);
 
     [RelayCommand]

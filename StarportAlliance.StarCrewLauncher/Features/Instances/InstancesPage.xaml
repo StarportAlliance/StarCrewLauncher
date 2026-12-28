@@ -61,6 +61,8 @@
                                 AutomationProperties.Name="{x:Bind Name}"
                                 Click="InstanceCard_Click"
                                 IsClickEnabled="True"
+                                PointerEntered="InstanceCard_PointerEntered"
+                                PointerExited="InstanceCard_PointerExited"
                                 Tag="{x:Bind}"
                             >
                                 <controls:SettingsCard.Header>
@@ -90,6 +92,37 @@
                                         </StackPanel>
                                     </StackPanel>
                                 </controls:SettingsCard.Header>
+                                <controls:SettingsCard.Content>
+                                    <Grid Width="40">
+                                        <Button
+                                            x:Name="FavoriteButton"
+                                            Width="40"
+                                            Height="40"
+                                            MinWidth="0"
+                                            Padding="0"
+                                            Visibility="{x:Bind IsFavoriteStarVisible, Mode=OneWay}"
+                                            Style="{StaticResource SubtleButtonStyle}"
+                                            AutomationProperties.Name="{x:Bind FavoriteToolTip, Mode=OneWay}"
+                                            Click="FavoriteButton_Click"
+                                            GotFocus="FavoriteButton_GotFocus"
+                                            LostFocus="FavoriteButton_LostFocus"
+                                            Tag="{x:Bind}"
+                                            ToolTipService.ToolTip="{x:Bind FavoriteToolTip, Mode=OneWay}"
+                                        >
+                                            <Grid>
+                                                <FontIcon
+                                                    Glyph="&#xE734;"
+                                                    Visibility="{x:Bind IsNotFavorite, Mode=OneWay}"
+                                                />
+                                                <FontIcon
+                                                    Glyph="&#xE735;"
+                                                    Foreground="{ThemeResource AccentFillColorDefaultBrush}"
+                                                    Visibility="{x:Bind IsFavorite, Mode=OneWay}"
+                                                />
+                                            </Grid>
+                                        </Button>
+                                    </Grid>
+                                </controls:SettingsCard.Content>
                                 <controls:SettingsCard.ActionIcon>
                                     <FontIcon Glyph="&#xE76C;" />
                                 </controls:SettingsCard.ActionIcon>

@@ -8,5 +8,6 @@ internal sealed record GameInstance(
     long? ManifestId,
     string? GameVersionLabel,
     DateTimeOffset? CreatedAt,
-    DateTimeOffset? LastLaunchedAt
+    DateTimeOffset? LastLaunchedAt,
+    bool IsFavorite = false
 );
