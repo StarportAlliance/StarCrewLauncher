@@ -6,15 +6,10 @@ internal static class AppPaths
 {
     private static readonly ApplicationData Default = ApplicationData.GetDefault();
 
-    public static string InstancesDirectory { get; } =
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "StarportAlliance",
-            "StarCrewLauncher",
-            "Instances"
-        );
-
     public static string LocalStateDirectory { get; } = Default.LocalPath;
+
+    public static string InstancesDirectory { get; } =
+        Path.Combine(LocalStateDirectory, "Instances");
 
     public static string LocalCacheDirectory { get; } = Default.LocalCachePath;
 
