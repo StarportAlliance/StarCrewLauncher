@@ -6,7 +6,7 @@
 ## 构建与打包
 
 - VS 资源编辑器每次保存 `.resw` 都会重写 `Microsoft ResX Schema` 头部注释，不需要理睬，门禁会豁免。
-- 实例安装先写 `<根>/.staging/<名>`，写完元数据后同盘 `Directory.Move` 到 `<根>/<名>`；`.staging` 在启动时整体清理，不能移到实例根以外，跨卷 Move 会失败。
+- 实例安装先写 `<根>/.staging/<guid>`，同盘 `Directory.Move` 到 `<根>/<guid>` 后写入 `LocalState/instances.db`（写库失败移回暂存清理）；`.staging` 在启动时整体清理，不能移到实例根以外，跨卷 Move 会失败。
 
 ## WinUI / XAML
 

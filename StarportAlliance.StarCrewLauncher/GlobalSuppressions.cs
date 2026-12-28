@@ -212,3 +212,17 @@ using StarportAlliance.StarCrewLauncher.Shell;
     Scope = "member",
     Target = "~M:StarportAlliance.StarCrewLauncher.Features.Instances.InstanceDetailPage.SectionNav_ItemInvoked(Microsoft.UI.Xaml.Controls.NavigationView,Microsoft.UI.Xaml.Controls.NavigationViewItemInvokedEventArgs)"
 )]
+[assembly: SuppressMessage(
+    "Security",
+    "CA2100:ReviewSqlQueriesForSecurityVulnerabilities",
+    Justification = "仅内部调用，传入均为代码内固定 SQL 字面量，用户数据一律通过命令参数绑定。",
+    Scope = "member",
+    Target = "~M:StarportAlliance.StarCrewLauncher.Features.Instances.InstanceCatalog.ExecuteNonQuery(Microsoft.Data.Sqlite.SqliteConnection,Microsoft.Data.Sqlite.SqliteTransaction,System.String)"
+)]
+[assembly: SuppressMessage(
+    "Security",
+    "CA2100:ReviewSqlQueriesForSecurityVulnerabilities",
+    Justification = "仅内部调用，传入均为代码内固定 SQL 字面量，无外部输入拼入 SQL。",
+    Scope = "member",
+    Target = "~M:StarportAlliance.StarCrewLauncher.Features.Instances.InstanceCatalog.ExecuteScalar(Microsoft.Data.Sqlite.SqliteConnection,Microsoft.Data.Sqlite.SqliteTransaction,System.String)"
+)]

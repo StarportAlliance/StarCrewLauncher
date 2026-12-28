@@ -1,3 +1,5 @@
+using System.Globalization;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
 using StarportAlliance.StarCrewLauncher.Features.Instances.Models;
 
@@ -5,84 +7,180 @@ namespace StarportAlliance.StarCrewLauncher.Features.Instances;
 
 internal sealed class InstanceCatalog
 {
+    private const string NameCollation = "SCL_NOCASE";
+    private const int CurrentDatabaseVersion = 1;
+
     private readonly string _instancesRoot;
+    private readonly string _databasePath;
     private readonly ILogger<InstanceCatalog> _logger;
 
-    public InstanceCatalog(string instancesRoot, ILogger<InstanceCatalog> logger)
+    public InstanceCatalog(
+        string instancesRoot,
+        string databasePath,
+        ILogger<InstanceCatalog> logger
+    )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(instancesRoot);
+        ArgumentException.ThrowIfNullOrWhiteSpace(databasePath);
         ArgumentNullException.ThrowIfNull(logger);
         _instancesRoot = instancesRoot;
+        _databasePath = databasePath;
         _logger = logger;
     }
+
+    public void Initialize()
+    {
+        try
+        {
+            using SqliteConnection connection = OpenConnection();
+            object? checkResult = ExecuteScalar(connection, null, "PRAGMA quick_check;");
+            if (
+                checkResult is not string checkText
+                || !string.Equals(checkText, "ok", StringComparison.Ordinal)
+            )
+            {
+                throw new InvalidOperationException(
+                    $"实例数据库完整性检查未通过（{checkResult}）：{_databasePath}。原文件未被删除或重置。"
+                );
+            }
+
+            long version = Convert.ToInt64(
+                ExecuteScalar(connection, null, "PRAGMA user_version;"),
+                CultureInfo.InvariantCulture
+            );
+            if (version > CurrentDatabaseVersion)
+            {
+                throw new InvalidOperationException(
+                    $"实例数据库版本（{version}）高于当前启动器支持的版本（{CurrentDatabaseVersion}）：{_databasePath}"
+                );
+            }
+
+            ExecuteNonQuery(connection, null, "PRAGMA journal_mode=WAL;");
+            if (version < CurrentDatabaseVersion)
+            {
+                using SqliteTransaction transaction = connection.BeginTransaction();
+                ExecuteNonQuery(
+                    connection,
+                    transaction,
+                    "CREATE TABLE IF NOT EXISTS instances (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, manifest_id INTEGER NOT NULL, game_version_label TEXT NOT NULL, created_at TEXT NOT NULL, last_launched_at TEXT NULL);"
+                );
+                ExecuteNonQuery(
+                    connection,
+                    transaction,
+                    $"CREATE UNIQUE INDEX IF NOT EXISTS ix_instances_name ON instances(name COLLATE {NameCollation});"
+                );
+                ExecuteNonQuery(
+                    connection,
+                    transaction,
+                    $"PRAGMA user_version = {CurrentDatabaseVersion};"
+                );
+                transaction.Commit();
+            }
+            else
+            {
+                ExecuteNonQuery(
+                    connection,
+                    null,
+                    "SELECT id, name, manifest_id, game_version_label, created_at, last_launched_at FROM instances LIMIT 0;"
+                );
+            }
+        }
+        catch (SqliteException ex)
+        {
+            throw new InvalidOperationException(
+                $"无法初始化实例数据库（{ex.Message}）：{_databasePath}。原文件未被删除或重置。",
+                ex
+            );
+        }
+    }
+
+    public string GetInstallDirectory(Guid id) =>
+        Path.Combine(_instancesRoot, InstanceLayout.FormatId(id));
 
     public IReadOnlyList<GameInstance> Load()
     {
         List<GameInstance> instances = [];
-        try
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText =
+            "SELECT id, name, manifest_id, game_version_label, created_at, last_launched_at FROM instances;";
+        using SqliteDataReader reader = command.ExecuteReader();
+        while (reader.Read())
         {
-            if (!Directory.Exists(_instancesRoot))
+            string idText = reader.GetString(0);
+            if (
+                !Guid.TryParseExact(idText, "D", out Guid id)
+                || !string.Equals(idText, InstanceLayout.FormatId(id), StringComparison.Ordinal)
+            )
             {
-                return instances;
+                _logger.LogWarning("跳过实例数据库中 Id 非法的记录：{Id}", idText);
+                continue;
             }
 
-            foreach (string directory in Directory.EnumerateDirectories(_instancesRoot))
+            string name = reader.GetString(1);
+            long manifestId = reader.GetInt64(2);
+            string versionLabel = reader.GetString(3);
+            bool createdValid = DateTimeOffset.TryParse(
+                reader.GetString(4),
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.RoundtripKind,
+                out DateTimeOffset createdAt
+            );
+
+            bool launchedValid = true;
+            DateTimeOffset? lastLaunchedAt = null;
+            if (!reader.IsDBNull(5))
             {
-                string name = Path.GetFileName(directory);
-                if (
-                    string.Equals(
-                        name,
-                        InstanceLayout.StagingDirectoryName,
-                        StringComparison.OrdinalIgnoreCase
-                    )
+                launchedValid = DateTimeOffset.TryParse(
+                    reader.GetString(5),
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.RoundtripKind,
+                    out DateTimeOffset parsedLaunched
+                );
+                if (launchedValid)
+                {
+                    lastLaunchedAt = parsedLaunched;
+                }
+            }
+
+            bool metadataValid =
+                createdValid
+                && launchedValid
+                && manifestId > 0
+                && createdAt != default
+                && InstanceNaming.Validate(name) == InstanceNameIssue.None;
+
+            string directory = GetInstallDirectory(id);
+            InstanceState state;
+            if (!metadataValid)
+            {
+                state = InstanceState.InvalidMetadata;
+            }
+            else if (!Directory.Exists(directory))
+            {
+                state = InstanceState.MissingDirectory;
+            }
+            else if (!File.Exists(Path.Combine(directory, InstanceLayout.ExecutableName)))
+            {
+                state = InstanceState.MissingExecutable;
+            }
+            else
+            {
+                state = InstanceState.Ready;
+            }
+
+            instances.Add(
+                new GameInstance(
+                    id,
+                    name,
+                    directory,
+                    state,
+                    metadataValid ? manifestId : null,
+                    metadataValid ? versionLabel : null,
+                    metadataValid ? createdAt : null,
+                    lastLaunchedAt
                 )
-                {
-                    continue;
-                }
-
-                string metadataPath = InstanceLayout.MetadataPath(directory);
-                if (!File.Exists(metadataPath))
-                {
-                    continue;
-                }
-
-                InstanceMetadata? metadata = InstanceMetadataFile.Read(directory);
-                if (metadata is null)
-                {
-                    instances.Add(
-                        new GameInstance(
-                            name,
-                            directory,
-                            InstanceState.InvalidMetadata,
-                            null,
-                            null,
-                            null,
-                            null
-                        )
-                    );
-                    continue;
-                }
-
-                bool executableExists = File.Exists(
-                    Path.Combine(directory, InstanceLayout.ExecutableName)
-                );
-                instances.Add(
-                    new GameInstance(
-                        name,
-                        directory,
-                        executableExists ? InstanceState.Ready : InstanceState.MissingExecutable,
-                        metadata.ManifestId,
-                        metadata.GameVersionLabel,
-                        metadata.CreatedAt,
-                        metadata.LastLaunchedAt
-                    )
-                );
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _logger.LogWarning(ex, "扫描实例根目录 {Root} 失败", _instancesRoot);
-            return instances;
+            );
         }
 
         instances.Sort(
@@ -91,7 +189,7 @@ internal sealed class InstanceCatalog
         return instances;
     }
 
-    public bool IsNameTaken(string name, string? excludeDirectory = null)
+    public bool IsNameTaken(string name, Guid? excludeId = null)
     {
         string candidate = InstanceNaming.Normalize(name);
         if (candidate.Length == 0)
@@ -99,68 +197,108 @@ internal sealed class InstanceCatalog
             return false;
         }
 
-        string target = Path.TrimEndingDirectorySeparator(
-            Path.GetFullPath(Path.Combine(_instancesRoot, candidate))
-        );
-        if (
-            excludeDirectory is not null
-            && string.Equals(
-                Path.TrimEndingDirectorySeparator(Path.GetFullPath(excludeDirectory)),
-                target,
-                StringComparison.OrdinalIgnoreCase
-            )
-        )
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        if (excludeId.HasValue)
         {
-            return false;
+            command.CommandText =
+                "SELECT 1 FROM instances WHERE name = $name COLLATE SCL_NOCASE AND id <> $excludeId LIMIT 1;";
+        }
+        else
+        {
+            command.CommandText =
+                "SELECT 1 FROM instances WHERE name = $name COLLATE SCL_NOCASE LIMIT 1;";
+        }
+        command.Parameters.AddWithValue("$name", candidate);
+        if (excludeId is { } id)
+        {
+            command.Parameters.AddWithValue("$excludeId", InstanceLayout.FormatId(id));
         }
 
-        return Directory.Exists(target);
+        return command.ExecuteScalar() is not null;
+    }
+
+    public void Insert(GameInstance instance)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText =
+            "INSERT INTO instances (id, name, manifest_id, game_version_label, created_at, last_launched_at) VALUES ($id, $name, $manifestId, $versionLabel, $createdAt, $lastLaunchedAt);";
+        command.Parameters.AddWithValue("$id", InstanceLayout.FormatId(instance.Id));
+        command.Parameters.AddWithValue("$name", instance.Name);
+        command.Parameters.AddWithValue("$manifestId", instance.ManifestId ?? 0);
+        command.Parameters.AddWithValue("$versionLabel", instance.GameVersionLabel ?? string.Empty);
+        command.Parameters.AddWithValue(
+            "$createdAt",
+            (instance.CreatedAt ?? DateTimeOffset.UtcNow)
+                .ToUniversalTime()
+                .ToString("O", CultureInfo.InvariantCulture)
+        );
+        command.Parameters.AddWithValue(
+            "$lastLaunchedAt",
+            instance.LastLaunchedAt is { } launched
+                ? launched.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)
+                : DBNull.Value
+        );
+        command.ExecuteNonQuery();
     }
 
     public void Rename(GameInstance instance, string newName)
     {
         ArgumentNullException.ThrowIfNull(instance);
 
-        string target = Path.Combine(_instancesRoot, InstanceNaming.Normalize(newName));
-        Directory.Move(instance.InstallDirectory, target);
-        _logger.LogInformation("实例 {OldName} 已重命名为 {NewName}", instance.Name, newName);
+        string candidate = InstanceNaming.Normalize(newName);
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "UPDATE instances SET name = $name WHERE id = $id;";
+        command.Parameters.AddWithValue("$name", candidate);
+        command.Parameters.AddWithValue("$id", InstanceLayout.FormatId(instance.Id));
+        command.ExecuteNonQuery();
+        _logger.LogInformation("实例 {OldName} 已重命名为 {NewName}", instance.Name, candidate);
     }
 
     public void Delete(GameInstance instance)
     {
         ArgumentNullException.ThrowIfNull(instance);
 
-        Directory.Delete(instance.InstallDirectory, recursive: true);
-        _logger.LogInformation("已删除实例 {Name}", instance.Name);
+        if (Directory.Exists(instance.InstallDirectory))
+        {
+            Directory.Delete(instance.InstallDirectory, recursive: true);
+        }
+
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "DELETE FROM instances WHERE id = $id;";
+        command.Parameters.AddWithValue("$id", InstanceLayout.FormatId(instance.Id));
+        command.ExecuteNonQuery();
+        _logger.LogInformation("已删除实例 {Name}（{Id}）", instance.Name, instance.Id);
     }
 
     public bool UpdateLastLaunched(GameInstance instance, DateTimeOffset launchedAt)
     {
         ArgumentNullException.ThrowIfNull(instance);
 
-        if (
-            instance.ManifestId is not { } manifestId
-            || instance.GameVersionLabel is not { } versionLabel
-            || instance.CreatedAt is not { } createdAt
-        )
+        try
         {
+            using SqliteConnection connection = OpenConnection();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText =
+                "UPDATE instances SET last_launched_at = $launchedAt WHERE id = $id;";
+            command.Parameters.AddWithValue(
+                "$launchedAt",
+                launchedAt.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)
+            );
+            command.Parameters.AddWithValue("$id", InstanceLayout.FormatId(instance.Id));
+            command.ExecuteNonQuery();
+            return true;
+        }
+        catch (SqliteException ex)
+        {
+            _logger.LogWarning(ex, "写入实例 {Name} 的启动时间失败", instance.Name);
             return false;
         }
-
-        InstanceMetadata metadata = new(
-            InstanceMetadata.CurrentVersion,
-            manifestId,
-            versionLabel,
-            createdAt,
-            launchedAt
-        );
-        bool written = InstanceMetadataFile.Write(instance.InstallDirectory, metadata);
-        if (!written)
-        {
-            _logger.LogWarning("写入实例 {Name} 的启动时间失败", instance.Name);
-        }
-
-        return written;
     }
 
     public void CleanStaging()
@@ -180,5 +318,44 @@ internal sealed class InstanceCatalog
         {
             _logger.LogWarning(ex, "清理安装暂存目录失败");
         }
+    }
+
+    private SqliteConnection OpenConnection()
+    {
+        SqliteConnectionStringBuilder builder = new()
+        {
+            DataSource = _databasePath,
+            Mode = SqliteOpenMode.ReadWriteCreate,
+        };
+        SqliteConnection connection = new(builder.ConnectionString);
+        connection.Open();
+        connection.CreateCollation(NameCollation, StringComparer.OrdinalIgnoreCase.Compare);
+        ExecuteNonQuery(connection, null, "PRAGMA busy_timeout=5000;");
+        ExecuteNonQuery(connection, null, "PRAGMA synchronous=NORMAL;");
+        return connection;
+    }
+
+    private static void ExecuteNonQuery(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string sql
+    )
+    {
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        command.ExecuteNonQuery();
+    }
+
+    private static object? ExecuteScalar(
+        SqliteConnection connection,
+        SqliteTransaction? transaction,
+        string sql
+    )
+    {
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        return command.ExecuteScalar();
     }
 }

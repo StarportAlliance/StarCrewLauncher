@@ -75,10 +75,11 @@ public sealed partial class App : Application
         mainInstance.Activated += (_, _) =>
             dispatcher.TryEnqueue(() => _window?.BringToForeground());
 
-        Services.GetRequiredService<InstanceCatalog>().CleanStaging();
-
         try
         {
+            InstanceCatalog instances = Services.GetRequiredService<InstanceCatalog>();
+            instances.Initialize();
+            instances.CleanStaging();
             _window = Services.GetRequiredService<MainWindow>();
             _window.StartupFailed += OnMainWindowStartupFailed;
             _window.Activate();

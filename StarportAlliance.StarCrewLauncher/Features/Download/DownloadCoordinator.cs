@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
 using StarportAlliance.StarCrewLauncher.Features.Download.Models;
 using StarportAlliance.StarCrewLauncher.Features.Instances;
@@ -11,6 +12,7 @@ internal sealed class DownloadCoordinator
 {
     private readonly LauncherSettings _settings;
     private readonly SddClient _sdd;
+    private readonly InstanceCatalog _instances;
     private readonly string _instancesRoot;
     private readonly AppStrings _strings;
     private readonly ILogger<DownloadCoordinator> _logger;
@@ -18,16 +20,19 @@ internal sealed class DownloadCoordinator
     public DownloadCoordinator(
         LauncherSettings settings,
         SddClient sdd,
+        InstanceCatalog instances,
         AppStrings strings,
         ILogger<DownloadCoordinator> logger
     )
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(sdd);
+        ArgumentNullException.ThrowIfNull(instances);
         ArgumentNullException.ThrowIfNull(strings);
         ArgumentNullException.ThrowIfNull(logger);
         _settings = settings;
         _sdd = sdd;
+        _instances = instances;
         _instancesRoot = AppPaths.InstancesDirectory;
         _strings = strings;
         _logger = logger;
@@ -57,14 +62,17 @@ internal sealed class DownloadCoordinator
             return new GameInstallResult(false, _strings.GetString("Download_LoginRequired"));
         }
 
-        string instanceDirectory = Path.Combine(_instancesRoot, name);
-        if (Directory.Exists(instanceDirectory))
+        if (_instances.IsNameTaken(name))
         {
             return new GameInstallResult(
                 false,
                 _strings.GetString("Install_InstanceNameDuplicate")
             );
         }
+
+        Guid id = Guid.NewGuid();
+        string instanceDirectory = _instances.GetInstallDirectory(id);
+        string idText = InstanceLayout.FormatId(id);
 
         _logger.LogInformation(
             "开始下载 {Version} 到实例 {Instance}（账号 {Account}）",
@@ -84,9 +92,9 @@ internal sealed class DownloadCoordinator
         string stagingDirectory = Path.Combine(
             _instancesRoot,
             InstanceLayout.StagingDirectoryName,
-            name
+            idText
         );
-        string metadataDirectory = Path.Combine(AppPaths.SddDirectory, name);
+        string metadataDirectory = Path.Combine(AppPaths.SddDirectory, idText);
 
         IProgress<SddProgress> lineProgress = new Progress<SddProgress>(value =>
             progress?.Report(
@@ -136,29 +144,33 @@ internal sealed class DownloadCoordinator
                 return await FailAsync(_strings.GetString("Install_ExeMissing"));
             }
 
-            InstanceMetadata metadata = new(
-                InstanceMetadata.CurrentVersion,
-                version.ManifestId,
-                version.VersionLabel,
-                DateTimeOffset.UtcNow,
-                null
-            );
-            if (!InstanceMetadataFile.Write(stagingDirectory, metadata))
-            {
-                return await FailAsync(_strings.GetString("Install_MetadataWriteFailed"));
-            }
-
+            DateTimeOffset createdAt = DateTimeOffset.UtcNow;
             Directory.Move(stagingDirectory, instanceDirectory);
 
             GameInstance ready = new(
+                id,
                 name,
                 instanceDirectory,
                 InstanceState.Ready,
-                metadata.ManifestId,
-                metadata.GameVersionLabel,
-                metadata.CreatedAt,
+                version.ManifestId,
+                version.VersionLabel,
+                createdAt,
                 null
             );
+            try
+            {
+                _instances.Insert(ready);
+            }
+            catch (Exception ex)
+                when (ex is SqliteException or IOException or UnauthorizedAccessException)
+            {
+                _logger.LogError(ex, "写入实例数据库失败，回滚实例目录");
+                TryMoveBackDirectory(instanceDirectory, stagingDirectory);
+                string reason = ex is SqliteException { SqliteErrorCode: 19 }
+                    ? _strings.GetString("Install_InstanceNameDuplicate")
+                    : _strings.GetString("Install_MetadataWriteFailed");
+                return await FailAsync(reason);
+            }
 
             progress?.Report(
                 new DownloadProgressInfo(
@@ -210,6 +222,21 @@ internal sealed class DownloadCoordinator
             );
             progress?.Report(new DownloadProgressInfo(DownloadStage.Failed, 0, message));
             return new GameInstallResult(false, message);
+        }
+    }
+
+    private void TryMoveBackDirectory(string instanceDirectory, string stagingDirectory)
+    {
+        try
+        {
+            if (Directory.Exists(instanceDirectory))
+            {
+                Directory.Move(instanceDirectory, stagingDirectory);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogError(ex, "回滚实例目录到暂存目录失败：{Directory}", instanceDirectory);
         }
     }
 

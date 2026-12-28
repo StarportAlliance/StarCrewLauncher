@@ -11,6 +11,7 @@ internal static class InstanceStateText
             {
                 InstanceState.Ready => "Instances_StateReady",
                 InstanceState.MissingExecutable => "Instances_StateMissingExecutable",
+                InstanceState.MissingDirectory => "Instances_StateMissingDirectory",
                 InstanceState.InvalidMetadata => "Instances_StateInvalidMetadata",
                 _ => "Instances_StateInvalidMetadata",
             }

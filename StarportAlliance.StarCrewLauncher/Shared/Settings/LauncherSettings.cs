@@ -3,7 +3,7 @@ namespace StarportAlliance.StarCrewLauncher.Shared.Settings;
 internal sealed class LauncherSettings
 {
     public const string SteamAccountNameKey = "SteamAccountName";
-    public const string LastInstanceNameKey = "LastInstanceName";
+    public const string LastInstanceIdKey = "LastInstanceId";
 
     private readonly IDictionary<string, object> _store;
 
@@ -19,10 +19,10 @@ internal sealed class LauncherSettings
         set => Write(SteamAccountNameKey, value);
     }
 
-    public string? LastInstanceName
+    public string? LastInstanceId
     {
-        get => Read(LastInstanceNameKey);
-        set => Write(LastInstanceNameKey, value);
+        get => Read(LastInstanceIdKey);
+        set => Write(LastInstanceIdKey, value);
     }
 
     private string? Read(string key) =>

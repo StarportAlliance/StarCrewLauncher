@@ -1,6 +1,8 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Logging;
 using StarportAlliance.StarCrewLauncher.Features.Instances.Models;
 using StarportAlliance.StarCrewLauncher.Platform;
 using StarportAlliance.StarCrewLauncher.Shared.Abstractions;
@@ -19,6 +21,7 @@ internal sealed partial class InstancesViewModel : ObservableObject
     private readonly INavigationService _navigation;
     private readonly AppStrings _strings;
     private readonly ByteFormatter _byteFormatter;
+    private readonly ILogger<InstancesViewModel> _logger;
 
     public InstancesViewModel(
         InstanceCatalog instances,
@@ -27,7 +30,8 @@ internal sealed partial class InstancesViewModel : ObservableObject
         INotificationService notifications,
         INavigationService navigation,
         AppStrings strings,
-        ByteFormatter byteFormatter
+        ByteFormatter byteFormatter,
+        ILogger<InstancesViewModel> logger
     )
     {
         ArgumentNullException.ThrowIfNull(instances);
@@ -37,6 +41,7 @@ internal sealed partial class InstancesViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(navigation);
         ArgumentNullException.ThrowIfNull(strings);
         ArgumentNullException.ThrowIfNull(byteFormatter);
+        ArgumentNullException.ThrowIfNull(logger);
         _instances = instances;
         _settings = settings;
         _externalLauncher = externalLauncher;
@@ -44,6 +49,7 @@ internal sealed partial class InstancesViewModel : ObservableObject
         _navigation = navigation;
         _strings = strings;
         _byteFormatter = byteFormatter;
+        _logger = logger;
 
         Items = [];
         HasInstances = false;
@@ -139,8 +145,25 @@ internal sealed partial class InstancesViewModel : ObservableObject
 
     public void Reload()
     {
+        IReadOnlyList<GameInstance> loaded;
+        try
+        {
+            loaded = _instances.Load();
+        }
+        catch (Exception ex)
+            when (ex is SqliteException or IOException or UnauthorizedAccessException)
+        {
+            _logger.LogError(ex, "读取实例列表失败");
+            _notifications.Notify(
+                _strings.Format("Instances_LoadFailedFormat", ex.Message),
+                null,
+                NotificationSeverity.Error
+            );
+            return;
+        }
+
         List<InstanceItemViewModel> list = [];
-        foreach (GameInstance instance in _instances.Load())
+        foreach (GameInstance instance in loaded)
         {
             list.Add(new InstanceItemViewModel(instance, _strings));
         }
@@ -152,15 +175,10 @@ internal sealed partial class InstancesViewModel : ObservableObject
     public void SelectInstance(GameInstance instance)
     {
         ArgumentNullException.ThrowIfNull(instance);
-        SelectedItem = new InstanceItemViewModel(
-            _instances
-                .Load()
-                .FirstOrDefault(i =>
-                    string.Equals(i.Name, instance.Name, StringComparison.OrdinalIgnoreCase)
-                )
-                ?? instance,
-            _strings
-        );
+        Reload();
+        SelectedItem =
+            Items.FirstOrDefault(item => item.Instance.Id == instance.Id)
+            ?? new InstanceItemViewModel(instance, _strings);
     }
 
     [RelayCommand]
@@ -199,8 +217,10 @@ internal sealed partial class InstancesViewModel : ObservableObject
         {
             await Task.Run(() => _instances.Delete(instance));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex)
+            when (ex is IOException or UnauthorizedAccessException or SqliteException)
         {
+            Reload();
             _notifications.Notify(
                 _strings.Format("Instances_DeleteFailedFormat", ex.Message),
                 null,
@@ -211,13 +231,13 @@ internal sealed partial class InstancesViewModel : ObservableObject
 
         if (
             string.Equals(
-                _settings.LastInstanceName,
-                instance.Name,
+                _settings.LastInstanceId,
+                InstanceLayout.FormatId(instance.Id),
                 StringComparison.OrdinalIgnoreCase
             )
         )
         {
-            _settings.LastInstanceName = null;
+            _settings.LastInstanceId = null;
         }
 
         Reload();
@@ -242,7 +262,7 @@ internal sealed partial class InstancesViewModel : ObservableObject
             _instances,
             newName,
             instance.Name,
-            instance.InstallDirectory
+            instance.Id
         );
     }
 
@@ -268,7 +288,17 @@ internal sealed partial class InstancesViewModel : ObservableObject
         {
             _instances.Rename(instance, candidate);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (SqliteException ex) when (ex.SqliteErrorCode == 19)
+        {
+            _notifications.Notify(
+                _strings.GetString("Install_InstanceNameDuplicate"),
+                null,
+                NotificationSeverity.Error
+            );
+            return false;
+        }
+        catch (Exception ex)
+            when (ex is IOException or UnauthorizedAccessException or SqliteException)
         {
             _notifications.Notify(
                 _strings.Format("Instances_RenameFailedFormat", ex.Message),
@@ -278,35 +308,11 @@ internal sealed partial class InstancesViewModel : ObservableObject
             return false;
         }
 
-        if (
-            string.Equals(
-                _settings.LastInstanceName,
-                instance.Name,
-                StringComparison.OrdinalIgnoreCase
-            )
-        )
-        {
-            _settings.LastInstanceName = candidate;
-        }
-
         Reload();
-        GameInstance renamed = instance with
-        {
-            Name = candidate,
-            InstallDirectory = Path.Combine(
-                Path.GetDirectoryName(instance.InstallDirectory) ?? string.Empty,
-                candidate
-            ),
-        };
-        SelectedItem = new InstanceItemViewModel(
-            _instances
-                .Load()
-                .FirstOrDefault(i =>
-                    string.Equals(i.Name, candidate, StringComparison.OrdinalIgnoreCase)
-                )
-                ?? renamed,
-            _strings
-        );
+        GameInstance renamed = instance with { Name = candidate };
+        SelectedItem =
+            Items.FirstOrDefault(item => item.Instance.Id == instance.Id)
+            ?? new InstanceItemViewModel(renamed, _strings);
         _notifications.Notify(
             _strings.Format("Instances_RenamedFormat", candidate),
             null,

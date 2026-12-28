@@ -14,7 +14,7 @@ internal static class InstanceNameValidator
         InstanceCatalog instances,
         string? value,
         string? currentName = null,
-        string? currentDirectory = null
+        Guid? currentId = null
     )
     {
         ArgumentNullException.ThrowIfNull(strings);
@@ -38,7 +38,7 @@ internal static class InstanceNameValidator
             return new InstanceNameValidationResult(null, true);
         }
 
-        return instances.IsNameTaken(candidate, currentDirectory)
+        return instances.IsNameTaken(candidate, currentId)
             ? new InstanceNameValidationResult(
                 strings.GetString("Install_InstanceNameDuplicate"),
                 false

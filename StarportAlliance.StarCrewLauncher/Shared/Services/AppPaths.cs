@@ -11,6 +11,9 @@ internal static class AppPaths
     public static string InstancesDirectory { get; } =
         Path.Combine(LocalStateDirectory, "Instances");
 
+    public static string InstancesDatabaseFile { get; } =
+        Path.Combine(LocalStateDirectory, "Instances.db");
+
     public static string LocalCacheDirectory { get; } = Default.LocalCachePath;
 
     public static string CacheDirectory { get; } = Path.Combine(LocalCacheDirectory, "Catalog");

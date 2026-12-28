@@ -108,6 +108,7 @@ internal static class ServiceCollectionExtensions
     {
         services.AddSingleton<InstanceCatalog>(sp => new InstanceCatalog(
             AppPaths.InstancesDirectory,
+            AppPaths.InstancesDatabaseFile,
             sp.GetRequiredService<ILogger<InstanceCatalog>>()
         ));
         services.AddSingleton<InstanceLauncher>();

@@ -6,5 +6,7 @@ internal enum InstanceState
 
     MissingExecutable,
 
+    MissingDirectory,
+
     InvalidMetadata,
 }

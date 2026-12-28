@@ -48,11 +48,7 @@ internal sealed partial class HomeViewModel : ObservableObject
         Instances = _instances.Load();
         SelectedInstance =
             Instances.FirstOrDefault(i =>
-                string.Equals(
-                    i.Name,
-                    _settings.LastInstanceName,
-                    StringComparison.OrdinalIgnoreCase
-                )
+                Guid.TryParse(_settings.LastInstanceId, out Guid lastId) && i.Id == lastId
             ) ?? (Instances.Count > 0 ? Instances[0] : null);
     }
 
@@ -127,9 +123,10 @@ internal sealed partial class HomeViewModel : ObservableObject
             return;
         }
 
-        if (!string.Equals(_settings.LastInstanceName, value.Name, StringComparison.Ordinal))
+        string lastId = InstanceLayout.FormatId(value.Id);
+        if (!string.Equals(_settings.LastInstanceId, lastId, StringComparison.Ordinal))
         {
-            _settings.LastInstanceName = value.Name;
+            _settings.LastInstanceId = lastId;
         }
     }
 
@@ -149,20 +146,14 @@ internal sealed partial class HomeViewModel : ObservableObject
 
     private void PersistLaunch(GameInstance instance)
     {
-        if (!string.Equals(_settings.LastInstanceName, instance.Name, StringComparison.Ordinal))
+        string lastId = InstanceLayout.FormatId(instance.Id);
+        if (!string.Equals(_settings.LastInstanceId, lastId, StringComparison.Ordinal))
         {
-            _settings.LastInstanceName = instance.Name;
+            _settings.LastInstanceId = lastId;
         }
 
         GameInstance updated = instance with { LastLaunchedAt = DateTimeOffset.UtcNow };
-        Instances =
-        [
-            .. Instances.Select(i =>
-                string.Equals(i.Name, instance.Name, StringComparison.OrdinalIgnoreCase)
-                    ? updated
-                    : i
-            ),
-        ];
+        Instances = [.. Instances.Select(i => i.Id == instance.Id ? updated : i)];
         SelectedInstance = updated;
     }
 }

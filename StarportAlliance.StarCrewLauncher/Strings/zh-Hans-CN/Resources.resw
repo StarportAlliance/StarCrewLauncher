@@ -658,6 +658,12 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
   <data name="Instances_RenameTitle" xml:space="preserve">
     <value>重命名实例</value>
   </data>
+  <data name="Instances_StateMissingDirectory" xml:space="preserve">
+    <value>实例目录缺失</value>
+  </data>
+  <data name="Instances_LoadFailedFormat" xml:space="preserve">
+    <value>读取实例列表失败：{0}</value>
+  </data>
   <data name="Instances_StateInvalidMetadata" xml:space="preserve">
     <value>元数据损坏</value>
   </data>
@@ -775,17 +781,13 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
     <value>实例名称</value>
   </data>
   <data name="Install_InstanceNameCardDescription" xml:space="preserve">
-    <value>实例名称会直接作为文件夹名称，遵循 Windows 文件夹命名规范，且最多 64 个字符。
-为了防止莫名其妙的兼容性问题，建议只使用英文字母、数字、下划线、空格。</value>
+    <value>实例名称仅用于界面展示，不再作为文件夹名称，最多 64 个字符。</value>
   </data>
   <data name="Install_InstanceNameDuplicate" xml:space="preserve">
     <value>已存在相同实例的名称。</value>
   </data>
   <data name="Install_InstanceNameInvalid" xml:space="preserve">
-    <value>实例名称包含非法字符。</value>
-  </data>
-  <data name="Install_InstanceNameReserved" xml:space="preserve">
-    <value>此名称被系统或启动器保留，请换一个。</value>
+    <value>实例名称包含换行或不支持的字符。</value>
   </data>
   <data name="Install_InstanceNameTooLong" xml:space="preserve">
     <value>实例名称不能超过 64 个字符。</value>
@@ -903,8 +905,5 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
   </data>
   <data name="Login_AccountNameParseFailed" xml:space="preserve">
     <value>解析账号名失败，请稍后再试，如果问题持续存在，请向我们报告问题。</value>
-  </data>
-  <data name="Install_InstanceNameTrailingSpaceOrPeriod" xml:space="preserve">
-    <value>实例名称不能以空格或句点结尾。</value>
   </data>
 </root>
