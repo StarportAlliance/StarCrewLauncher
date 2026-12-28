@@ -23,7 +23,7 @@ internal static class AppPaths
 
     public static string LogDirectory { get; } = Path.Combine(LocalStateDirectory, "Logs");
 
-    public static string SddDirectory { get; } = Path.Combine(LocalStateDirectory, "Sdd");
+    public static string SddDirectory { get; } = Path.Combine(LocalStateDirectory, "StarDepotDownloader");
 
-    public static string SddAccountFile { get; } = Path.Combine(SddDirectory, "account.config");
+    public static string SddAccountFile { get; } = Path.Combine(SddDirectory, "Account.config");
 }

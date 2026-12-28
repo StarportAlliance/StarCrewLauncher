@@ -17,7 +17,7 @@ internal static class LoggingBootstrap
             config = config
                 .MinimumLevel.Is(settings.Level)
                 .WriteTo.File(
-                    Path.Combine(AppPaths.LogDirectory, "scl-.log"),
+                    Path.Combine(AppPaths.LogDirectory, "SCL-.log"),
                     rollingInterval: RollingInterval.Day,
                     retainedFileCountLimit: settings.RetentionDays,
                     formatProvider: CultureInfo.InvariantCulture,
