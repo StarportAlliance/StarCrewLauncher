@@ -650,7 +650,7 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
     <value>实例「{0}」已从列表移除。</value>
   </data>
   <data name="Instances_RenamedFormat" xml:space="preserve">
-    <value>实例已重命名为「{0}」。</value>
+    <value>重命名成功。</value>
   </data>
   <data name="Instances_RenameFailedFormat" xml:space="preserve">
     <value>重命名失败：{0}</value>
