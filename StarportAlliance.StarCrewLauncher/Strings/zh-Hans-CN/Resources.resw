@@ -790,7 +790,7 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
     <value>实例名称</value>
   </data>
   <data name="Install_InstanceNameCardDescription" xml:space="preserve">
-    <value>实例名称仅用于界面展示，不再作为文件夹名称，最多 64 个字符。</value>
+    <value>实例的显示名称，最多 64 个字符。</value>
   </data>
   <data name="Install_InstanceNameDuplicate" xml:space="preserve">
     <value>已存在相同实例的名称。</value>
