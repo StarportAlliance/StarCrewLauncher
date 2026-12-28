@@ -7,13 +7,6 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <LangVersion>14</LangVersion>
         <IsPackable>false</IsPackable>
-        <_HostArch>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)</_HostArch>
-        <RuntimeIdentifier
-            Condition="'$(RuntimeIdentifier)' == '' and ('$(Platform)' == '' or '$(Platform)' == 'AnyCPU') and '$(_HostArch)' == 'X64'"
-            >win-x64</RuntimeIdentifier>
-        <RuntimeIdentifier
-            Condition="'$(RuntimeIdentifier)' == '' and ('$(Platform)' == '' or '$(Platform)' == 'AnyCPU') and '$(_HostArch)' == 'Arm64'"
-            >win-arm64</RuntimeIdentifier>
         <EnableNETAnalyzers>true</EnableNETAnalyzers>
         <AnalysisMode>All</AnalysisMode>
         <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>

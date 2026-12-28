@@ -5,12 +5,8 @@
         <AssemblyName>StarCrewLauncher</AssemblyName>
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <ApplicationIcon>Assets\Logo\icon.ico</ApplicationIcon>
-        <Platforms>x64;ARM64</Platforms>
-        <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(Platform)' == 'ARM64'"
-            >win-arm64</RuntimeIdentifier>
-        <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(Platform)' != 'ARM64'"
-            >win-x64</RuntimeIdentifier>
-        <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+        <Platforms>x64</Platforms>
+        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
         <UseWinUI>true</UseWinUI>
         <DefaultLanguage>zh-Hans</DefaultLanguage>
         <RealDefaultLanguage>zh-Hans-CN</RealDefaultLanguage>
@@ -65,12 +61,8 @@
         <StarDepotDownloaderDownloadBaseUrl
             Condition="'$(StarDepotDownloaderDownloadBaseUrl)' == ''"
             >https://github.com/StarportAlliance/StarDepotDownloader/releases/download</StarDepotDownloaderDownloadBaseUrl>
-        <StarDepotDownloaderAssetName Condition="'$(RuntimeIdentifier)' == 'win-arm64'"
-            >StarDepotDownloader_Win_Arm64.zip</StarDepotDownloaderAssetName>
         <StarDepotDownloaderAssetName Condition="'$(StarDepotDownloaderAssetName)' == ''"
             >StarDepotDownloader_Win_x64.zip</StarDepotDownloaderAssetName>
-        <StarDepotDownloaderAssetSha256 Condition="'$(RuntimeIdentifier)' == 'win-arm64'"
-            >17BC89DBB930B9C6C9C365D5BC1AC547BF2AE281EB3795A4BC8A0DF2A6C9332C</StarDepotDownloaderAssetSha256>
         <StarDepotDownloaderAssetSha256 Condition="'$(StarDepotDownloaderAssetSha256)' == ''"
             >4E232B97F84CD33019661EBB25B2F9CB7F837DF6A993C0A180EF6044BAE7BD9F</StarDepotDownloaderAssetSha256>
     </PropertyGroup>

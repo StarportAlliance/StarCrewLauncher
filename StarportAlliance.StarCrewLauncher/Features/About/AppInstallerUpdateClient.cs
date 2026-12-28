@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using System.Xml.Linq;
 using Microsoft.Extensions.Logging;
 using StarportAlliance.StarCrewLauncher;
@@ -32,9 +31,7 @@ internal sealed class AppInstallerUpdateClient
         ArgumentNullException.ThrowIfNull(clients);
         ArgumentNullException.ThrowIfNull(strings);
         ArgumentNullException.ThrowIfNull(logger);
-        string arch =
-            RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
-        _appInstallerUri = new Uri($"{feedBaseUrl.TrimEnd('/')}/{arch}.appinstaller");
+        _appInstallerUri = new Uri($"{feedBaseUrl.TrimEnd('/')}/x64.appinstaller");
         _network = network;
         _clients = clients;
         _strings = strings;
