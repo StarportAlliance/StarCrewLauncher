@@ -40,9 +40,13 @@ internal sealed partial class InstanceItemViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsFavoriteStarVisible))]
     public partial bool IsHovered { get; set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFavoriteStarVisible))]
+    public partial bool IsFavoriteButtonFocused { get; set; }
+
     public bool IsNotFavorite => !IsFavorite;
 
-    public bool IsFavoriteStarVisible => IsFavorite || IsHovered;
+    public bool IsFavoriteStarVisible => IsFavorite || IsHovered || IsFavoriteButtonFocused;
 
     public string FavoriteToolTip =>
         _strings.GetString(IsFavorite ? "Instances_Unfavorite" : "Instances_Favorite");

@@ -70,15 +70,22 @@ internal sealed partial class InstancesPage : Page
         }
     }
 
-    private void InstanceCard_PointerExited(object sender, PointerRoutedEventArgs e)
+    private void InstanceCard_PointerHoverEnded(object sender, PointerRoutedEventArgs e)
     {
-        if (
-            sender is SettingsCard card
-            && card.Tag is InstanceItemViewModel item
-            && !IsInsideCard(card, e)
-        )
+        _ = e;
+        if (sender is FrameworkElement { Tag: InstanceItemViewModel item })
         {
             item.IsHovered = false;
+        }
+    }
+
+    private void InstanceCard_Unloaded(object sender, RoutedEventArgs e)
+    {
+        _ = e;
+        if (sender is FrameworkElement { Tag: InstanceItemViewModel item })
+        {
+            item.IsHovered = false;
+            item.IsFavoriteButtonFocused = false;
         }
     }
 
@@ -87,7 +94,7 @@ internal sealed partial class InstancesPage : Page
         _ = e;
         if (sender is FrameworkElement { Tag: InstanceItemViewModel item })
         {
-            item.IsHovered = true;
+            item.IsFavoriteButtonFocused = true;
         }
     }
 
@@ -96,17 +103,8 @@ internal sealed partial class InstancesPage : Page
         _ = e;
         if (sender is FrameworkElement { Tag: InstanceItemViewModel item })
         {
-            item.IsHovered = false;
+            item.IsFavoriteButtonFocused = false;
         }
-    }
-
-    private static bool IsInsideCard(SettingsCard card, PointerRoutedEventArgs e)
-    {
-        Windows.Foundation.Point position = e.GetCurrentPoint(card).Position;
-        return position.X >= 0
-            && position.X <= card.ActualWidth
-            && position.Y >= 0
-            && position.Y <= card.ActualHeight;
     }
 
     private static bool IsFavoriteButtonSource(DependencyObject source)

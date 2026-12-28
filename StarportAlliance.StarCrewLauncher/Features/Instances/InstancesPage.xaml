@@ -62,7 +62,10 @@
                                 Click="InstanceCard_Click"
                                 IsClickEnabled="True"
                                 PointerEntered="InstanceCard_PointerEntered"
-                                PointerExited="InstanceCard_PointerExited"
+                                PointerExited="InstanceCard_PointerHoverEnded"
+                                PointerCaptureLost="InstanceCard_PointerHoverEnded"
+                                PointerCanceled="InstanceCard_PointerHoverEnded"
+                                Unloaded="InstanceCard_Unloaded"
                                 Tag="{x:Bind}"
                             >
                                 <controls:SettingsCard.Header>
