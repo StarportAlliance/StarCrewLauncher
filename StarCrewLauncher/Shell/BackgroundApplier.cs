@@ -462,6 +462,7 @@ internal sealed class BackgroundApplier
         if (customPath is null)
         {
             _backgroundImage.Source = CreateBuiltInBackgroundSource();
+            MarkBackgroundSettled(version);
             return;
         }
 
