@@ -1,8 +1,6 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace StarportAlliance.StarCrewLauncher.Features.Appearance;
 
@@ -10,7 +8,6 @@ internal sealed partial class BackgroundCardViewModel : ObservableObject
 {
     private readonly Action<BackgroundCardViewModel>? _select;
     private readonly AppearanceViewModel? _owner;
-    private int _thumbnailVersion;
 
     internal BackgroundCardViewModel(
         string id,
@@ -25,7 +22,7 @@ internal sealed partial class BackgroundCardViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(select);
         Id = id;
         DisplayName = displayName;
-        Thumbnail = new BitmapImage(new Uri(imageSource));
+        Thumbnail = imageSource;
         IsImageTile = true;
         _select = select;
     }
@@ -37,7 +34,7 @@ internal sealed partial class BackgroundCardViewModel : ObservableObject
         DisplayName = owner.BackgroundImageDisplayName;
         owner.PropertyChanged += OnOwnerPropertyChanged;
         ApplyCustomState();
-        _ = UpdateThumbnailAsync();
+        UpdateThumbnail();
     }
 
     public string Id { get; } = string.Empty;
@@ -46,7 +43,7 @@ internal sealed partial class BackgroundCardViewModel : ObservableObject
     public partial string DisplayName { get; set; }
 
     [ObservableProperty]
-    public partial ImageSource? Thumbnail { get; set; }
+    public partial string? Thumbnail { get; set; }
 
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
@@ -112,7 +109,7 @@ internal sealed partial class BackgroundCardViewModel : ObservableObject
                 break;
             case nameof(AppearanceViewModel.HasCustomBackgroundImage):
                 ApplyCustomState();
-                _ = UpdateThumbnailAsync();
+                UpdateThumbnail();
                 break;
             case nameof(AppearanceViewModel.CanAddBackgroundImage):
                 IsAddTile = _owner!.CanAddBackgroundImage;
@@ -124,42 +121,19 @@ internal sealed partial class BackgroundCardViewModel : ObservableObject
                 IsHighlighted = _owner!.IsCustomBackgroundImageHighlighted;
                 break;
             case nameof(AppearanceViewModel.BackgroundImagePath):
-                _ = UpdateThumbnailAsync();
+                UpdateThumbnail();
                 break;
         }
     }
 
-    private async Task UpdateThumbnailAsync()
+    private void UpdateThumbnail()
     {
-        if (_owner is null)
-        {
-            return;
-        }
-
-        int version = ++_thumbnailVersion;
-        string? path = _owner.BackgroundImagePath;
-        if (path is null)
+        if (_owner?.BackgroundImagePath is not { Length: > 0 } path)
         {
             Thumbnail = null;
             return;
         }
 
-        try
-        {
-            using FileStream stream = File.OpenRead(path);
-            BitmapImage bitmap = new();
-            await bitmap.SetSourceAsync(stream.AsRandomAccessStream());
-            if (version == _thumbnailVersion)
-            {
-                Thumbnail = bitmap;
-            }
-        }
-        catch (Exception)
-        {
-            if (version == _thumbnailVersion)
-            {
-                Thumbnail = null;
-            }
-        }
+        Thumbnail = new Uri(path).AbsoluteUri;
     }
 }

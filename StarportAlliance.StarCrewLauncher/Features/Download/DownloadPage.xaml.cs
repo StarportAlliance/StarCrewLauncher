@@ -22,6 +22,7 @@ internal sealed partial class DownloadPage : Page
     {
         ArgumentNullException.ThrowIfNull(e);
         ViewModel = e.Parameter as DownloadPageViewModel;
+        Bindings.Update();
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)

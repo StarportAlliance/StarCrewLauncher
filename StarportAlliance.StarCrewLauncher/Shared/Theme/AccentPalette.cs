@@ -1,5 +1,4 @@
 using System.Globalization;
-using StarportAlliance.StarCrewLauncher.Shell;
 
 namespace StarportAlliance.StarCrewLauncher.Shared.Theme;
 

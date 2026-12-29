@@ -26,13 +26,6 @@ using StarportAlliance.StarCrewLauncher.Shell;
 [assembly: SuppressMessage(
     "Design",
     "CA1031:DoNotCatchGeneralExceptionTypes",
-    Justification = "缩略图加载失败时留空，不影响背景本身。",
-    Scope = "member",
-    Target = "~M:StarportAlliance.StarCrewLauncher.Features.Appearance.BackgroundCardViewModel.UpdateThumbnailAsync"
-)]
-[assembly: SuppressMessage(
-    "Design",
-    "CA1031:DoNotCatchGeneralExceptionTypes",
     Justification = "可选资源缺失时退回默认样式/空图标，不影响卡片生成。",
     Scope = "member",
     Target = "~M:StarportAlliance.StarCrewLauncher.Features.Download.DownloadBasePage.BuildVersionCard(StarportAlliance.StarCrewLauncher.Features.Download.Models.GameVersionEntry)"

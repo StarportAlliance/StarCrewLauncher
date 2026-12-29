@@ -9,6 +9,7 @@
     xmlns:i18n="using:StarportAlliance.StarCrewLauncher.Markup"
 >
     <Page.Resources>
+        <views:BackgroundThumbnailConverter x:Key="BackgroundThumbnailConverter" />
         <views:HexColorConverter x:Key="HexColorConverter" />
         <views:TintOpacityPercentConverter x:Key="TintOpacityPercentConverter" />
         <controls:ContrastBrushConverter x:Key="ContrastBrushConverter" />
@@ -56,7 +57,7 @@
                             <Rectangle Height="126" RadiusX="4" RadiusY="4">
                                 <Rectangle.Fill>
                                     <ImageBrush
-                                        ImageSource="{x:Bind Thumbnail, Mode=OneWay}"
+                                        ImageSource="{x:Bind Thumbnail, Mode=OneWay, Converter={StaticResource BackgroundThumbnailConverter}}"
                                         Stretch="UniformToFill"
                                     />
                                 </Rectangle.Fill>

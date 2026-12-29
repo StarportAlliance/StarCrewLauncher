@@ -79,7 +79,7 @@ internal sealed class SddClient
             arguments.Add("-remember-password");
         }
 
-        AppendProxyArguments(arguments);
+        SddProxyArguments.Append(arguments, _network);
 
         using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(
             cancellationToken
@@ -137,7 +137,7 @@ internal sealed class SddClient
                 : new SddAuthStatus(false, false, null);
         }
 
-        foreach (SddEvent item in ParseEvents(outcome.OutputLines))
+        foreach (SddEvent item in SddEventParser.ParseEvents(outcome.OutputLines))
         {
             if (item.Name != "status")
             {
@@ -171,13 +171,13 @@ internal sealed class SddClient
             AppPaths.SddAccountFile,
         ];
 
-        AppendProxyArguments(arguments);
+        SddProxyArguments.Append(arguments, _network);
 
         IProgress<string>? lines = qr is null
             ? null
             : new Progress<string>(line =>
             {
-                if (TryParseEvent(line) is { Name: "qr" } item)
+                if (SddEventParser.TryParseEvent(line) is { Name: "qr" } item)
                 {
                     qr.Report(ReadQrCode(item.Payload));
                 }
@@ -192,7 +192,7 @@ internal sealed class SddClient
         string? accountName = null;
         SddFailure? failure = null;
 
-        foreach (SddEvent item in ParseEvents(outcome.OutputLines))
+        foreach (SddEvent item in SddEventParser.ParseEvents(outcome.OutputLines))
         {
             switch (item.Name)
             {
@@ -237,7 +237,7 @@ internal sealed class SddClient
 
         List<string> arguments = ["-logout", "--json", "-account-file", AppPaths.SddAccountFile];
 
-        AppendProxyArguments(arguments);
+        SddProxyArguments.Append(arguments, _network);
 
         ExecutableOutcome outcome = await _runner.RunAsync(
             new ExecutableCommand(toolPath, arguments, null, LogOutput: false),
@@ -293,7 +293,7 @@ internal sealed class SddClient
             "-remember-password",
         ];
 
-        AppendProxyArguments(arguments, _network.DownloadBypassProxy);
+        SddProxyArguments.Append(arguments, _network, _network.DownloadBypassProxy);
 
         _logger.LogInformation(
             "调用 StarDepotDownloader 下载清单 {Manifest}（账号 {Account}）",
@@ -348,7 +348,7 @@ internal sealed class SddClient
                 ? null
                 : new Progress<string>(line =>
                 {
-                    if (TryParseEvent(line) is { } item)
+                    if (SddEventParser.TryParseEvent(line) is { } item)
                     {
                         ReportProgress(item);
                     }
@@ -363,7 +363,7 @@ internal sealed class SddClient
         long? totalBytes = null;
         SddFailure? failure = null;
 
-        foreach (SddEvent item in ParseEvents(outcome.OutputLines))
+        foreach (SddEvent item in SddEventParser.ParseEvents(outcome.OutputLines))
         {
             switch (item.Name)
             {
@@ -406,28 +406,6 @@ internal sealed class SddClient
         return new SddDownloadResult(true, totalBytes, 0, null, null);
     }
 
-    private void AppendProxyArguments(List<string> arguments, bool bypassDownload = false)
-    {
-        string value = _network.ProxyMode switch
-        {
-            NetworkProxyMode.System => "system",
-            NetworkProxyMode.Custom when _network.IsCustomProxyConfigured =>
-                $"http://{_network.ProxyHost}:{_network.ProxyPort.ToString(CultureInfo.InvariantCulture)}",
-            _ => string.Empty,
-        };
-        if (value.Length == 0)
-        {
-            return;
-        }
-
-        arguments.Add("-proxy");
-        arguments.Add(value);
-        if (bypassDownload)
-        {
-            arguments.Add("-proxy-bypass-download");
-        }
-    }
-
     private static SddQrCode ReadQrCode(JsonElement payload)
     {
         List<string> rows = [];
@@ -451,7 +429,7 @@ internal sealed class SddClient
 
     private static SddFailure? FindFailure(ExecutableOutcome outcome)
     {
-        foreach (SddEvent item in ParseEvents(outcome.OutputLines))
+        foreach (SddEvent item in SddEventParser.ParseEvents(outcome.OutputLines))
         {
             if (item.Name == "error")
             {
@@ -474,49 +452,6 @@ internal sealed class SddClient
             outcome.ErrorLines.FirstOrDefault(l => !string.IsNullOrWhiteSpace(l))
             ?? outcome.OutputLines.LastOrDefault(l => !string.IsNullOrWhiteSpace(l));
         return line ?? $"StarDepotDownloader 退出码 {outcome.ExitCode}";
-    }
-
-    private static List<SddEvent> ParseEvents(IReadOnlyList<string> lines)
-    {
-        List<SddEvent> events = [];
-        foreach (string line in lines)
-        {
-            if (TryParseEvent(line) is { } item)
-            {
-                events.Add(item);
-            }
-        }
-
-        return events;
-    }
-
-    private static SddEvent? TryParseEvent(string line)
-    {
-        if (line.Length == 0 || line[0] != '{')
-        {
-            return null;
-        }
-
-        try
-        {
-            using JsonDocument document = JsonDocument.Parse(line);
-            JsonElement root = document.RootElement;
-            if (
-                root.ValueKind != JsonValueKind.Object
-                || !root.TryGetProperty("event", out JsonElement nameElement)
-                || nameElement.ValueKind != JsonValueKind.String
-                || nameElement.GetString() is not { } name
-            )
-            {
-                return null;
-            }
-
-            return new SddEvent(name, root.Clone());
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
     }
 
     private static bool ReadBoolean(JsonElement payload, string name) =>
@@ -569,8 +504,6 @@ internal sealed class SddClient
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
     }
-
-    private sealed record SddEvent(string Name, JsonElement Payload);
 
     private sealed record SddFailure(string Code, string Message);
 }
