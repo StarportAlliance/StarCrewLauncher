@@ -15,6 +15,7 @@
             Version="8.3.261208"
         />
         <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+        <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" />
         <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
         <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
         <PackageVersion Include="Microsoft.Windows.CsWin32" Version="0.3.382" />
@@ -22,5 +23,6 @@
         <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
         <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
         <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
+        <PackageVersion Include="TUnit" Version="1.96.0" />
     </ItemGroup>
 </Project>

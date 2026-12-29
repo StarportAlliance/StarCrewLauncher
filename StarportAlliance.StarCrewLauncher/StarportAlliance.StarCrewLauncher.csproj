@@ -49,6 +49,12 @@
         <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
         <PackageReference Include="Serilog.Extensions.Logging" />
         <PackageReference Include="Serilog.Sinks.File" />
+        <ProjectReference
+            Include="..\analyzers\StarCrewLauncher.Analyzers\StarCrewLauncher.Analyzers.csproj"
+            OutputItemType="Analyzer"
+            ReferenceOutputAssembly="false"
+        />
+        <AdditionalFiles Include="**\*.xaml" Exclude="bin\**;obj\**" />
     </ItemGroup>
 
     <ItemGroup>
