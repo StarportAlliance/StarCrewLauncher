@@ -18,6 +18,7 @@ internal sealed partial class InstanceItemViewModel : ObservableObject
         HasIssue = instance.State != InstanceState.Ready;
         IssueText = HasIssue ? InstanceStateText.Get(strings, instance.State) : string.Empty;
         IsFavorite = instance.IsFavorite;
+        CustomTags = instance.CustomTags;
     }
 
     public GameInstance Instance { get; private set; }
@@ -50,6 +51,18 @@ internal sealed partial class InstanceItemViewModel : ObservableObject
 
     public string FavoriteToolTip =>
         _strings.GetString(IsFavorite ? "Instances_Unfavorite" : "Instances_Favorite");
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanAddCustomTag))]
+    public partial IReadOnlyList<string> CustomTags { get; set; }
+
+    public bool CanAddCustomTag => CustomTags.Count < CustomTagRules.MaxCount;
+
+    public void UpdateCustomTags(IReadOnlyList<string> customTags)
+    {
+        Instance = Instance with { CustomTags = customTags };
+        CustomTags = customTags;
+    }
 
     partial void OnIsFavoriteChanged(bool value)
     {

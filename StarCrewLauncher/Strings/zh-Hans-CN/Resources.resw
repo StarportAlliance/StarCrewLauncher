@@ -117,6 +117,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Common_Add" xml:space="preserve">
+    <value>添加</value>
+  </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>取消</value>
   </data>
@@ -627,6 +630,45 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
   </data>
   <data name="Instances_DetailStatsSection" xml:space="preserve">
     <value>统计信息</value>
+  </data>
+  <data name="Instances_DetailPersonalizationSection" xml:space="preserve">
+    <value>个性化</value>
+  </data>
+  <data name="Instances_CustomTagsHeader" xml:space="preserve">
+    <value>自定义标签</value>
+  </data>
+  <data name="Instances_CustomTagsDescription" xml:space="preserve">
+    <value>添加标签方便区分不同用途的实例，最多 5 个（不含版本号等系统标签）。点击标签可修改或删除。</value>
+  </data>
+  <data name="Instances_CustomTagAdd" xml:space="preserve">
+    <value>添加标签</value>
+  </data>
+  <data name="Instances_CustomTagAddTitle" xml:space="preserve">
+    <value>添加标签</value>
+  </data>
+  <data name="Instances_CustomTagEditTitle" xml:space="preserve">
+    <value>编辑标签</value>
+  </data>
+  <data name="Instances_CustomTagInputLabel" xml:space="preserve">
+    <value>标签名称</value>
+  </data>
+  <data name="Instances_CustomTagInputPlaceholder" xml:space="preserve">
+    <value>输入标签名称（最多 16 字）</value>
+  </data>
+  <data name="Instances_CustomTagInvalidChars" xml:space="preserve">
+    <value>标签名称不能包含换行或控制字符。</value>
+  </data>
+  <data name="Instances_CustomTagTooLongFormat" xml:space="preserve">
+    <value>标签名称不能超过 {0} 个字符。</value>
+  </data>
+  <data name="Instances_CustomTagDuplicate" xml:space="preserve">
+    <value>该标签已存在。</value>
+  </data>
+  <data name="Instances_CustomTagsLimitHint" xml:space="preserve">
+    <value>最多只能添加 5 个自定义标签</value>
+  </data>
+  <data name="Instances_CustomTagsSaveFailedFormat" xml:space="preserve">
+    <value>保存自定义标签失败：{0}</value>
   </data>
   <data name="Instances_DetailStorage" xml:space="preserve">
     <value>存储占用空间</value>

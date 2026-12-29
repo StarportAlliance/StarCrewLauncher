@@ -224,6 +224,24 @@ internal sealed class InstanceCatalogTests
         await Assert.That(catalog.Load()[0].LastLaunchedAt).IsEqualTo(stamp);
     }
 
+    [Test]
+    public async Task CustomTagsPersistOrderCaseAndSpecialCharacters()
+    {
+        InstanceCatalog catalog = CreateInitializedCatalog();
+        string[] initialTags = ["主力", "Mod", "mod", "带\"引号\"", "🚀"];
+        GameInstance instance = CreateInstance("Tagged", customTags: initialTags);
+        catalog.Insert(instance);
+
+        IReadOnlyList<GameInstance> loaded = catalog.Load();
+        await Assert.That(loaded[0].CustomTags.SequenceEqual(initialTags)).IsTrue();
+
+        string[] updatedTags = ["新标签", "mod", "Mod"];
+        catalog.UpdateCustomTags(loaded[0], updatedTags);
+
+        IReadOnlyList<GameInstance> reloaded = catalog.Load();
+        await Assert.That(reloaded[0].CustomTags.SequenceEqual(updatedTags)).IsTrue();
+    }
+
     private InstanceCatalog CreateInitializedCatalog()
     {
         Directory.CreateDirectory(_root);
@@ -236,7 +254,12 @@ internal sealed class InstanceCatalogTests
         return catalog;
     }
 
-    private GameInstance CreateInstance(string name, Guid? id = null, bool isFavorite = false)
+    private GameInstance CreateInstance(
+        string name,
+        Guid? id = null,
+        bool isFavorite = false,
+        IReadOnlyList<string>? customTags = null
+    )
     {
         Guid effectiveId = id ?? Guid.NewGuid();
         return new GameInstance(
@@ -248,6 +271,7 @@ internal sealed class InstanceCatalogTests
             "2026.1",
             new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
             null,
+            customTags ?? [],
             isFavorite
         );
     }

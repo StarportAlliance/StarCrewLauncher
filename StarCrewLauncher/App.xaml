@@ -106,33 +106,42 @@
             </Style>
             <x:Double x:Key="SettingsCardSpacing">4</x:Double>
             <Style x:Key="TagInfoBadgeStyle" TargetType="InfoBadge">
-                <Setter Property="Background">
-                    <Setter.Value>
-                        <SolidColorBrush Color="{ThemeResource SystemAccentColor}" Opacity="0.25" />
-                    </Setter.Value>
-                </Setter>
-                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Height" Value="22" />
+                <Setter Property="MaxHeight" Value="22" />
+                <Setter
+                    Property="Background"
+                    Value="{ThemeResource ControlFillColorQuarternaryBrush}"
+                />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="8,0,8,0" />
+                <Setter Property="FontFamily" Value="{ThemeResource AppDisplayFontFamily}" />
                 <Setter Property="FontSize" Value="{ThemeResource CaptionTextBlockFontSize}" />
-                <Setter Property="Padding" Value="5,0,5,0.5" />
+                <Setter Property="FontWeight" Value="Normal" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="InfoBadge">
-                            <Grid Background="{TemplateBinding Background}" CornerRadius="2.5">
+                            <Border
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
+                            >
                                 <ContentPresenter
                                     Margin="{TemplateBinding Padding}"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     Content="{TemplateBinding Tag}"
+                                    FontFamily="{TemplateBinding FontFamily}"
                                     FontSize="{TemplateBinding FontSize}"
+                                    FontWeight="{TemplateBinding FontWeight}"
                                     Foreground="{TemplateBinding Foreground}"
                                     TextWrapping="NoWrap"
-                                >
-                                    <ContentPresenter.RenderTransform>
-                                        <TranslateTransform Y="-1" />
-                                    </ContentPresenter.RenderTransform>
-                                </ContentPresenter>
-                            </Grid>
+                                />
+                            </Border>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
@@ -154,6 +163,151 @@
                     Property="Foreground"
                     Value="{ThemeResource SystemFillColorCriticalBrush}"
                 />
+            </Style>
+            <Style
+                x:Key="CustomTagBadgeStyle"
+                BasedOn="{StaticResource TagInfoBadgeStyle}"
+                TargetType="InfoBadge"
+            >
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <SolidColorBrush Color="{ThemeResource SystemAccentColor}" Opacity="0.16" />
+                    </Setter.Value>
+                </Setter>
+                <Setter
+                    Property="Foreground"
+                    Value="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                />
+            </Style>
+            <SolidColorBrush
+                x:Key="CustomTagButtonBackgroundPointerOverBrush"
+                Color="{ThemeResource SystemAccentColor}"
+                Opacity="0.24"
+            />
+            <SolidColorBrush
+                x:Key="CustomTagButtonBackgroundPressedBrush"
+                Color="{ThemeResource SystemAccentColor}"
+                Opacity="0.12"
+            />
+            <Style
+                x:Key="CustomTagBadgeButtonStyle"
+                BasedOn="{StaticResource SubtleButtonStyle}"
+                TargetType="Button"
+            >
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Height" Value="22" />
+                <Setter Property="Padding" Value="8,0,8,0" />
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <SolidColorBrush Color="{ThemeResource SystemAccentColor}" Opacity="0.16" />
+                    </Setter.Value>
+                </Setter>
+                <Setter
+                    Property="BorderBrush"
+                    Value="{ThemeResource SubtleFillColorTransparentBrush}"
+                />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+                <Setter Property="FontFamily" Value="{ThemeResource AppDisplayFontFamily}" />
+                <Setter Property="FontSize" Value="{ThemeResource CaptionTextBlockFontSize}" />
+                <Setter Property="FontWeight" Value="Normal" />
+                <Setter
+                    Property="Foreground"
+                    Value="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <ContentPresenter
+                                x:Name="ContentPresenter"
+                                AutomationProperties.AccessibilityView="Raw"
+                                Background="{TemplateBinding Background}"
+                                BackgroundSizing="{TemplateBinding BackgroundSizing}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                ContentTransitions="{TemplateBinding ContentTransitions}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                Padding="{TemplateBinding Padding}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            >
+                                <ContentPresenter.BackgroundTransition>
+                                    <BrushTransition Duration="0:0:0.083" />
+                                </ContentPresenter.BackgroundTransition>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <Storyboard>
+                                                <ObjectAnimationUsingKeyFrames
+                                                    Storyboard.TargetName="ContentPresenter"
+                                                    Storyboard.TargetProperty="Background"
+                                                >
+                                                    <DiscreteObjectKeyFrame
+                                                        KeyTime="0"
+                                                        Value="{StaticResource CustomTagButtonBackgroundPointerOverBrush}"
+                                                    />
+                                                </ObjectAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <Storyboard>
+                                                <ObjectAnimationUsingKeyFrames
+                                                    Storyboard.TargetName="ContentPresenter"
+                                                    Storyboard.TargetProperty="Background"
+                                                >
+                                                    <DiscreteObjectKeyFrame
+                                                        KeyTime="0"
+                                                        Value="{StaticResource CustomTagButtonBackgroundPressedBrush}"
+                                                    />
+                                                </ObjectAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <Storyboard>
+                                                <ObjectAnimationUsingKeyFrames
+                                                    Storyboard.TargetName="ContentPresenter"
+                                                    Storyboard.TargetProperty="Background"
+                                                >
+                                                    <DiscreteObjectKeyFrame
+                                                        KeyTime="0"
+                                                        Value="{ThemeResource ControlFillColorDisabledBrush}"
+                                                    />
+                                                </ObjectAnimationUsingKeyFrames>
+                                                <ObjectAnimationUsingKeyFrames
+                                                    Storyboard.TargetName="ContentPresenter"
+                                                    Storyboard.TargetProperty="Foreground"
+                                                >
+                                                    <DiscreteObjectKeyFrame
+                                                        KeyTime="0"
+                                                        Value="{ThemeResource TextFillColorDisabledBrush}"
+                                                    />
+                                                </ObjectAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </ContentPresenter>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style
+                x:Key="AddCustomTagButtonStyle"
+                BasedOn="{StaticResource SubtleButtonStyle}"
+                TargetType="Button"
+            >
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Height" Value="22" />
+                <Setter Property="Padding" Value="8,0,8,0" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+                <Setter Property="FontSize" Value="{ThemeResource CaptionTextBlockFontSize}" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
             </Style>
             <SolidColorBrush x:Key="CriticalButtonBackgroundBrush" Color="#C42B1C" />
             <SolidColorBrush x:Key="CriticalButtonBackgroundPointerOverBrush" Color="#B02618" />

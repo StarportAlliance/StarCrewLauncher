@@ -155,7 +155,9 @@ internal sealed class DownloadCoordinator
                 version.ManifestId,
                 version.VersionLabel,
                 createdAt,
-                null
+                null,
+                [],
+                false
             );
             try
             {

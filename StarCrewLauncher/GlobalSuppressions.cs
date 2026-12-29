@@ -33,13 +33,6 @@ using StarCrewLauncher.Shell;
 [assembly: SuppressMessage(
     "Design",
     "CA1031:DoNotCatchGeneralExceptionTypes",
-    Justification = "可选资源缺失时退回默认样式/空图标，不影响卡片生成。",
-    Scope = "member",
-    Target = "~M:StarCrewLauncher.Features.Instances.InstancesPage.BuildCard(StarCrewLauncher.Features.Instances.InstanceItemViewModel)"
-)]
-[assembly: SuppressMessage(
-    "Design",
-    "CA1031:DoNotCatchGeneralExceptionTypes",
     Justification = "启动期任何异常都必须弹窗告知并退出，此时日志尚未初始化。",
     Scope = "member",
     Target = "~M:StarCrewLauncher.App.#ctor"
@@ -204,6 +197,20 @@ using StarCrewLauncher.Shell;
     Justification = "XAML 事件回调的未处理异常会被 WinUI 转为 Stowed Exception 直接终止进程，记录日志并提示失败以保持应用可用。",
     Scope = "member",
     Target = "~M:StarCrewLauncher.Features.Instances.InstanceDetailPage.SectionNav_ItemInvoked(Microsoft.UI.Xaml.Controls.NavigationView,Microsoft.UI.Xaml.Controls.NavigationViewItemInvokedEventArgs)"
+)]
+[assembly: SuppressMessage(
+    "Design",
+    "CA1031:DoNotCatchGeneralExceptionTypes",
+    Justification = "XAML 事件回调的未处理异常会被 WinUI 转为 Stowed Exception 直接终止进程，记录日志并提示失败以保持应用可用。",
+    Scope = "member",
+    Target = "~M:StarCrewLauncher.Features.Instances.InstanceOverviewPage.AddCustomTagButton_Click(System.Object,Microsoft.UI.Xaml.RoutedEventArgs)"
+)]
+[assembly: SuppressMessage(
+    "Design",
+    "CA1031:DoNotCatchGeneralExceptionTypes",
+    Justification = "XAML 事件回调的未处理异常会被 WinUI 转为 Stowed Exception 直接终止进程，记录日志并提示失败以保持应用可用。",
+    Scope = "member",
+    Target = "~M:StarCrewLauncher.Features.Instances.InstanceOverviewPage.CustomTagButton_Click(System.Object,Microsoft.UI.Xaml.RoutedEventArgs)"
 )]
 [assembly: SuppressMessage(
     "Security",

@@ -9,5 +9,6 @@ internal sealed record GameInstance(
     string? GameVersionLabel,
     DateTimeOffset? CreatedAt,
     DateTimeOffset? LastLaunchedAt,
+    IReadOnlyList<string> CustomTags,
     bool IsFavorite = false
 );

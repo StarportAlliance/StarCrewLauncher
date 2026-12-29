@@ -46,6 +46,10 @@
             Link="Production\InstanceNaming.cs"
         />
         <Compile
+            Include="..\..\StarCrewLauncher\Features\Instances\CustomTagRules.cs"
+            Link="Production\CustomTagRules.cs"
+        />
+        <Compile
             Include="..\..\StarCrewLauncher\Features\Instances\Models\GameInstance.cs"
             Link="Production\GameInstance.cs"
         />

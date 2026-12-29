@@ -367,4 +367,135 @@ internal sealed partial class InstancesViewModel : ObservableObject
         );
         return true;
     }
+
+    public CustomTagCheckResult ValidateCustomTag(string? value, string? currentTag = null)
+    {
+        if (SelectedInstance is not { } instance)
+        {
+            return new CustomTagCheckResult(CustomTagIssue.Empty, false);
+        }
+
+        return CustomTagRules.Validate(value, instance.CustomTags, currentTag);
+    }
+
+    public string? DescribeCustomTagIssue(CustomTagIssue issue) =>
+        InstanceCustomTagText.Describe(_strings, issue);
+
+    public bool ConfirmAddCustomTag(string value)
+    {
+        CustomTagCheckResult validation = ValidateCustomTag(value);
+        if (!validation.CanSubmit)
+        {
+            NotifyCustomTagIssue(validation.Issue);
+            return false;
+        }
+
+        if (SelectedInstance is not { } instance)
+        {
+            return false;
+        }
+
+        return ApplyCustomTags([.. instance.CustomTags, CustomTagRules.Normalize(value)]);
+    }
+
+    public bool ConfirmEditCustomTag(string currentTag, string value)
+    {
+        if (SelectedInstance is not { } instance)
+        {
+            return false;
+        }
+
+        int index = -1;
+        for (int i = 0; i < instance.CustomTags.Count; i++)
+        {
+            if (string.Equals(instance.CustomTags[i], currentTag, StringComparison.Ordinal))
+            {
+                index = i;
+                break;
+            }
+        }
+
+        if (index < 0)
+        {
+            return false;
+        }
+
+        CustomTagCheckResult validation = ValidateCustomTag(value, currentTag);
+        if (!validation.CanSubmit)
+        {
+            NotifyCustomTagIssue(validation.Issue);
+            return false;
+        }
+
+        List<string> updated = [.. instance.CustomTags];
+        updated[index] = CustomTagRules.Normalize(value);
+        return ApplyCustomTags(updated);
+    }
+
+    public bool RemoveCustomTag(string tag)
+    {
+        if (SelectedInstance is not { } instance)
+        {
+            return false;
+        }
+
+        List<string> updated = [];
+        bool removed = false;
+        foreach (string existing in instance.CustomTags)
+        {
+            if (!removed && string.Equals(existing, tag, StringComparison.Ordinal))
+            {
+                removed = true;
+                continue;
+            }
+
+            updated.Add(existing);
+        }
+
+        return removed && ApplyCustomTags(updated);
+    }
+
+    private bool ApplyCustomTags(IReadOnlyList<string> updated)
+    {
+        if (SelectedItem is not { } selected)
+        {
+            return false;
+        }
+
+        try
+        {
+            _instances.UpdateCustomTags(selected.Instance, updated);
+        }
+        catch (Exception ex)
+            when (ex is IOException or UnauthorizedAccessException or SqliteException)
+        {
+            _logger.LogWarning(ex, "保存实例 {Name} 的自定义标签失败", selected.Instance.Name);
+            _notifications.Notify(
+                _strings.Format("Instances_CustomTagsSaveFailedFormat", ex.Message),
+                null,
+                NotificationSeverity.Error
+            );
+            return false;
+        }
+
+        Guid id = selected.Instance.Id;
+        foreach (InstanceItemViewModel item in Items)
+        {
+            if (item.Instance.Id == id)
+            {
+                item.UpdateCustomTags(updated);
+            }
+        }
+
+        selected.UpdateCustomTags(updated);
+        return true;
+    }
+
+    private void NotifyCustomTagIssue(CustomTagIssue issue)
+    {
+        if (DescribeCustomTagIssue(issue) is { } message)
+        {
+            _notifications.Notify(message, null, NotificationSeverity.Error);
+        }
+    }
 }

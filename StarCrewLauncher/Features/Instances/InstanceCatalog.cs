@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
 using StarCrewLauncher.Features.Instances.Models;
@@ -62,7 +63,7 @@ internal sealed class InstanceCatalog
                 ExecuteNonQuery(
                     connection,
                     transaction,
-                    "CREATE TABLE IF NOT EXISTS instances (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, manifest_id INTEGER NOT NULL, game_version_label TEXT NOT NULL, created_at TEXT NOT NULL, last_launched_at TEXT NULL, is_favorite INTEGER NOT NULL DEFAULT 0);"
+                    "CREATE TABLE IF NOT EXISTS instances (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, manifest_id INTEGER NOT NULL, game_version_label TEXT NOT NULL, created_at TEXT NOT NULL, last_launched_at TEXT NULL, is_favorite INTEGER NOT NULL DEFAULT 0, custom_tags TEXT NOT NULL DEFAULT '[]');"
                 );
                 ExecuteNonQuery(
                     connection,
@@ -81,11 +82,9 @@ internal sealed class InstanceCatalog
                 ExecuteNonQuery(
                     connection,
                     null,
-                    "SELECT id, name, manifest_id, game_version_label, created_at, last_launched_at FROM instances LIMIT 0;"
+                    "SELECT id, name, manifest_id, game_version_label, created_at, last_launched_at, is_favorite, custom_tags FROM instances LIMIT 0;"
                 );
             }
-
-            EnsureFavoriteColumn(connection);
         }
         catch (SqliteException ex)
         {
@@ -105,7 +104,7 @@ internal sealed class InstanceCatalog
         using SqliteConnection connection = OpenConnection();
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
-            "SELECT id, name, manifest_id, game_version_label, created_at, last_launched_at, is_favorite FROM instances;";
+            "SELECT id, name, manifest_id, game_version_label, created_at, last_launched_at, is_favorite, custom_tags FROM instances;";
         using SqliteDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
@@ -153,6 +152,7 @@ internal sealed class InstanceCatalog
                 && InstanceNaming.Validate(name) == InstanceNameIssue.None;
 
             bool isFavorite = reader.GetInt64(6) != 0;
+            IReadOnlyList<string> customTags = ParseCustomTags(reader.GetString(7), id);
 
             string directory = GetInstallDirectory(id);
             InstanceState state;
@@ -183,6 +183,7 @@ internal sealed class InstanceCatalog
                     metadataValid ? versionLabel : null,
                     metadataValid ? createdAt : null,
                     lastLaunchedAt,
+                    customTags,
                     isFavorite
                 )
             );
@@ -233,7 +234,7 @@ internal sealed class InstanceCatalog
         using SqliteConnection connection = OpenConnection();
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
-            "INSERT INTO instances (id, name, manifest_id, game_version_label, created_at, last_launched_at, is_favorite) VALUES ($id, $name, $manifestId, $versionLabel, $createdAt, $lastLaunchedAt, $isFavorite);";
+            "INSERT INTO instances (id, name, manifest_id, game_version_label, created_at, last_launched_at, is_favorite, custom_tags) VALUES ($id, $name, $manifestId, $versionLabel, $createdAt, $lastLaunchedAt, $isFavorite, $customTags);";
         command.Parameters.AddWithValue("$id", InstanceLayout.FormatId(instance.Id));
         command.Parameters.AddWithValue("$name", instance.Name);
         command.Parameters.AddWithValue("$manifestId", instance.ManifestId ?? 0);
@@ -251,7 +252,54 @@ internal sealed class InstanceCatalog
                 : DBNull.Value
         );
         command.Parameters.AddWithValue("$isFavorite", instance.IsFavorite ? 1 : 0);
+        command.Parameters.AddWithValue(
+            "$customTags",
+            JsonSerializer.Serialize(instance.CustomTags)
+        );
         command.ExecuteNonQuery();
+    }
+
+    public void UpdateCustomTags(GameInstance instance, IReadOnlyList<string> customTags)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        ArgumentNullException.ThrowIfNull(customTags);
+
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "UPDATE instances SET custom_tags = $customTags WHERE id = $id;";
+        command.Parameters.AddWithValue("$customTags", JsonSerializer.Serialize(customTags));
+        command.Parameters.AddWithValue("$id", InstanceLayout.FormatId(instance.Id));
+        command.ExecuteNonQuery();
+        _logger.LogInformation(
+            "实例 {Name} 的自定义标签已更新为 {CustomTags}",
+            instance.Name,
+            JsonSerializer.Serialize(customTags)
+        );
+    }
+
+    private List<string> ParseCustomTags(string raw, Guid id)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return [];
+        }
+
+        try
+        {
+            List<string?>? parsed = JsonSerializer.Deserialize<List<string?>>(raw);
+            return parsed is null
+                ? []
+                : parsed
+                    .OfType<string>()
+                    .Where(tag => !string.IsNullOrWhiteSpace(tag))
+                    .Take(CustomTagRules.MaxCount)
+                    .ToList();
+        }
+        catch (JsonException ex)
+        {
+            _logger.LogWarning(ex, "实例 {Id} 的自定义标签数据损坏，已按空标签处理", id);
+            return [];
+        }
     }
 
     public void Rename(GameInstance instance, string newName)
@@ -343,39 +391,6 @@ internal sealed class InstanceCatalog
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _logger.LogWarning(ex, "清理安装暂存目录失败");
-        }
-    }
-
-    private static void EnsureFavoriteColumn(SqliteConnection connection)
-    {
-        bool exists = false;
-        using (SqliteCommand command = connection.CreateCommand())
-        {
-            command.CommandText = "PRAGMA table_info(instances);";
-            using SqliteDataReader reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                if (
-                    string.Equals(
-                        reader.GetString(1),
-                        "is_favorite",
-                        StringComparison.OrdinalIgnoreCase
-                    )
-                )
-                {
-                    exists = true;
-                    break;
-                }
-            }
-        }
-
-        if (!exists)
-        {
-            ExecuteNonQuery(
-                connection,
-                null,
-                "ALTER TABLE instances ADD COLUMN is_favorite INTEGER NOT NULL DEFAULT 0;"
-            );
         }
     }
 
