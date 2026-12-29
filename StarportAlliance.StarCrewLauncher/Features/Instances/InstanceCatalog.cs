@@ -387,11 +387,19 @@ internal sealed class InstanceCatalog
             Mode = SqliteOpenMode.ReadWriteCreate,
         };
         SqliteConnection connection = new(builder.ConnectionString);
-        connection.Open();
-        connection.CreateCollation(NameCollation, StringComparer.OrdinalIgnoreCase.Compare);
-        ExecuteNonQuery(connection, null, "PRAGMA busy_timeout=5000;");
-        ExecuteNonQuery(connection, null, "PRAGMA synchronous=NORMAL;");
-        return connection;
+        try
+        {
+            connection.Open();
+            connection.CreateCollation(NameCollation, StringComparer.OrdinalIgnoreCase.Compare);
+            ExecuteNonQuery(connection, null, "PRAGMA busy_timeout=5000;");
+            ExecuteNonQuery(connection, null, "PRAGMA synchronous=NORMAL;");
+            return connection;
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
     }
 
     private static void ExecuteNonQuery(
