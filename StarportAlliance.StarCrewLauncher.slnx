@@ -6,4 +6,10 @@
         <Platform Solution="*|x64" Project="x64" />
         <Deploy Solution="*|x64" />
     </Project>
+    <Project Path="analyzers/StarCrewLauncher.Analyzers/StarCrewLauncher.Analyzers.csproj">
+        <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="tests/StarCrewLauncher.Tests/StarCrewLauncher.Tests.csproj">
+        <Platform Solution="*|x64" Project="x64" />
+    </Project>
 </Solution>

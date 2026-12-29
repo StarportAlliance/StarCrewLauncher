@@ -37,6 +37,13 @@ jobs:
 
       - name: 构建
         run: dotnet build StarportAlliance.StarCrewLauncher.slnx -c Release --nologo --no-restore -p:TreatWarningsAsErrors=true
+      - name: 单元测试
+        shell: pwsh
+        run: |
+          $env:DOTNET_CLI_TELEMETRY_OPTOUT = "1"
+          $env:TESTINGPLATFORM_TELEMETRY_OPTOUT = "1"
+          & "tests/StarCrewLauncher.Tests/bin/x64/Release/net10.0-windows10.0.26100.0/StarCrewLauncher.Tests.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: 依赖漏洞复核
         run: dotnet list StarportAlliance.StarCrewLauncher.slnx package --vulnerable --include-transitive
