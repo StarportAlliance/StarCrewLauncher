@@ -24,7 +24,7 @@ if (-not (Test-Path $certPath)) {
 $manifestDir = Join-Path $PSScriptRoot "obj\packaging\x64"
 New-Item -ItemType Directory -Force -Path $manifestDir | Out-Null
 $manifestPath = Join-Path $manifestDir "Package.appxmanifest"
-$manifestSource = Join-Path $PSScriptRoot "StarportAlliance.StarCrewLauncher\Package.appxmanifest"
+$manifestSource = Join-Path $PSScriptRoot "StarCrewLauncher\Package.appxmanifest"
 $manifest = Get-Content $manifestSource -Raw
 $manifest = [regex]::Replace($manifest, '(<Identity\b[^>]*\bVersion=")[^"]+"', {
         param($match)
@@ -32,12 +32,12 @@ $manifest = [regex]::Replace($manifest, '(<Identity\b[^>]*\bVersion=")[^"]+"', {
     })
 Set-Content -Path $manifestPath -Value $manifest -NoNewline -Encoding utf8
 
-dotnet restore StarportAlliance.StarCrewLauncher.slnx
+dotnet restore StarCrewLauncher.slnx
 if ($LASTEXITCODE -ne 0) { throw "dotnet restore 失败。" }
 
 $publishDir = Join-Path $PSScriptRoot "publish\win-x64"
 $appPackagesDir = Join-Path $publishDir "AppPackages"
-dotnet publish "StarportAlliance.StarCrewLauncher\StarportAlliance.StarCrewLauncher.csproj" `
+dotnet publish "StarCrewLauncher\StarCrewLauncher.csproj" `
     -c Release --nologo -r win-x64 --self-contained -p:Platform=x64 -p:Version=$appxVersion `
     -p:SclAppxManifestPath="$manifestPath" `
     -p:PublishAppxPackage=true -p:AppxBundle=Never `
@@ -59,7 +59,7 @@ $packageBase = "https://github.com/StarportAlliance/StarCrewLauncher/releases/la
 $appInstaller = @"
 <?xml version="1.0" encoding="utf-8"?>
 <s3:AppInstaller Uri="$appInstallerBase/x64.appinstaller" Version="$appxVersion" xmlns="http://schemas.microsoft.com/appx/appinstaller/2018">
-  <s3:MainPackage Name="StarportAlliance.StarCrewLauncher" Version="$appxVersion" Publisher="CN=Starport Alliance" ProcessorArchitecture="x64" Uri="$packageBase/StarCrewLauncher-win-x64.msix" />
+  <s3:MainPackage Name="StarCrewLauncher" Version="$appxVersion" Publisher="CN=Starport Alliance" ProcessorArchitecture="x64" Uri="$packageBase/StarCrewLauncher-win-x64.msix" />
   <s3:UpdateSettings>
     <s3:OnLaunch ShowPrompt="true" HoursBetweenUpdateChecks="12" />
   </s3:UpdateSettings>

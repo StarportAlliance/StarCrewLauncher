@@ -1,7 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging.Abstractions;
-using StarportAlliance.StarCrewLauncher.Features.Instances;
-using StarportAlliance.StarCrewLauncher.Features.Instances.Models;
+using StarCrewLauncher.Features.Instances;
+using StarCrewLauncher.Features.Instances.Models;
 
 namespace StarCrewLauncher.Tests;
 

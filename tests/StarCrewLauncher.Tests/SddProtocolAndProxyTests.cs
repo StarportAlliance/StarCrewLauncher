@@ -1,5 +1,5 @@
-using StarportAlliance.StarCrewLauncher.Features.Download;
-using StarportAlliance.StarCrewLauncher.Shared.Settings;
+using StarCrewLauncher.Features.Download;
+using StarCrewLauncher.Shared.Settings;
 
 namespace StarCrewLauncher.Tests;
 

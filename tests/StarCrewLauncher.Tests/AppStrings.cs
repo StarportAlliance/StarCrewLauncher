@@ -1,4 +1,4 @@
-namespace StarportAlliance.StarCrewLauncher.Shared.Services;
+namespace StarCrewLauncher.Shared.Services;
 
 internal sealed class AppStrings
 {

@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using StarportAlliance.StarCrewLauncher.Platform;
-using StarportAlliance.StarCrewLauncher.Platform.Models;
-using StarportAlliance.StarCrewLauncher.Shared.Services;
+using StarCrewLauncher.Platform;
+using StarCrewLauncher.Platform.Models;
+using StarCrewLauncher.Shared.Services;
 
 namespace StarCrewLauncher.Tests;
 

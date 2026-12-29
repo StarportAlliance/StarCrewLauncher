@@ -14,7 +14,7 @@ namespace StarCrewLauncher.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ArchitectureRulesAnalyzer : DiagnosticAnalyzer
 {
-    private const string RootNamespace = "StarportAlliance.StarCrewLauncher";
+    private const string RootNamespace = "StarCrewLauncher";
     private const string Category = "Architecture";
 
     private static readonly ImmutableHashSet<string> AllowedInterfaces = ImmutableHashSet.Create(

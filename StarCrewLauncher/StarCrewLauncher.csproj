@@ -1,0 +1,138 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <RootNamespace>StarCrewLauncher</RootNamespace>
+        <AssemblyName>StarCrewLauncher</AssemblyName>
+        <ApplicationManifest>app.manifest</ApplicationManifest>
+        <ApplicationIcon>Assets\Logo\icon.ico</ApplicationIcon>
+        <Platforms>x64</Platforms>
+        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+        <UseWinUI>true</UseWinUI>
+        <DefaultLanguage>zh-Hans</DefaultLanguage>
+        <RealDefaultLanguage>zh-Hans-CN</RealDefaultLanguage>
+        <EnableMsixTooling>true</EnableMsixTooling>
+        <WindowsPackageType>MSIX</WindowsPackageType>
+        <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <Target Name="ForceDefaultResourceLanguage" AfterTargets="_GetDefaultResourceLanguage">
+        <PropertyGroup>
+            <DefaultResourceLanguage>$(RealDefaultLanguage)</DefaultResourceLanguage>
+        </PropertyGroup>
+    </Target>
+
+    <Target
+        Name="VerifyDefaultResourceLanguage"
+        BeforeTargets="_GenerateProjectPriConfigurationFiles"
+    >
+        <Error
+            Condition="'$(DefaultResourceLanguage)' != '$(RealDefaultLanguage)'"
+            Text="PRI 默认资源语言未生效：$(DefaultResourceLanguage)"
+        />
+    </Target>
+
+    <ItemGroup>
+        <PackageReference Include="CommunityToolkit.Mvvm" />
+        <PackageReference Include="CommunityToolkit.WinUI.Behaviors" />
+        <PackageReference Include="CommunityToolkit.WinUI.Controls.ColorPicker" />
+        <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" />
+        <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" />
+        <PackageReference Include="Microsoft.Data.Sqlite" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+        <PackageReference Include="Microsoft.Windows.CsWin32">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="Microsoft.WindowsAppSDK" />
+        <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+        <PackageReference Include="Serilog.Extensions.Logging" />
+        <PackageReference Include="Serilog.Sinks.File" />
+        <ProjectReference
+            Include="..\analyzers\StarCrewLauncher.Analyzers\StarCrewLauncher.Analyzers.csproj"
+            OutputItemType="Analyzer"
+            ReferenceOutputAssembly="false"
+        />
+        <AdditionalFiles Include="**\*.xaml" Exclude="bin\**;obj\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <AppxManifest Include="$(SclAppxManifestPath)" Condition="'$(SclAppxManifestPath)' != ''" />
+        <AppxManifest Include="Package.appxmanifest" Condition="'$(SclAppxManifestPath)' == ''" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <StarDepotDownloaderVersion>1.2.0</StarDepotDownloaderVersion>
+        <StarDepotDownloaderDownloadBaseUrl
+            Condition="'$(StarDepotDownloaderDownloadBaseUrl)' == ''"
+            >https://github.com/StarportAlliance/StarDepotDownloader/releases/download</StarDepotDownloaderDownloadBaseUrl>
+        <StarDepotDownloaderAssetName Condition="'$(StarDepotDownloaderAssetName)' == ''"
+            >StarDepotDownloader_Win_x64.zip</StarDepotDownloaderAssetName>
+        <StarDepotDownloaderAssetSha256 Condition="'$(StarDepotDownloaderAssetSha256)' == ''"
+            >4E232B97F84CD33019661EBB25B2F9CB7F837DF6A993C0A180EF6044BAE7BD9F</StarDepotDownloaderAssetSha256>
+    </PropertyGroup>
+
+    <Target
+        Name="FetchStarDepotDownloader"
+        BeforeTargets="AssignTargetPaths"
+        Condition="'$(DesignTimeBuild)' != 'true'"
+    >
+        <PropertyGroup>
+            <_StarDepotDownloaderDir>$([MSBuild]::NormalizeDirectory('$(BaseIntermediateOutputPath)', 'stardepotdownloader'))</_StarDepotDownloaderDir>
+            <_StarDepotDownloaderZip>$(_StarDepotDownloaderDir)$(StarDepotDownloaderAssetName)</_StarDepotDownloaderZip>
+            <_StarDepotDownloaderExtractDir Condition="'$(StarDepotDownloaderLocalDirectory)' == ''"
+                >$([MSBuild]::NormalizeDirectory('$(_StarDepotDownloaderDir)', 'extracted', '$(StarDepotDownloaderVersion)', '$(StarDepotDownloaderAssetName)'))</_StarDepotDownloaderExtractDir>
+            <_StarDepotDownloaderExtractDir Condition="'$(StarDepotDownloaderLocalDirectory)' != ''"
+                >$([MSBuild]::NormalizeDirectory('$(StarDepotDownloaderLocalDirectory)'))</_StarDepotDownloaderExtractDir>
+            <_StarDepotDownloaderCopyBehavior
+                Condition="'$(StarDepotDownloaderLocalDirectory)' == ''"
+                >PreserveNewest</_StarDepotDownloaderCopyBehavior>
+            <_StarDepotDownloaderCopyBehavior
+                Condition="'$(StarDepotDownloaderLocalDirectory)' != ''"
+                >Always</_StarDepotDownloaderCopyBehavior>
+        </PropertyGroup>
+        <Error
+            Condition="'$(StarDepotDownloaderLocalDirectory)' != '' and !Exists('$(_StarDepotDownloaderExtractDir)StarDepotDownloader.exe')"
+            Text="指定的本地 StarDepotDownloader 目录缺少 StarDepotDownloader.exe：$(StarDepotDownloaderLocalDirectory)"
+        />
+        <DownloadFile
+            Condition="!Exists('$(_StarDepotDownloaderZip)') and '$(StarDepotDownloaderLocalDirectory)' == ''"
+            SourceUrl="$(StarDepotDownloaderDownloadBaseUrl)/$(StarDepotDownloaderVersion)/$(StarDepotDownloaderAssetName)"
+            DestinationFolder="$(_StarDepotDownloaderDir)"
+        />
+        <GetFileHash
+            Condition="!Exists('$(_StarDepotDownloaderExtractDir)StarDepotDownloader.exe') and '$(StarDepotDownloaderLocalDirectory)' == ''"
+            Files="$(_StarDepotDownloaderZip)"
+            Algorithm="SHA256"
+            HashEncoding="hex"
+        >
+            <Output TaskParameter="Items" ItemName="_StarDepotDownloaderHashes" />
+        </GetFileHash>
+        <PropertyGroup>
+            <_StarDepotDownloaderZipHash>@(_StarDepotDownloaderHashes->'%(FileHash)')</_StarDepotDownloaderZipHash>
+        </PropertyGroup>
+        <Error
+            Condition="'$(_StarDepotDownloaderZipHash)' != '' and '$(_StarDepotDownloaderZipHash)' != '$(StarDepotDownloaderAssetSha256)'"
+            Text="StarDepotDownloader 校验失败：期望 $(StarDepotDownloaderAssetSha256)，实际 $(_StarDepotDownloaderZipHash)。删除 $(_StarDepotDownloaderZip) 后重试。"
+        />
+        <Unzip
+            Condition="!Exists('$(_StarDepotDownloaderExtractDir)StarDepotDownloader.exe') and '$(StarDepotDownloaderLocalDirectory)' == ''"
+            SourceFiles="$(_StarDepotDownloaderZip)"
+            DestinationFolder="$(_StarDepotDownloaderExtractDir)"
+        />
+        <ItemGroup>
+            <_StarDepotDownloaderFiles
+                Include="$(_StarDepotDownloaderExtractDir)**\*"
+                Exclude="$(_StarDepotDownloaderExtractDir)**\*.pdb"
+            />
+        </ItemGroup>
+        <ItemGroup>
+            <Content
+                Include="@(_StarDepotDownloaderFiles)"
+                Link="Tools\StarDepotDownloader\%(RecursiveDir)%(Filename)%(Extension)"
+                CopyToOutputDirectory="$(_StarDepotDownloaderCopyBehavior)"
+            />
+        </ItemGroup>
+    </Target>
+</Project>

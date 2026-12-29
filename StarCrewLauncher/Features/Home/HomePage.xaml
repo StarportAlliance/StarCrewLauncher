@@ -1,0 +1,135 @@
+<Page
+    x:Class="StarCrewLauncher.Features.Home.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:i18n="using:StarCrewLauncher.Markup"
+    xmlns:local="using:StarCrewLauncher.Features.Home"
+    xmlns:models="using:StarCrewLauncher.Features.Instances.Models"
+>
+    <Page.Resources>
+        <ThemeShadow x:Key="HomeComponentShadow" />
+    </Page.Resources>
+    <Grid>
+        <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,32,32">
+            <Button
+                x:Name="LaunchButton"
+                Height="{x:Bind ViewModel.LaunchButtonHeight}"
+                Padding="{x:Bind local:HomePage.ToButtonPadding(ViewModel.LaunchButtonHorizontalPadding)}"
+                AutomationProperties.Name="{x:Bind ViewModel.LaunchButtonText, Mode=OneWay}"
+                Command="{x:Bind ViewModel.LaunchCommand}"
+                FontSize="{x:Bind ViewModel.LaunchButtonFontSize}"
+                Shadow="{StaticResource HomeComponentShadow}"
+                Style="{StaticResource AccentButtonStyle}"
+            >
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="{x:Bind ViewModel.LaunchButtonSpacing}"
+                >
+                    <FontIcon
+                        FontSize="{x:Bind ViewModel.LaunchButtonIconSize}"
+                        Glyph="{x:Bind ViewModel.LaunchButtonGlyph, Mode=OneWay}"
+                    />
+                    <TextBlock Text="{x:Bind ViewModel.LaunchButtonText, Mode=OneWay}" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <Grid Margin="32,32,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Border
+                x:Name="TitleMask"
+                Background="{ThemeResource SidebarPaneBrush}"
+                BorderBrush="{ThemeResource ButtonBorderBrushPointerOver}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Translation="0,0,32"
+                Visibility="Collapsed"
+            >
+                <Border.Shadow>
+                    <ThemeShadow />
+                </Border.Shadow>
+            </Border>
+            <DropDownButton
+                x:Name="InstanceSelectorButton"
+                AutomationProperties.Name="{x:Bind i18n:Loc.Get('Home_InstanceSelectorAutomationName')}"
+                Background="Transparent"
+                BorderThickness="0"
+                CornerRadius="8"
+            >
+                <TextBlock
+                    Style="{StaticResource TitleLargeTextBlockStyle}"
+                    Text="{x:Bind ViewModel.HeaderText, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis"
+                />
+                <DropDownButton.Flyout>
+                    <Flyout x:Name="InstanceFlyout" Placement="BottomEdgeAlignedLeft">
+                        <Grid>
+                            <ListView
+                                MaxWidth="420"
+                                MaxHeight="300"
+                                MinWidth="280"
+                                Margin="-10,-7.5"
+                                IsItemClickEnabled="True"
+                                ItemClick="OnInstanceItemClick"
+                                ItemsSource="{x:Bind ViewModel.Instances, Mode=OneWay}"
+                                SelectedItem="{x:Bind ViewModel.SelectedInstance, Mode=TwoWay}"
+                                Visibility="{x:Bind ViewModel.HasInstances, Mode=OneWay}"
+                            >
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="models:GameInstance">
+                                        <Grid Padding="0,7.5">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="10" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border
+                                                Width="36"
+                                                Height="36"
+                                                VerticalAlignment="Center"
+                                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                            >
+                                                <Border.Background>
+                                                    <ImageBrush ImageSource="{StaticResource AmongUsLogoImage}" />
+                                                </Border.Background>
+                                            </Border>
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                <TextBlock
+                                                    Style="{StaticResource BodyTextBlockStyle}"
+                                                    Text="{x:Bind Name}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    TextWrapping="NoWrap"
+                                                />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind GameVersionLabel}"
+                                                    Visibility="{x:Bind local:HomePage.GetTextVisibility(GameVersionLabel)}"
+                                                />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                            <StackPanel
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Spacing="8"
+                                Visibility="{x:Bind ViewModel.HasNoInstances, Mode=OneWay}"
+                            >
+                                <TextBlock
+                                    Style="{StaticResource BodyTextBlockStyle}"
+                                    Text="{x:Bind i18n:Loc.Get('Instances_EmptyHint')}"
+                                />
+                                <HyperlinkButton
+                                    HorizontalAlignment="Center"
+                                    Command="{x:Bind ViewModel.GoDownloadCommand}"
+                                    Content="{x:Bind i18n:Loc.Get('Instances_GoDownloadButton')}"
+                                />
+                            </StackPanel>
+                        </Grid>
+                    </Flyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
+        </Grid>
+    </Grid>
+</Page>

@@ -24,7 +24,7 @@ jobs:
         run: dotnet tool restore
 
       - name: 还原 NuGet 包
-        run: dotnet restore StarportAlliance.StarCrewLauncher.slnx
+        run: dotnet restore StarCrewLauncher.slnx
 
       - name: 注释检查
         run: pwsh -NoProfile -File check-comments.ps1
@@ -33,10 +33,10 @@ jobs:
         run: dotnet csharpier check .
 
       - name: 风格检查
-        run: dotnet format style StarportAlliance.StarCrewLauncher.slnx --verify-no-changes --no-restore
+        run: dotnet format style StarCrewLauncher.slnx --verify-no-changes --no-restore
 
       - name: 构建
-        run: dotnet build StarportAlliance.StarCrewLauncher.slnx -c Release --nologo --no-restore -p:TreatWarningsAsErrors=true
+        run: dotnet build StarCrewLauncher.slnx -c Release --nologo --no-restore -p:TreatWarningsAsErrors=true
       - name: 单元测试
         shell: pwsh
         run: |
@@ -46,4 +46,4 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: 依赖漏洞复核
-        run: dotnet list StarportAlliance.StarCrewLauncher.slnx package --vulnerable --include-transitive
+        run: dotnet list StarCrewLauncher.slnx package --vulnerable --include-transitive

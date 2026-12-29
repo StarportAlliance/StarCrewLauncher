@@ -28,7 +28,7 @@ dotnet husky install
 ## 架构与实现规范
 
 ```
-StarportAlliance.StarCrewLauncher/
+StarCrewLauncher/
 ├─ App.xaml(.cs)
 ├─ Composition/       # DI 分组注册
 ├─ Shared/            # 跨功能模型、设置、主题、基础服务与边界抽象
