@@ -122,15 +122,12 @@
             DestinationFolder="$(_StarDepotDownloaderExtractDir)"
         />
         <ItemGroup>
-            <_StarDepotDownloaderFiles
-                Include="$(_StarDepotDownloaderExtractDir)**\*"
-                Exclude="$(_StarDepotDownloaderExtractDir)**\*.pdb"
-            />
+            <_StarDepotDownloaderFiles Include="$(_StarDepotDownloaderExtractDir)StarDepotDownloader.exe;$(_StarDepotDownloaderExtractDir)LICENSE" />
         </ItemGroup>
         <ItemGroup>
             <Content
                 Include="@(_StarDepotDownloaderFiles)"
-                Link="Tools\StarDepotDownloader\%(RecursiveDir)%(Filename)%(Extension)"
+                Link="Tools\StarDepotDownloader\%(Filename)%(Extension)"
                 CopyToOutputDirectory="$(_StarDepotDownloaderCopyBehavior)"
             />
         </ItemGroup>
