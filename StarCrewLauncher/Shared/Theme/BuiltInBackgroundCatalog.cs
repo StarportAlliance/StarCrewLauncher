@@ -12,7 +12,7 @@ internal static class BuiltInBackgroundCatalog
         new(
             "ImpostorMonth",
             "Appearance_BackgroundImageImpostorMonth",
-            "ms-appx:///Assets/BuiltinBackground/ImpostorMonth.webp"
+            "ms-appx:///Assets/BuiltinBackground/ImpostorMonth.png"
         ),
     ];
 

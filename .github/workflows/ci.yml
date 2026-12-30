@@ -45,5 +45,11 @@ jobs:
           & "tests/StarCrewLauncher.Tests/bin/x64/Release/net10.0-windows10.0.26100.0/StarCrewLauncher.Tests.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: NativeAOT 发布验证
+        shell: pwsh
+        run: |
+          dotnet publish StarCrewLauncher/StarCrewLauncher.csproj -c Release --nologo -r win-x64 --self-contained -p:Platform=x64 -p:IncludePublishItemsOutputGroup=true -p:PublishAppxPackage=true -p:AppxBundle=Never -p:AppxPackageSigningEnabled=false -p:AppxPackageDir="$env:RUNNER_TEMP\scl-msix"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: 依赖漏洞复核
         run: dotnet list StarCrewLauncher.slnx package --vulnerable --include-transitive

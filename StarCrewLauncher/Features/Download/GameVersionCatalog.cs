@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using StarCrewLauncher;
 using StarCrewLauncher.Features.Download.Models;
 using StarCrewLauncher.Shared.Services;
@@ -13,12 +14,6 @@ internal sealed class GameVersionCatalog
     private const string CacheFileName = "versions.jsonc";
 
     private static readonly Uri CatalogUri = new(CatalogUrl, UriKind.Absolute);
-
-    private static readonly JsonSerializerOptions Options = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        ReadCommentHandling = JsonCommentHandling.Skip,
-    };
 
     private readonly NetworkHttpClientFactory _clients;
     private readonly string _cacheDirectory;
@@ -175,7 +170,10 @@ internal sealed class GameVersionCatalog
 
         try
         {
-            return JsonSerializer.Deserialize<VersionCatalog>(json, Options);
+            return JsonSerializer.Deserialize(
+                json,
+                VersionCatalogJsonContext.Default.VersionCatalog
+            );
         }
         catch (JsonException)
         {
@@ -183,3 +181,10 @@ internal sealed class GameVersionCatalog
         }
     }
 }
+
+[JsonSourceGenerationOptions(
+    PropertyNameCaseInsensitive = true,
+    ReadCommentHandling = JsonCommentHandling.Skip
+)]
+[JsonSerializable(typeof(VersionCatalog))]
+internal sealed partial class VersionCatalogJsonContext : JsonSerializerContext;

@@ -19,7 +19,7 @@ internal sealed partial class AppearancePage : Page
 
     internal AppearanceViewModel? ViewModel { get; private set; }
 
-    public IReadOnlyList<object> BackgroundImageCards { get; private set; } = [];
+    public List<BackgroundCardViewModel> BackgroundImageCards { get; private set; } = new();
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -28,7 +28,10 @@ internal sealed partial class AppearancePage : Page
         if (ViewModel is not null)
         {
             _customCard = new BackgroundCardViewModel(ViewModel);
-            BackgroundImageCards = [.. ViewModel.BuiltInBackgrounds, _customCard];
+            BackgroundImageCards = new List<BackgroundCardViewModel>(ViewModel.BuiltInBackgrounds)
+            {
+                _customCard,
+            };
         }
 
         Bindings.Update();

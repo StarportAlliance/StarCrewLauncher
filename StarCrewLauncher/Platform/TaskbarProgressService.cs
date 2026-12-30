@@ -81,33 +81,13 @@ internal sealed class TaskbarProgressService : IDisposable
 
     private static ITaskbarList3 CreateTaskbar()
     {
-        ITaskbarList3 taskbar = (ITaskbarList3)new TaskbarList();
-        try
-        {
-            taskbar.HrInit();
-            return taskbar;
-        }
-        catch
-        {
-            if (Marshal.IsComObject(taskbar))
-            {
-                Marshal.FinalReleaseComObject(taskbar);
-            }
-            throw;
-        }
+        ITaskbarList3 taskbar = TaskbarList.CreateInstance<ITaskbarList3>();
+        taskbar.HrInit();
+        return taskbar;
     }
 
     private void ReleaseTaskbar()
     {
-        if (_taskbar is not { } taskbar)
-        {
-            return;
-        }
-
         _taskbar = null;
-        if (Marshal.IsComObject(taskbar))
-        {
-            Marshal.FinalReleaseComObject(taskbar);
-        }
     }
 }

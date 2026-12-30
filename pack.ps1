@@ -40,7 +40,7 @@ $appPackagesDir = Join-Path $publishDir "AppPackages"
 dotnet publish "StarCrewLauncher\StarCrewLauncher.csproj" `
     -c Release --nologo -r win-x64 --self-contained -p:Platform=x64 -p:Version=$appxVersion `
     -p:SclAppxManifestPath="$manifestPath" `
-    -p:PublishAppxPackage=true -p:AppxBundle=Never `
+    -p:PublishAppxPackage=true -p:IncludePublishItemsOutputGroup=true -p:AppxBundle=Never `
     -p:AppxPackageSigningEnabled=true -p:PackageCertificateKeyFile="$certPath" `
     -p:AppxPackageDir="$appPackagesDir"
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish 失败。" }

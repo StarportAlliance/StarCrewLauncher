@@ -20,7 +20,7 @@
         <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
         <PackageVersion Include="Microsoft.Windows.CsWin32" Version="0.3.382" />
         <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.9457" />
-        <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+        <PackageVersion Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
         <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
         <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
         <PackageVersion Include="TUnit" Version="1.96.0" />

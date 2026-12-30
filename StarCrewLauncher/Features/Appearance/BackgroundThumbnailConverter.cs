@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace StarCrewLauncher.Features.Appearance;
 
-internal sealed class BackgroundThumbnailConverter : IValueConverter
+internal sealed partial class BackgroundThumbnailConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {

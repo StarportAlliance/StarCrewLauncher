@@ -4,7 +4,7 @@ using StarCrewLauncher.Shared.Theme;
 
 namespace StarCrewLauncher.Features.Appearance;
 
-internal sealed class HexColorConverter : IValueConverter
+internal sealed partial class HexColorConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {

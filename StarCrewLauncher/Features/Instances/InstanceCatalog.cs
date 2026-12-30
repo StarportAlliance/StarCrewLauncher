@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
 using StarCrewLauncher.Features.Instances.Models;
@@ -254,7 +255,10 @@ internal sealed class InstanceCatalog
         command.Parameters.AddWithValue("$isFavorite", instance.IsFavorite ? 1 : 0);
         command.Parameters.AddWithValue(
             "$customTags",
-            JsonSerializer.Serialize(instance.CustomTags)
+            JsonSerializer.Serialize(
+                instance.CustomTags,
+                CustomTagsJsonContext.Default.IReadOnlyListString
+            )
         );
         command.ExecuteNonQuery();
     }
@@ -267,13 +271,16 @@ internal sealed class InstanceCatalog
         using SqliteConnection connection = OpenConnection();
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText = "UPDATE instances SET custom_tags = $customTags WHERE id = $id;";
-        command.Parameters.AddWithValue("$customTags", JsonSerializer.Serialize(customTags));
+        command.Parameters.AddWithValue(
+            "$customTags",
+            JsonSerializer.Serialize(customTags, CustomTagsJsonContext.Default.IReadOnlyListString)
+        );
         command.Parameters.AddWithValue("$id", InstanceLayout.FormatId(instance.Id));
         command.ExecuteNonQuery();
         _logger.LogInformation(
             "实例 {Name} 的自定义标签已更新为 {CustomTags}",
             instance.Name,
-            JsonSerializer.Serialize(customTags)
+            JsonSerializer.Serialize(customTags, CustomTagsJsonContext.Default.IReadOnlyListString)
         );
     }
 
@@ -286,7 +293,10 @@ internal sealed class InstanceCatalog
 
         try
         {
-            List<string?>? parsed = JsonSerializer.Deserialize<List<string?>>(raw);
+            List<string?>? parsed = JsonSerializer.Deserialize(
+                raw,
+                CustomTagsJsonContext.Default.ListString
+            );
             return parsed is null
                 ? []
                 : parsed
@@ -441,3 +451,8 @@ internal sealed class InstanceCatalog
         return command.ExecuteScalar();
     }
 }
+
+[JsonSourceGenerationOptions(WriteIndented = false)]
+[JsonSerializable(typeof(IReadOnlyList<string>))]
+[JsonSerializable(typeof(List<string?>))]
+internal sealed partial class CustomTagsJsonContext : JsonSerializerContext;

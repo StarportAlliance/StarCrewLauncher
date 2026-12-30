@@ -58,6 +58,9 @@ Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)"
 
 ### 打包 MSIX
 
+StarCrewLauncher 为了优化占用空间启用了 NativeAOT，因而若要进行打包您还需要额外安装 MSVC 生成工具，您可以在 Visual Studio Installer 中的单个组件类别中找到它，其被称为 `适用于 x64/x86 的 MSVC 生成工具(最新版)`。\
+您也可以不依赖 VSI 安装它，例如通过 winget。有关更多信息，请参见 [Microsoft Learn](https://learn.microsoft.com/zh-cn/cpp/overview/acquire-msvc?view=msvc-180#install-msvc-by-using-winget)。
+
 在您完成了上述工作后，您应该可以直接通过 pack.bat 打包 MSIX 包了。\
 用法很简单：`.\pack.bat <版本号> [可选的自定义证书路径]`。\
 如果一切正常，您应该可以在当前目录下的 `Releases\win-x64` 目录下找到打包好的 MSIX 包以及 App Installer 包。

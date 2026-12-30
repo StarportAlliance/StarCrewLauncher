@@ -69,19 +69,18 @@ internal sealed partial class DownloadPageViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(FilteredItems))]
     public partial string? SearchText { get; set; }
 
-    public IReadOnlyList<VersionItemViewModel> FilteredItems =>
-        [
-            .. Items
-                .Where(v =>
-                    string.IsNullOrWhiteSpace(SearchText)
-                    || v.VersionLabel.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
-                )
-                .Select(v => new VersionItemViewModel(
-                    v,
-                    FormatPublishedText(v),
-                    _strings.GetString("Common_Install")
-                )),
-        ];
+    public List<VersionItemViewModel> FilteredItems =>
+        Items
+            .Where(v =>
+                string.IsNullOrWhiteSpace(SearchText)
+                || v.VersionLabel.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
+            )
+            .Select(v => new VersionItemViewModel(
+                v,
+                FormatPublishedText(v),
+                _strings.GetString("Common_Install")
+            ))
+            .ToList();
 
     private string FormatPublishedText(GameVersionEntry version)
     {
