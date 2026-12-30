@@ -2,18 +2,11 @@
 
 纯 AI 维护项目。本文件是 AI Agent 与人类维护者的共同约定，改代码前先读。
 
-## 新克隆后手动操作（仅一次）
-
-```powershell
-dotnet tool restore
-dotnet husky install
-```
-
 ## 一键入口
 
 | 入口         | 用途         |
 | ------------ | ------------ |
-| `check.bat`  | 本地全部门禁（含架构分析器与单元测试） |
+| `check.bat`  | 本地全部门禁 |
 | `format.bat` | 格式化代码   |
 | `pack.bat`   | 打包 MSIX    |
 
