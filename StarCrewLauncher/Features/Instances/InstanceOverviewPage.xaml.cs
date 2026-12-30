@@ -182,20 +182,17 @@ internal sealed partial class InstanceOverviewPage : Page
             value => ViewModel.ValidateCustomTag(value),
             ViewModel.DescribeCustomTagIssue
         );
-        ContentDialog dialog = ContentDialogFactory.Create(
-            XamlRoot,
-            d =>
-            {
-                d.Title = _strings.GetString("Instances_CustomTagAddTitle");
-                d.Content = content;
-                d.PrimaryButtonText = _strings.GetString("Common_Add");
-                d.CloseButtonText = _strings.GetString("Common_Cancel");
-                d.DefaultButton = ContentDialogButton.Primary;
-                d.IsPrimaryButtonEnabled = content.CanSubmit;
-                content.SaveAvailabilityChanged += (_, canSubmit) =>
-                    d.IsPrimaryButtonEnabled = canSubmit;
-            }
-        );
+        ContentDialog dialog = ContentDialogFactory.Create(XamlRoot, d =>
+        {
+            d.Title = _strings.GetString("Instances_CustomTagAddTitle");
+            d.Content = content;
+            d.PrimaryButtonText = _strings.GetString("Common_Add");
+            d.CloseButtonText = _strings.GetString("Common_Cancel");
+            d.DefaultButton = ContentDialogButton.Primary;
+            d.IsPrimaryButtonEnabled = content.CanSubmit;
+            content.SaveAvailabilityChanged += (_, canSubmit) =>
+                d.IsPrimaryButtonEnabled = canSubmit;
+        });
         if (await dialog.ShowAsync() != ContentDialogResult.Primary)
         {
             return;
@@ -216,23 +213,19 @@ internal sealed partial class InstanceOverviewPage : Page
             value => ViewModel.ValidateCustomTag(value, currentTag),
             ViewModel.DescribeCustomTagIssue
         );
-        ContentDialog dialog = ContentDialogFactory.Create(
-            XamlRoot,
-            d =>
-            {
-                d.Title = _strings.GetString("Instances_CustomTagEditTitle");
-                d.Content = content;
-                d.PrimaryButtonText = _strings.GetString("Common_Save");
-                d.SecondaryButtonText = _strings.GetString("Common_Delete");
-                d.SecondaryButtonStyle = (Style)
-                    Application.Current.Resources["CriticalButtonStyle"];
-                d.CloseButtonText = _strings.GetString("Common_Cancel");
-                d.DefaultButton = ContentDialogButton.Primary;
-                d.IsPrimaryButtonEnabled = content.CanSubmit;
-                content.SaveAvailabilityChanged += (_, canSubmit) =>
-                    d.IsPrimaryButtonEnabled = canSubmit;
-            }
-        );
+        ContentDialog dialog = ContentDialogFactory.Create(XamlRoot, d =>
+        {
+            d.Title = _strings.GetString("Instances_CustomTagEditTitle");
+            d.Content = content;
+            d.PrimaryButtonText = _strings.GetString("Common_Save");
+            d.SecondaryButtonText = _strings.GetString("Common_Delete");
+            d.SecondaryButtonStyle = (Style)Application.Current.Resources["CriticalButtonStyle"];
+            d.CloseButtonText = _strings.GetString("Common_Cancel");
+            d.DefaultButton = ContentDialogButton.Primary;
+            d.IsPrimaryButtonEnabled = content.CanSubmit;
+            content.SaveAvailabilityChanged += (_, canSubmit) =>
+                d.IsPrimaryButtonEnabled = canSubmit;
+        });
 
         ContentDialogResult result = await dialog.ShowAsync();
         if (result == ContentDialogResult.Primary)

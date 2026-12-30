@@ -448,8 +448,7 @@ internal sealed class SddClient
 
     private static string FailureText(ExecutableOutcome outcome)
     {
-        string? line =
-            outcome.ErrorLines.FirstOrDefault(l => !string.IsNullOrWhiteSpace(l))
+        string? line = outcome.ErrorLines.FirstOrDefault(l => !string.IsNullOrWhiteSpace(l))
             ?? outcome.OutputLines.LastOrDefault(l => !string.IsNullOrWhiteSpace(l));
         return line ?? $"StarDepotDownloader 退出码 {outcome.ExitCode}";
     }

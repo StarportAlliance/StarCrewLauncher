@@ -541,8 +541,7 @@ public sealed class ArchitectureRulesAnalyzer : DiagnosticAnalyzer
                     location = Location.Create(path, span, text.Lines.GetLinePositionSpan(span));
                 }
 
-                string name =
-                    frame.Attribute("Name")?.Value
+                string name = frame.Attribute("Name")?.Value
                     ?? frame.Attribute("{http://schemas.microsoft.com/winfx/2006/xaml}Name")?.Value
                     ?? "(未命名 Frame)";
                 context.ReportDiagnostic(Diagnostic.Create(RuleFrameClip, location, name));

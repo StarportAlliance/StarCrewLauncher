@@ -190,19 +190,12 @@ internal sealed partial class DownloadInstallPage : Page
         Grid.SetColumn(eta, 1);
         DownloadProgressFooter footer = new(_strings, _byteFormatter);
         footer.Root.Opacity = 0;
-        ContentDialog progressDialog = ContentDialogFactory.Create(
-            XamlRoot,
-            d =>
-            {
-                d.Title = _strings.Format("Install_DialogTitleFormat", entry.VersionLabel);
-                d.Content = new StackPanel
-                {
-                    Spacing = 8,
-                    Children = { statusRow, bar, footer.Root },
-                };
-                d.CloseButtonText = _strings.GetString("Common_Cancel");
-            }
-        );
+        ContentDialog progressDialog = ContentDialogFactory.Create(XamlRoot, d =>
+        {
+            d.Title = _strings.Format("Install_DialogTitleFormat", entry.VersionLabel);
+            d.Content = new StackPanel { Spacing = 8, Children = { statusRow, bar, footer.Root } };
+            d.CloseButtonText = _strings.GetString("Common_Cancel");
+        });
 
         using CancellationTokenSource cts = new();
         bool progressActive = true;
@@ -284,17 +277,14 @@ internal sealed partial class DownloadInstallPage : Page
     private async Task ShowLoginRequiredAsync()
     {
         ViewModel?.CancelSessionCheck();
-        ContentDialog dialog = ContentDialogFactory.Create(
-            XamlRoot,
-            d =>
-            {
-                d.Title = _strings.GetString("DownloadBase_LoginHintTitle");
-                d.Content = _strings.GetString("Download_LoginRequired");
-                d.PrimaryButtonText = _strings.GetString("DownloadBase_GoLogin");
-                d.CloseButtonText = _strings.GetString("DownloadBase_Later");
-                d.DefaultButton = ContentDialogButton.Primary;
-            }
-        );
+        ContentDialog dialog = ContentDialogFactory.Create(XamlRoot, d =>
+        {
+            d.Title = _strings.GetString("DownloadBase_LoginHintTitle");
+            d.Content = _strings.GetString("Download_LoginRequired");
+            d.PrimaryButtonText = _strings.GetString("DownloadBase_GoLogin");
+            d.CloseButtonText = _strings.GetString("DownloadBase_Later");
+            d.DefaultButton = ContentDialogButton.Primary;
+        });
 
         if (await dialog.ShowAsync() != ContentDialogResult.Primary)
         {

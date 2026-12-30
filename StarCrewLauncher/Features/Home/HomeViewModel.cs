@@ -46,10 +46,9 @@ internal sealed partial class HomeViewModel : ObservableObject
         _themeSettings = themeSettings;
 
         Instances = _instances.Load();
-        SelectedInstance =
-            Instances.FirstOrDefault(i =>
-                Guid.TryParse(_settings.LastInstanceId, out Guid lastId) && i.Id == lastId
-            ) ?? (Instances.Count > 0 ? Instances[0] : null);
+        SelectedInstance = Instances.FirstOrDefault(i =>
+            Guid.TryParse(_settings.LastInstanceId, out Guid lastId) && i.Id == lastId
+        ) ?? (Instances.Count > 0 ? Instances[0] : null);
     }
 
     [ObservableProperty]

@@ -72,15 +72,10 @@ internal sealed partial class AppearanceViewModel : ObservableObject
                 SelectBuiltInBackground
             )),
         ];
-        _selectedFontOption =
-            options.Find(option =>
-                option.FamilyName is { } family
-                && string.Equals(
-                    family,
-                    themeSettings.DisplayFont,
-                    StringComparison.OrdinalIgnoreCase
-                )
-            ) ?? _defaultFont;
+        _selectedFontOption = options.Find(option =>
+            option.FamilyName is { } family
+            && string.Equals(family, themeSettings.DisplayFont, StringComparison.OrdinalIgnoreCase)
+        ) ?? _defaultFont;
         UpdateBuiltInBackgroundSelection();
     }
 

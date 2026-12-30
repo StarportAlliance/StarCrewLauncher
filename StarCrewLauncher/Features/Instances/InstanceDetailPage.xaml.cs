@@ -119,20 +119,17 @@ internal sealed partial class InstanceDetailPage : Page
         }
 
         RenameInstanceDialogContent content = new(instance.Name, ViewModel.ValidateRename);
-        ContentDialog dialog = ContentDialogFactory.Create(
-            XamlRoot,
-            d =>
-            {
-                d.Title = _strings.GetString("Instances_RenameTitle");
-                d.Content = content;
-                d.PrimaryButtonText = _strings.GetString("Common_Save");
-                d.CloseButtonText = _strings.GetString("Common_Cancel");
-                d.DefaultButton = ContentDialogButton.Primary;
-                d.IsPrimaryButtonEnabled = content.CanSubmit;
-                content.SaveAvailabilityChanged += (_, canSubmit) =>
-                    d.IsPrimaryButtonEnabled = canSubmit;
-            }
-        );
+        ContentDialog dialog = ContentDialogFactory.Create(XamlRoot, d =>
+        {
+            d.Title = _strings.GetString("Instances_RenameTitle");
+            d.Content = content;
+            d.PrimaryButtonText = _strings.GetString("Common_Save");
+            d.CloseButtonText = _strings.GetString("Common_Cancel");
+            d.DefaultButton = ContentDialogButton.Primary;
+            d.IsPrimaryButtonEnabled = content.CanSubmit;
+            content.SaveAvailabilityChanged += (_, canSubmit) =>
+                d.IsPrimaryButtonEnabled = canSubmit;
+        });
         if (await dialog.ShowAsync() != ContentDialogResult.Primary)
         {
             return;
@@ -151,22 +148,19 @@ internal sealed partial class InstanceDetailPage : Page
             return;
         }
 
-        ContentDialog dialog = ContentDialogFactory.Create(
-            XamlRoot,
-            d =>
+        ContentDialog dialog = ContentDialogFactory.Create(XamlRoot, d =>
+        {
+            d.Title = _strings.GetString("Instances_DeleteTitle");
+            d.Content = new TextBlock
             {
-                d.Title = _strings.GetString("Instances_DeleteTitle");
-                d.Content = new TextBlock
-                {
-                    Text = _strings.Format("Instances_DeleteConfirmFormat", instance.Name),
-                    TextWrapping = TextWrapping.Wrap,
-                    IsTabStop = true,
-                };
-                d.PrimaryButtonText = _strings.GetString("Common_Delete");
-                d.CloseButtonText = _strings.GetString("Common_Cancel");
-                ContentDialogFactory.ConfigureDestructive(d);
-            }
-        );
+                Text = _strings.Format("Instances_DeleteConfirmFormat", instance.Name),
+                TextWrapping = TextWrapping.Wrap,
+                IsTabStop = true,
+            };
+            d.PrimaryButtonText = _strings.GetString("Common_Delete");
+            d.CloseButtonText = _strings.GetString("Common_Cancel");
+            ContentDialogFactory.ConfigureDestructive(d);
+        });
         if (await dialog.ShowAsync() != ContentDialogResult.Primary)
         {
             return;

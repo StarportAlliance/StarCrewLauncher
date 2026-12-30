@@ -176,8 +176,7 @@ internal sealed partial class InstancesViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(instance);
         Reload();
-        SelectedItem =
-            Items.FirstOrDefault(item => item.Instance.Id == instance.Id)
+        SelectedItem = Items.FirstOrDefault(item => item.Instance.Id == instance.Id)
             ?? new InstanceItemViewModel(instance, _strings);
     }
 
@@ -357,8 +356,7 @@ internal sealed partial class InstancesViewModel : ObservableObject
 
         Reload();
         GameInstance renamed = instance with { Name = candidate };
-        SelectedItem =
-            Items.FirstOrDefault(item => item.Instance.Id == instance.Id)
+        SelectedItem = Items.FirstOrDefault(item => item.Instance.Id == instance.Id)
             ?? new InstanceItemViewModel(renamed, _strings);
         _notifications.Notify(
             _strings.Format("Instances_RenamedFormat", candidate),

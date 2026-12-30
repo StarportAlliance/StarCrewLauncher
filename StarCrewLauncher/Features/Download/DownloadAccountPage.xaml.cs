@@ -157,15 +157,12 @@ internal sealed partial class DownloadAccountPage : Page
         panel.Children.Add(status);
         panel.Children.Add(qrContainer);
 
-        ContentDialog dialog = ContentDialogFactory.Create(
-            XamlRoot,
-            d =>
-            {
-                d.Title = _strings.GetString("Account_QrLoginTitle");
-                d.Content = panel;
-                d.CloseButtonText = _strings.GetString("Common_Cancel");
-            }
-        );
+        ContentDialog dialog = ContentDialogFactory.Create(XamlRoot, d =>
+        {
+            d.Title = _strings.GetString("Account_QrLoginTitle");
+            d.Content = panel;
+            d.CloseButtonText = _strings.GetString("Common_Cancel");
+        });
 
         IProgress<SddQrCode> reporter = new Progress<SddQrCode>(code =>
         {
@@ -197,8 +194,8 @@ internal sealed partial class DownloadAccountPage : Page
             }
             else
             {
-                status.Text =
-                    outcome.ErrorMessage ?? _strings.GetString("Account_LoginFailedRetry");
+                status.Text = outcome.ErrorMessage
+                    ?? _strings.GetString("Account_LoginFailedRetry");
                 await Task.Delay(1200);
             }
         }

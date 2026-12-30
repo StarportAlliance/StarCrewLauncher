@@ -537,16 +537,11 @@ internal sealed class ThemeSettings
                 throw new ArgumentException("内置背景图标识不能为空。", nameof(value));
             }
 
-            normalized =
-                BuiltInBackgroundCatalog
-                    .All.FirstOrDefault(background =>
-                        string.Equals(
-                            background.Id,
-                            value.Trim(),
-                            StringComparison.OrdinalIgnoreCase
-                        )
-                    )
-                    ?.Id
+            normalized = BuiltInBackgroundCatalog
+                .All.FirstOrDefault(background =>
+                    string.Equals(background.Id, value.Trim(), StringComparison.OrdinalIgnoreCase)
+                )
+                ?.Id
                 ?? throw new ArgumentException("未知的内置背景图标识。", nameof(value));
 
             if (normalized == BuiltInBackgroundCatalog.Default.Id)

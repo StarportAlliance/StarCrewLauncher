@@ -64,17 +64,14 @@ internal sealed partial class AboutPage : Page
             return;
         }
 
-        ContentDialog confirm = ContentDialogFactory.Create(
-            XamlRoot,
-            d =>
-            {
-                d.Title = _strings.GetString("About_UpdateAvailableTitle");
-                d.Content = _strings.Format("About_UpdateAvailableContentFormat", version);
-                d.PrimaryButtonText = _strings.GetString("Common_Install");
-                d.CloseButtonText = _strings.GetString("Common_Later");
-                d.DefaultButton = ContentDialogButton.Primary;
-            }
-        );
+        ContentDialog confirm = ContentDialogFactory.Create(XamlRoot, d =>
+        {
+            d.Title = _strings.GetString("About_UpdateAvailableTitle");
+            d.Content = _strings.Format("About_UpdateAvailableContentFormat", version);
+            d.PrimaryButtonText = _strings.GetString("Common_Install");
+            d.CloseButtonText = _strings.GetString("Common_Later");
+            d.DefaultButton = ContentDialogButton.Primary;
+        });
         if (await confirm.ShowAsync() != ContentDialogResult.Primary)
         {
             return;

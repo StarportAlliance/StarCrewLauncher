@@ -29,9 +29,8 @@ internal sealed class TaskbarProgressService : IDisposable
             return;
         }
 
-        TryUpdate(
-            TBPFLAG.TBPF_INDETERMINATE,
-            taskbar => taskbar.SetProgressState(new HWND(_windowHandle), TBPFLAG.TBPF_INDETERMINATE)
+        TryUpdate(TBPFLAG.TBPF_INDETERMINATE, taskbar =>
+            taskbar.SetProgressState(new HWND(_windowHandle), TBPFLAG.TBPF_INDETERMINATE)
         );
     }
 
@@ -40,25 +39,21 @@ internal sealed class TaskbarProgressService : IDisposable
         ulong completed = (ulong)
             Math.Round(Math.Clamp(percent, 0, 100) * (Scale / 100), MidpointRounding.AwayFromZero);
         bool stateChanged = _state != TBPFLAG.TBPF_NORMAL;
-        TryUpdate(
-            TBPFLAG.TBPF_NORMAL,
-            taskbar =>
+        TryUpdate(TBPFLAG.TBPF_NORMAL, taskbar =>
+        {
+            HWND hwnd = new(_windowHandle);
+            taskbar.SetProgressValue(hwnd, completed, Scale);
+            if (stateChanged)
             {
-                HWND hwnd = new(_windowHandle);
-                taskbar.SetProgressValue(hwnd, completed, Scale);
-                if (stateChanged)
-                {
-                    taskbar.SetProgressState(hwnd, TBPFLAG.TBPF_NORMAL);
-                }
+                taskbar.SetProgressState(hwnd, TBPFLAG.TBPF_NORMAL);
             }
-        );
+        });
     }
 
     public void Clear()
     {
-        TryUpdate(
-            TBPFLAG.TBPF_NOPROGRESS,
-            taskbar => taskbar.SetProgressState(new HWND(_windowHandle), TBPFLAG.TBPF_NOPROGRESS)
+        TryUpdate(TBPFLAG.TBPF_NOPROGRESS, taskbar =>
+            taskbar.SetProgressState(new HWND(_windowHandle), TBPFLAG.TBPF_NOPROGRESS)
         );
     }
 
