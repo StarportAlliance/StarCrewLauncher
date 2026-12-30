@@ -520,7 +520,7 @@
                     Description="{x:Bind i18n:Loc.Get('Appearance_SidebarTunedAcrylicCardDescription')}"
                 >
                     <controls:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xF4A5;" />
+                        <FontIcon Glyph="&#xE794;" />
                     </controls:SettingsCard.HeaderIcon>
                     <ToggleSwitch
                         IsOn="{x:Bind ViewModel.SidebarTunedAcrylic, Mode=TwoWay}"
