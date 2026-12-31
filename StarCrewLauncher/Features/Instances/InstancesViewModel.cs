@@ -393,7 +393,9 @@ internal sealed partial class InstancesViewModel : ObservableObject
             return false;
         }
 
-        return ApplyCustomTags([.. instance.CustomTags, CustomTagRules.Normalize(value)]);
+        List<string> updated = [.. instance.CustomTags];
+        updated.Add(CustomTagRules.Normalize(value));
+        return ApplyCustomTags(updated);
     }
 
     public bool ConfirmEditCustomTag(string currentTag, string value)

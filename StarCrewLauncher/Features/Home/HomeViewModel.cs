@@ -152,7 +152,7 @@ internal sealed partial class HomeViewModel : ObservableObject
         }
 
         GameInstance updated = instance with { LastLaunchedAt = DateTimeOffset.UtcNow };
-        Instances = [.. Instances.Select(i => i.Id == instance.Id ? updated : i)];
+        Instances = Instances.Select(i => i.Id == instance.Id ? updated : i).ToList();
         SelectedInstance = updated;
     }
 }
