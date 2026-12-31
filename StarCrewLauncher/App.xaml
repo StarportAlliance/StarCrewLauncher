@@ -11,13 +11,13 @@
             </ResourceDictionary.MergedDictionaries>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <winui:Color x:Key="SystemAccentColor">#1A83CB</winui:Color>
-                    <winui:Color x:Key="SystemAccentColorLight1">#1C8DDA</winui:Color>
-                    <winui:Color x:Key="SystemAccentColorLight2">#1E96E8</winui:Color>
-                    <winui:Color x:Key="SystemAccentColorLight3">#4BAFEE</winui:Color>
-                    <winui:Color x:Key="SystemAccentColorDark1">#1771AE</winui:Color>
-                    <winui:Color x:Key="SystemAccentColorDark2">#115380</winui:Color>
-                    <winui:Color x:Key="SystemAccentColorDark3">#0B3551</winui:Color>
+                    <winui:Color x:Key="SystemAccentColor">#1482FF</winui:Color>
+                    <winui:Color x:Key="SystemAccentColorLight1">#479DFF</winui:Color>
+                    <winui:Color x:Key="SystemAccentColorLight2">#7AB8FF</winui:Color>
+                    <winui:Color x:Key="SystemAccentColorLight3">#ADD3FF</winui:Color>
+                    <winui:Color x:Key="SystemAccentColorDark1">#0069E0</winui:Color>
+                    <winui:Color x:Key="SystemAccentColorDark2">#0051AD</winui:Color>
+                    <winui:Color x:Key="SystemAccentColorDark3">#00397A</winui:Color>
                     <SolidColorBrush x:Key="LauncherSolidBackgroundBrush" Color="#F3F3F3" />
                     <SolidColorBrush x:Key="DeleteButtonBackground" Color="#BFCC0000" />
                     <SolidColorBrush x:Key="DeleteButtonBorder" Color="#BFCC0000" />

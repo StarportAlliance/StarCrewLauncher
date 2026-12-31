@@ -16,7 +16,7 @@ internal readonly record struct AccentRgb(byte R, byte G, byte B);
 
 internal static class AccentPalette
 {
-    internal const string DefaultLight = "#1A83CB";
+    internal const string DefaultLight = "#1482FF";
     internal const string DefaultDark = "#8ED1FF";
 
     private const double MinLightness = 0.04;
