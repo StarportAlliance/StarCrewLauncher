@@ -533,7 +533,7 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
     <value>法律声明</value>
   </data>
   <data name="About_LicenseCard" xml:space="preserve">
-    <value>© 2026 StarportAlliance</value>
+    <value>© 2026-2027 StarportAlliance</value>
   </data>
   <data name="About_LicenseCardDescription" xml:space="preserve">
     <value>StarCrewLauncher 以 AGPL-3.0 开源发布</value>
