@@ -30,7 +30,19 @@ internal static class ContentDialogFactory
 
     public static void ConfigureDestructive(ContentDialog dialog)
     {
-        dialog.PrimaryButtonStyle = (Style)Application.Current.Resources["CriticalButtonStyle"];
+        ResourceDictionary appResources = Application.Current.Resources;
+        dialog.PrimaryButtonStyle = (Style)appResources["AccentButtonStyle"];
+        dialog.Resources["AccentButtonBackground"] = appResources["CriticalButtonBackgroundBrush"];
+        dialog.Resources["AccentButtonBackgroundPointerOver"] = appResources[
+            "CriticalButtonBackgroundPointerOverBrush"
+        ];
+        dialog.Resources["AccentButtonBackgroundPressed"] = appResources[
+            "CriticalButtonBackgroundPressedBrush"
+        ];
+        object whiteForeground = appResources["CriticalButtonForegroundBrush"];
+        dialog.Resources["AccentButtonForeground"] = whiteForeground;
+        dialog.Resources["AccentButtonForegroundPointerOver"] = whiteForeground;
+        dialog.Resources["AccentButtonForegroundPressed"] = whiteForeground;
         dialog.PreviewKeyDown += (_, args) =>
         {
             if (
