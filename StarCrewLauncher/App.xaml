@@ -19,8 +19,6 @@
                     <winui:Color x:Key="SystemAccentColorDark2">#0051AD</winui:Color>
                     <winui:Color x:Key="SystemAccentColorDark3">#00397A</winui:Color>
                     <SolidColorBrush x:Key="LauncherSolidBackgroundBrush" Color="#F3F3F3" />
-                    <SolidColorBrush x:Key="DeleteButtonBackground" Color="#BFCC0000" />
-                    <SolidColorBrush x:Key="DeleteButtonBorder" Color="#BFCC0000" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <winui:Color x:Key="SystemAccentColor">#8ED1FF</winui:Color>
@@ -31,8 +29,6 @@
                     <winui:Color x:Key="SystemAccentColorDark2">#6CADD9</winui:Color>
                     <winui:Color x:Key="SystemAccentColorDark3">#598FB3</winui:Color>
                     <SolidColorBrush x:Key="LauncherSolidBackgroundBrush" Color="#202020" />
-                    <SolidColorBrush x:Key="DeleteButtonBackground" Color="#3FFF0000" />
-                    <SolidColorBrush x:Key="DeleteButtonBorder" Color="#59FF0000" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <AcrylicBrush
@@ -315,13 +311,9 @@
             </Style>
             <Style
                 x:Key="DeleteButtonStyle"
-                BasedOn="{StaticResource ButtonRevealStyle}"
+                BasedOn="{StaticResource AccentButtonStyle}"
                 TargetType="Button"
-            >
-                <Setter Property="Background" Value="{ThemeResource DeleteButtonBackground}" />
-                <Setter Property="BorderBrush" Value="{ThemeResource DeleteButtonBorder}" />
-                <Setter Property="Foreground" Value="White" />
-            </Style>
+            />
             <SolidColorBrush x:Key="CriticalButtonBackgroundBrush" Color="#C42B1C" />
             <SolidColorBrush x:Key="CriticalButtonBackgroundPointerOverBrush" Color="#B02618" />
             <SolidColorBrush x:Key="CriticalButtonBackgroundPressedBrush" Color="#9C2114" />
@@ -772,7 +764,90 @@
                                                     IsEnabled="{TemplateBinding IsSecondaryButtonEnabled}"
                                                     IsTabStop="False"
                                                     Style="{TemplateBinding SecondaryButtonStyle}"
-                                                />
+                                                >
+                                                    <Button.Resources>
+                                                        <ResourceDictionary>
+                                                            <ResourceDictionary.ThemeDictionaries>
+                                                                <ResourceDictionary x:Key="Light">
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonBackground"
+                                                                        Color="#14C42B1C"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonBackgroundPointerOver"
+                                                                        Color="#26C42B1C"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonBackgroundPressed"
+                                                                        Color="#40C42B1C"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonForeground"
+                                                                        Color="#C42B1C"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonForegroundPointerOver"
+                                                                        Color="#C42B1C"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonForegroundPressed"
+                                                                        Color="#C42B1C"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonBorderBrush"
+                                                                        Color="#66C42B1C"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonBorderBrushPointerOver"
+                                                                        Color="#99C42B1C"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonBorderBrushPressed"
+                                                                        Color="#B3C42B1C"
+                                                                    />
+                                                                </ResourceDictionary>
+                                                                <ResourceDictionary x:Key="Dark">
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonBackground"
+                                                                        Color="#1FFF6B5E"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonBackgroundPointerOver"
+                                                                        Color="#33FF6B5E"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonBackgroundPressed"
+                                                                        Color="#4DFF6B5E"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonForeground"
+                                                                        Color="#FF8A80"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonForegroundPointerOver"
+                                                                        Color="#FF8A80"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonForegroundPressed"
+                                                                        Color="#FF8A80"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonBorderBrush"
+                                                                        Color="#80FF6B5E"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonBorderBrushPointerOver"
+                                                                        Color="#A6FF6B5E"
+                                                                    />
+                                                                    <SolidColorBrush
+                                                                        x:Key="AccentButtonBorderBrushPressed"
+                                                                        Color="#CCFF6B5E"
+                                                                    />
+                                                                </ResourceDictionary>
+                                                            </ResourceDictionary.ThemeDictionaries>
+                                                        </ResourceDictionary>
+                                                    </Button.Resources>
+                                                </Button>
                                                 <Button
                                                     x:Name="CloseButton"
                                                     Grid.Column="4"
