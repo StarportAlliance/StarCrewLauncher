@@ -16,7 +16,7 @@ internal static class ContentDialogFactory
         ContentDialog dialog = new()
         {
             XamlRoot = xamlRoot,
-            Style = (Style)Application.Current.Resources["DefaultContentDialogStyle"],
+            Style = (Style)Application.Current.Resources["LauncherContentDialogStyle"],
         };
         if (xamlRoot.Content is FrameworkElement root)
         {
