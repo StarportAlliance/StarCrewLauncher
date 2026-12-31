@@ -18,6 +18,10 @@ internal static class ContentDialogFactory
             XamlRoot = xamlRoot,
             Style = (Style)Application.Current.Resources["DefaultContentDialogStyle"],
         };
+        if (xamlRoot.Content is FrameworkElement root)
+        {
+            dialog.RequestedTheme = root.RequestedTheme;
+        }
         dialog.Opened += (_, _) => _openCount++;
         dialog.Closed += (_, _) => _openCount--;
         configure?.Invoke(dialog);
