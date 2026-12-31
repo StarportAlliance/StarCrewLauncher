@@ -19,6 +19,8 @@
                     <winui:Color x:Key="SystemAccentColorDark2">#115380</winui:Color>
                     <winui:Color x:Key="SystemAccentColorDark3">#0B3551</winui:Color>
                     <SolidColorBrush x:Key="LauncherSolidBackgroundBrush" Color="#F3F3F3" />
+                    <SolidColorBrush x:Key="DeleteButtonBackground" Color="#BFCC0000" />
+                    <SolidColorBrush x:Key="DeleteButtonBorder" Color="#BFCC0000" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <winui:Color x:Key="SystemAccentColor">#8ED1FF</winui:Color>
@@ -29,6 +31,8 @@
                     <winui:Color x:Key="SystemAccentColorDark2">#6CADD9</winui:Color>
                     <winui:Color x:Key="SystemAccentColorDark3">#598FB3</winui:Color>
                     <SolidColorBrush x:Key="LauncherSolidBackgroundBrush" Color="#202020" />
+                    <SolidColorBrush x:Key="DeleteButtonBackground" Color="#3FFF0000" />
+                    <SolidColorBrush x:Key="DeleteButtonBorder" Color="#59FF0000" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <AcrylicBrush
@@ -308,6 +312,15 @@
                 <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
                 <Setter Property="FontSize" Value="{ThemeResource CaptionTextBlockFontSize}" />
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+            <Style
+                x:Key="DeleteButtonStyle"
+                BasedOn="{StaticResource ButtonRevealStyle}"
+                TargetType="Button"
+            >
+                <Setter Property="Background" Value="{ThemeResource DeleteButtonBackground}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource DeleteButtonBorder}" />
+                <Setter Property="Foreground" Value="White" />
             </Style>
             <SolidColorBrush x:Key="CriticalButtonBackgroundBrush" Color="#C42B1C" />
             <SolidColorBrush x:Key="CriticalButtonBackgroundPointerOverBrush" Color="#B02618" />

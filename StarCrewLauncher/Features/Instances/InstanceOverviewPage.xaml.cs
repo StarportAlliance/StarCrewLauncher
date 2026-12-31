@@ -219,7 +219,7 @@ internal sealed partial class InstanceOverviewPage : Page
             d.Content = content;
             d.PrimaryButtonText = _strings.GetString("Common_Save");
             d.SecondaryButtonText = _strings.GetString("Common_Delete");
-            d.SecondaryButtonStyle = (Style)Application.Current.Resources["CriticalButtonStyle"];
+            d.SecondaryButtonStyle = (Style)Application.Current.Resources["DeleteButtonStyle"];
             d.CloseButtonText = _strings.GetString("Common_Cancel");
             d.DefaultButton = ContentDialogButton.Primary;
             d.IsPrimaryButtonEnabled = content.CanSubmit;
