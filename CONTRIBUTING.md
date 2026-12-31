@@ -32,6 +32,8 @@ cd StarCrewLauncher
 若顺利完成，即代表您的开发环境已准备就绪。\
 接下来，您可以通过 Visual Studio 打开项目解决方案后直接运行，若不使用 Visual Studio 也可根据下文生成自签证书打包后安装运行。
 
+门禁默认不跑 NativeAOT 打包以保持速度；需要额外验证 NativeAOT 打包与 AOT 编译兼容性时，可传入 `--aot` 参数运行 `.\check.bat --aot`（不签名的验证包会输出到 `%TEMP%\scl-check-aot`），传入 `--skip-format` 则跳过格式化步骤。
+
 ### 签名 MSIX 包
 
 MSIX 包需要签名，否则 App Installer 会阻止安装。但很遗憾，我们目前做不到使用受信任的签名证书签名 StarCrewLauncher，因而我们使用自签 + 手动信任方案：
