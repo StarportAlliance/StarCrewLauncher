@@ -638,7 +638,7 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
     <value>自定义标签</value>
   </data>
   <data name="Instances_CustomTagsDescription" xml:space="preserve">
-    <value>添加标签方便区分不同用途的实例，最多 5 个（不含版本号等系统标签）。点击标签可修改或删除。</value>
+    <value>方便区分不同用途的实例，最多可添加 5 个标签。</value>
   </data>
   <data name="Instances_CustomTagAdd" xml:space="preserve">
     <value>添加标签</value>
@@ -656,10 +656,10 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
     <value>输入标签名称（最多 16 字）</value>
   </data>
   <data name="Instances_CustomTagInvalidChars" xml:space="preserve">
-    <value>标签名称不能包含换行或控制字符。</value>
+    <value>标签名称包含非法字符。</value>
   </data>
   <data name="Instances_CustomTagTooLongFormat" xml:space="preserve">
-    <value>标签名称不能超过 {0} 个字符。</value>
+    <value>标签名称过长。</value>
   </data>
   <data name="Instances_CustomTagDuplicate" xml:space="preserve">
     <value>该标签已存在。</value>
