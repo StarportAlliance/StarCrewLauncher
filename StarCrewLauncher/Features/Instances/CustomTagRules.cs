@@ -17,7 +17,7 @@ internal readonly record struct CustomTagCheckResult(CustomTagIssue Issue, bool 
 
 internal static class CustomTagRules
 {
-    public const int MaxLength = 16;
+    public const int MaxLength = 10;
     public const int MaxCount = 5;
 
     public static string Normalize(string? value) => value?.Trim() ?? string.Empty;

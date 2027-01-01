@@ -19,8 +19,8 @@ internal sealed class CustomTagRulesTests
     }
 
     [Test]
-    [Arguments(16, CustomTagIssue.None)]
-    [Arguments(17, CustomTagIssue.TooLong)]
+    [Arguments(10, CustomTagIssue.None)]
+    [Arguments(11, CustomTagIssue.TooLong)]
     public async Task ValidateChecksTagLengthBoundary(int length, CustomTagIssue expectedIssue)
     {
         string input = "  " + new string('标', length) + "  ";
