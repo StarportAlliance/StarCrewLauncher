@@ -27,4 +27,39 @@ internal static class ProcessStarter
             return false;
         }
     }
+
+    public static bool TryStartProcess(
+        string fileName,
+        string workingDirectory,
+        out Process? process,
+        out string? error
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+        ArgumentNullException.ThrowIfNull(workingDirectory);
+        process = null;
+        error = null;
+
+        try
+        {
+            ProcessStartInfo startInfo = new()
+            {
+                FileName = fileName,
+                WorkingDirectory = workingDirectory,
+                UseShellExecute = true,
+            };
+            process = Process.Start(startInfo);
+            if (process is not null)
+            {
+                return true;
+            }
+
+            return false;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            return false;
+        }
+    }
 }

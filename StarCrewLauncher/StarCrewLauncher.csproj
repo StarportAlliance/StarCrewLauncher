@@ -16,6 +16,7 @@
         <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
         <CsWin32RunAsBuildTask>true</CsWin32RunAsBuildTask>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     </PropertyGroup>
 
     <Target Name="ForceDefaultResourceLanguage" AfterTargets="_GetDefaultResourceLanguage">

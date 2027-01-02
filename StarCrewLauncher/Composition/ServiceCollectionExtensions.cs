@@ -112,6 +112,7 @@ internal static class ServiceCollectionExtensions
             sp.GetRequiredService<ILogger<InstanceCatalog>>()
         ));
         services.AddSingleton<InstanceLauncher>();
+        services.AddSingleton<SteamReadyProbeRunner>();
         services.AddTransient<InstancesViewModel>();
         return services;
     }

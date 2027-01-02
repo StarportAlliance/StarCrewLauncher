@@ -888,6 +888,93 @@ Windows 使用二进制计算大小，只不过其显示的单位还是十进制
   <data name="Launch_Started" xml:space="preserve">
     <value>已启动。</value>
   </data>
+  <data name="Launch_DialogTitleFormat" xml:space="preserve">
+    <value>正在启动 {0}</value>
+  </data>
+  <data name="Launch_StepCheckFiles" xml:space="preserve">
+    <value>检查游戏文件</value>
+  </data>
+  <data name="Launch_StepPrepareSteam" xml:space="preserve">
+    <value>准备 Steam 客户端</value>
+  </data>
+  <data name="Launch_StepSteamOnline" xml:space="preserve">
+    <value>等待 Steam 在线登录</value>
+  </data>
+  <data name="Launch_StepLaunchGame" xml:space="preserve">
+    <value>拉起游戏并确认运行</value>
+  </data>
+  <data name="Launch_StepChecking" xml:space="preserve">
+    <value>正在检查游戏文件...</value>
+  </data>
+  <data name="Launch_SteamWorksMissing" xml:space="preserve">
+    <value>实例缺少 Steamworks 组件，请重新下载或修复该实例。</value>
+  </data>
+  <data name="Launch_StepCheckingSteam" xml:space="preserve">
+    <value>正在检查 Steam 客户端...</value>
+  </data>
+  <data name="Launch_SteamStarting" xml:space="preserve">
+    <value>正在拉起 Steam 客户端...</value>
+  </data>
+  <data name="Launch_SteamNotFound" xml:space="preserve">
+    <value>未找到 Steam 客户端，请先安装 Steam。</value>
+  </data>
+  <data name="Launch_SteamStartFailed" xml:space="preserve">
+    <value>Steam 启动失败，请检查 Steam 客户端状态。</value>
+  </data>
+  <data name="Launch_SteamStartTimeout" xml:space="preserve">
+    <value>Steam 未能在 15 秒内启动完成，请手动打开 Steam。</value>
+  </data>
+  <data name="Launch_SteamRecoveringFormat" xml:space="preserve">
+    <value>Steam 连接已断开，正在等待其恢复（剩余 {0} 秒）...</value>
+  </data>
+  <data name="Launch_SteamExited" xml:space="preserve">
+    <value>Steam 已退出，本次启动已终止。</value>
+  </data>
+  <data name="Launch_SteamConnecting" xml:space="preserve">
+    <value>Steam 正在连接并登录服务器，请稍候...</value>
+  </data>
+  <data name="Launch_WaitSteamOnline" xml:space="preserve">
+    <value>正在等待 Steam 登录并连接服务器...</value>
+  </data>
+  <data name="Launch_WaitSteamManualLogin" xml:space="preserve">
+    <value>请在 Steam 窗口完成登录（密码、二维码或手机令牌），登录成功后将自动继续。</value>
+  </data>
+  <data name="Launch_VerifySteamWorks" xml:space="preserve">
+    <value>Steam 已登录，正在确认 Steamworks 在线状态...</value>
+  </data>
+  <data name="Launch_ProbeFailed" xml:space="preserve">
+    <value>Steamworks 状态检查组件异常，请查看日志。</value>
+  </data>
+  <data name="Launch_LaunchingGame" xml:space="preserve">
+    <value>正在拉起游戏并确认进程运行状态...</value>
+  </data>
+  <data name="Launch_ProcessStartFailed" xml:space="preserve">
+    <value>游戏进程启动失败，请查看日志。</value>
+  </data>
+  <data name="Launch_GameExitedEarlyFormat" xml:space="preserve">
+    <value>游戏启动后立即退出（退出代码 {0}），请查看日志。</value>
+  </data>
+  <data name="Launch_GameExitedEarly" xml:space="preserve">
+    <value>游戏启动后立即退出，请查看日志。</value>
+  </data>
+  <data name="Launch_Cancelled" xml:space="preserve">
+    <value>已取消启动。</value>
+  </data>
+  <data name="Launch_FailedTitle" xml:space="preserve">
+    <value>游戏启动失败</value>
+  </data>
+  <data name="Launch_RetryAction" xml:space="preserve">
+    <value>重试启动</value>
+  </data>
+  <data name="Launch_DownloadSteamAction" xml:space="preserve">
+    <value>下载 Steam</value>
+  </data>
+  <data name="Launch_OpenInstanceAction" xml:space="preserve">
+    <value>打开实例目录</value>
+  </data>
+  <data name="Launch_ViewLogsAction" xml:space="preserve">
+    <value>查看日志</value>
+  </data>
   <data name="Update_CheckFailedFormat" xml:space="preserve">
     <value>检查更新失败：{0}</value>
   </data>

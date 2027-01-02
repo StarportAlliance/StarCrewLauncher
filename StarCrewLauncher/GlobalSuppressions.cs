@@ -103,9 +103,9 @@ using StarCrewLauncher.Shell;
 [assembly: SuppressMessage(
     "Design",
     "CA1031:DoNotCatchGeneralExceptionTypes",
-    Justification = "启动 exe 出错时转为失败结果，不崩。",
+    Justification = "Try-* 尽力语义：拉起实例游戏进程异常转 error 回退，不崩。",
     Scope = "member",
-    Target = "~M:StarCrewLauncher.Features.Instances.InstanceLauncher.LaunchAsync(StarCrewLauncher.Features.Instances.Models.GameInstance,System.Threading.CancellationToken)"
+    Target = "~M:StarCrewLauncher.Platform.ProcessStarter.TryStartProcess(System.String,System.String,System.Diagnostics.Process@,System.String@)~System.Boolean"
 )]
 [assembly: SuppressMessage(
     "Design",
@@ -211,6 +211,27 @@ using StarCrewLauncher.Shell;
     Justification = "XAML 事件回调的未处理异常会被 WinUI 转为 Stowed Exception 直接终止进程，记录日志并提示失败以保持应用可用。",
     Scope = "member",
     Target = "~M:StarCrewLauncher.Features.Instances.InstanceOverviewPage.CustomTagButton_Click(System.Object,Microsoft.UI.Xaml.RoutedEventArgs)"
+)]
+[assembly: SuppressMessage(
+    "Design",
+    "CA1031:DoNotCatchGeneralExceptionTypes",
+    Justification = "XAML 流程异常需捕获记录并转失败通知，避免未处理异常终止进程。",
+    Scope = "member",
+    Target = "~M:StarCrewLauncher.Features.Home.HomePage.RunLaunchFlowSafeAsync(StarCrewLauncher.Features.Home.HomeViewModel)"
+)]
+[assembly: SuppressMessage(
+    "Design",
+    "CA1031:DoNotCatchGeneralExceptionTypes",
+    Justification = "通知操作按钮回调为即发即弃异步任务，打开网页异常转通知。",
+    Scope = "member",
+    Target = "~M:StarCrewLauncher.Features.Home.HomeViewModel.OpenSteamDownloadAsync"
+)]
+[assembly: SuppressMessage(
+    "Design",
+    "CA1031:DoNotCatchGeneralExceptionTypes",
+    Justification = "通知操作按钮回调为即发即弃异步任务，打开目录异常转通知。",
+    Scope = "member",
+    Target = "~M:StarCrewLauncher.Features.Home.HomeViewModel.OpenFolderForNotificationAsync(System.String)"
 )]
 [assembly: SuppressMessage(
     "Security",

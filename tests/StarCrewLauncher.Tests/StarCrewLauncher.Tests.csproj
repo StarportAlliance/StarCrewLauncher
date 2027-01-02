@@ -58,6 +58,30 @@
             Link="Production\InstanceState.cs"
         />
         <Compile
+            Include="..\..\StarCrewLauncher\Features\Instances\Models\SteamConnectionState.cs"
+            Link="Production\SteamConnectionState.cs"
+        />
+        <Compile
+            Include="..\..\StarCrewLauncher\Features\Instances\SteamConnectionLogParser.cs"
+            Link="Production\SteamConnectionLogParser.cs"
+        />
+        <Compile
+            Include="..\..\StarCrewLauncher\Features\Instances\Models\LaunchGateAction.cs"
+            Link="Production\LaunchGateAction.cs"
+        />
+        <Compile
+            Include="..\..\StarCrewLauncher\Features\Instances\Models\GameSurvivalAction.cs"
+            Link="Production\GameSurvivalAction.cs"
+        />
+        <Compile
+            Include="..\..\StarCrewLauncher\Features\Instances\Models\LaunchGateSnapshot.cs"
+            Link="Production\LaunchGateSnapshot.cs"
+        />
+        <Compile
+            Include="..\..\StarCrewLauncher\Features\Instances\LaunchGateRules.cs"
+            Link="Production\LaunchGateRules.cs"
+        />
+        <Compile
             Include="..\..\StarCrewLauncher\Features\Download\SddEventParser.cs"
             Link="Production\SddEventParser.cs"
         />

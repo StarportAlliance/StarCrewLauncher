@@ -16,7 +16,7 @@
                 Height="{x:Bind ViewModel.LaunchButtonHeight}"
                 Padding="{x:Bind local:HomePage.ToButtonPadding(ViewModel.LaunchButtonHorizontalPadding)}"
                 AutomationProperties.Name="{x:Bind ViewModel.LaunchButtonText, Mode=OneWay}"
-                Command="{x:Bind ViewModel.LaunchCommand}"
+                Click="LaunchButton_Click"
                 FontSize="{x:Bind ViewModel.LaunchButtonFontSize}"
                 Shadow="{StaticResource HomeComponentShadow}"
                 Style="{StaticResource AccentButtonStyle}"
