@@ -54,9 +54,28 @@ internal sealed partial class InstanceItemViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanAddCustomTag))]
+    [NotifyPropertyChangedFor(nameof(TagItems))]
     public partial IReadOnlyList<string> CustomTags { get; set; }
 
     public bool CanAddCustomTag => CustomTags.Count < CustomTagRules.MaxCount;
+
+    public IReadOnlyList<InstanceTagItem> TagItems
+    {
+        get
+        {
+            List<InstanceTagItem> items = new(CustomTags.Count + 2);
+            items.Add(new InstanceTagItem(VersionTag, InstanceTagKind.Version));
+            if (HasIssue)
+            {
+                items.Add(new InstanceTagItem(IssueText, InstanceTagKind.Issue));
+            }
+            foreach (string tag in CustomTags)
+            {
+                items.Add(new InstanceTagItem(tag, InstanceTagKind.Custom));
+            }
+            return items;
+        }
+    }
 
     public void UpdateCustomTags(IReadOnlyList<string> customTags)
     {

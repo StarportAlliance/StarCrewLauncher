@@ -4,7 +4,25 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:i18n="using:StarCrewLauncher.Markup"
+    xmlns:instances="using:StarCrewLauncher.Features.Instances"
 >
+    <Page.Resources>
+        <DataTemplate x:Key="VersionTagTemplate" x:DataType="instances:InstanceTagItem">
+            <InfoBadge Style="{StaticResource TagInfoBadgeStyle}" Tag="{x:Bind Text}" />
+        </DataTemplate>
+        <DataTemplate x:Key="IssueTagTemplate" x:DataType="instances:InstanceTagItem">
+            <InfoBadge Style="{StaticResource CriticalTagInfoBadgeStyle}" Tag="{x:Bind Text}" />
+        </DataTemplate>
+        <DataTemplate x:Key="CustomTagTemplate" x:DataType="instances:InstanceTagItem">
+            <InfoBadge Style="{StaticResource CustomTagBadgeStyle}" Tag="{x:Bind Text}" />
+        </DataTemplate>
+        <instances:InstanceTagTemplateSelector
+            x:Key="InstanceTagTemplateSelector"
+            CustomTemplate="{StaticResource CustomTagTemplate}"
+            IssueTemplate="{StaticResource IssueTagTemplate}"
+            VersionTemplate="{StaticResource VersionTagTemplate}"
+        />
+    </Page.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid Padding="24,0,24,24">
             <StackPanel
@@ -14,7 +32,11 @@
             >
                 <controls:SettingsCard AutomationProperties.Name="{x:Bind ViewModel.SelectedItem.Name, Mode=OneWay}">
                     <controls:SettingsCard.Header>
-                        <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
                             <Border
                                 Width="40"
                                 Height="40"
@@ -24,39 +46,23 @@
                                     <ImageBrush ImageSource="{StaticResource AmongUsLogoImage}" />
                                 </Border.Background>
                             </Border>
-                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                                 <TextBlock Text="{x:Bind ViewModel.SelectedItem.Name, Mode=OneWay}" />
-                                <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="4">
-                                    <InfoBadge
-                                        Style="{StaticResource TagInfoBadgeStyle}"
-                                        Tag="{x:Bind ViewModel.SelectedItem.VersionTag, Mode=OneWay}"
-                                    />
-                                    <InfoBadge
-                                        Style="{StaticResource CriticalTagInfoBadgeStyle}"
-                                        Tag="{x:Bind ViewModel.SelectedItem.IssueText, Mode=OneWay}"
-                                        Visibility="{x:Bind ViewModel.SelectedItem.HasIssue, Mode=OneWay}"
-                                    />
-                                    <ItemsControl ItemsSource="{x:Bind ViewModel.SelectedItem.CustomTags, Mode=OneWay}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <controls:WrapPanel
-                                                    HorizontalSpacing="8"
-                                                    VerticalSpacing="4"
-                                                />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="x:String">
-                                                <InfoBadge
-                                                    Style="{StaticResource CustomTagBadgeStyle}"
-                                                    Tag="{x:Bind}"
-                                                />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </controls:WrapPanel>
+                                <ItemsControl
+                                    ItemTemplateSelector="{StaticResource InstanceTagTemplateSelector}"
+                                    ItemsSource="{x:Bind ViewModel.SelectedItem.TagItems, Mode=OneWay}"
+                                >
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <controls:WrapPanel
+                                                HorizontalSpacing="8"
+                                                VerticalSpacing="4"
+                                            />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
                             </StackPanel>
-                        </StackPanel>
+                        </Grid>
                     </controls:SettingsCard.Header>
                     <controls:SettingsCard.Content>
                         <Button
