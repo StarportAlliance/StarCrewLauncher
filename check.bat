@@ -41,10 +41,10 @@ pwsh -NoProfile -File "%SCRIPT_DIR%check-comments.ps1" || exit /b 1
 echo [4/5] 构建项目...
 dotnet build StarCrewLauncher\StarCrewLauncher.csproj -c CI --nologo --no-restore -p:TreatWarningsAsErrors=true || exit /b 1
 echo [5/5] 运行单元测试...
-dotnet build tests\StarCrewLauncher.Tests\StarCrewLauncher.Tests.csproj -c CI --nologo --no-restore -p:TreatWarningsAsErrors=true || exit /b 1
+dotnet build StarCrewLauncher.Tests\StarCrewLauncher.Tests.csproj -c CI --nologo --no-restore -p:TreatWarningsAsErrors=true || exit /b 1
 set "DOTNET_CLI_TELEMETRY_OPTOUT=1"
 set "TESTINGPLATFORM_TELEMETRY_OPTOUT=1"
-"%SCRIPT_DIR%tests\StarCrewLauncher.Tests\bin\CI\net10.0-windows10.0.26100.0\StarCrewLauncher.Tests.exe" || exit /b 1
+"%SCRIPT_DIR%StarCrewLauncher.Tests\bin\CI\net10.0-windows10.0.26100.0\StarCrewLauncher.Tests.exe" || exit /b 1
 if "%ENABLE_AOT%"=="1" (
   echo === NativeAOT 打包验证 ===
   dotnet publish StarCrewLauncher\StarCrewLauncher.csproj -c Release --nologo -r win-x64 --self-contained -p:Platform=x64 -p:IncludePublishItemsOutputGroup=true -p:PublishAppxPackage=true -p:AppxBundle=Never -p:AppxPackageSigningEnabled=false -p:AppxPackageDir="%TEMP%\scl-check-aot" || exit /b 1

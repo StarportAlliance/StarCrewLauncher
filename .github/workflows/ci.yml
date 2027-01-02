@@ -42,7 +42,7 @@ jobs:
         run: |
           $env:DOTNET_CLI_TELEMETRY_OPTOUT = "1"
           $env:TESTINGPLATFORM_TELEMETRY_OPTOUT = "1"
-          & "tests/StarCrewLauncher.Tests/bin/x64/Release/net10.0-windows10.0.26100.0/StarCrewLauncher.Tests.exe"
+          & "StarCrewLauncher.Tests/bin/x64/Release/net10.0-windows10.0.26100.0/StarCrewLauncher.Tests.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: NativeAOT 发布验证

@@ -18,83 +18,83 @@
 
     <ItemGroup>
         <Compile
-            Include="..\..\StarCrewLauncher\Platform\ProcessRunner.cs"
+            Include="..\StarCrewLauncher\Platform\ProcessRunner.cs"
             Link="Production\ProcessRunner.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Platform\Models\ExecutableCommand.cs"
+            Include="..\StarCrewLauncher\Platform\Models\ExecutableCommand.cs"
             Link="Production\ExecutableCommand.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Platform\Models\ExecutableOutcome.cs"
+            Include="..\StarCrewLauncher\Platform\Models\ExecutableOutcome.cs"
             Link="Production\ExecutableOutcome.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Shared\Services\LogRedaction.cs"
+            Include="..\StarCrewLauncher\Shared\Services\LogRedaction.cs"
             Link="Production\LogRedaction.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Features\Instances\InstanceCatalog.cs"
+            Include="..\StarCrewLauncher\Features\Instances\InstanceCatalog.cs"
             Link="Production\InstanceCatalog.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Features\Instances\InstanceLayout.cs"
+            Include="..\StarCrewLauncher\Features\Instances\InstanceLayout.cs"
             Link="Production\InstanceLayout.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Features\Instances\InstanceNaming.cs"
+            Include="..\StarCrewLauncher\Features\Instances\InstanceNaming.cs"
             Link="Production\InstanceNaming.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Features\Instances\CustomTagRules.cs"
+            Include="..\StarCrewLauncher\Features\Instances\CustomTagRules.cs"
             Link="Production\CustomTagRules.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Features\Instances\Models\GameInstance.cs"
+            Include="..\StarCrewLauncher\Features\Instances\Models\GameInstance.cs"
             Link="Production\GameInstance.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Features\Instances\Models\InstanceState.cs"
+            Include="..\StarCrewLauncher\Features\Instances\Models\InstanceState.cs"
             Link="Production\InstanceState.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Features\Instances\Models\SteamConnectionState.cs"
+            Include="..\StarCrewLauncher\Features\Instances\Models\SteamConnectionState.cs"
             Link="Production\SteamConnectionState.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Features\Instances\SteamConnectionLogParser.cs"
+            Include="..\StarCrewLauncher\Features\Instances\SteamConnectionLogParser.cs"
             Link="Production\SteamConnectionLogParser.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Features\Instances\Models\LaunchGateAction.cs"
+            Include="..\StarCrewLauncher\Features\Instances\Models\LaunchGateAction.cs"
             Link="Production\LaunchGateAction.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Features\Instances\Models\GameSurvivalAction.cs"
+            Include="..\StarCrewLauncher\Features\Instances\Models\GameSurvivalAction.cs"
             Link="Production\GameSurvivalAction.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Features\Instances\Models\LaunchGateSnapshot.cs"
+            Include="..\StarCrewLauncher\Features\Instances\Models\LaunchGateSnapshot.cs"
             Link="Production\LaunchGateSnapshot.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Features\Instances\LaunchGateRules.cs"
+            Include="..\StarCrewLauncher\Features\Instances\LaunchGateRules.cs"
             Link="Production\LaunchGateRules.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Features\Download\SddEventParser.cs"
+            Include="..\StarCrewLauncher\Features\Download\SddEventParser.cs"
             Link="Production\SddEventParser.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Features\Download\SddProxyArguments.cs"
+            Include="..\StarCrewLauncher\Features\Download\SddProxyArguments.cs"
             Link="Production\SddProxyArguments.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Shared\Settings\NetworkSettings.cs"
+            Include="..\StarCrewLauncher\Shared\Settings\NetworkSettings.cs"
             Link="Production\NetworkSettings.cs"
         />
         <Compile
-            Include="..\..\StarCrewLauncher\Shared\Settings\NetworkProxyMode.cs"
+            Include="..\StarCrewLauncher\Shared\Settings\NetworkProxyMode.cs"
             Link="Production\NetworkProxyMode.cs"
         />
     </ItemGroup>
